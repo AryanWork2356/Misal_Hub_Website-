@@ -1,7 +1,7 @@
 import { deliveryQuote, isOpenNow, mapsLink, priceCart } from '@/lib/pricing';
-import { drivingKm } from '@/lib/server/geo';
+import { drivingKm, geocode, haversineKm } from '@/lib/server/geo';
 import { env, paymentsConfigured } from '@/lib/server/env';
-import { cleanPhone, cleanText, clientIp, isEmail, json, rateLimit } from '@/lib/server/guard';
+import { cleanPhone, cleanText, clientIp, json, rateLimit } from '@/lib/server/guard';
 import { createRazorpayOrder } from '@/lib/server/razorpay';
 import { callSheet, notifySheet } from '@/lib/server/sheet';
 import { getSession } from '@/lib/server/session';
@@ -62,6 +62,13 @@ export async function POST(req: Request) {
     lng = typeof b.lng === 'number' ? b.lng : null;
     if (address.length < 8) return json({ ok: false, error: 'Please enter your full delivery address.' }, 400);
     if (lat == null || lng == null || Math.abs(lat) > 90 || Math.abs(lng) > 180) return json({ ok: false, error: 'Please check your delivery address first so we can work out the delivery charge.' }, 400);
+    /* the phone sends the pin; do not take it on trust. If the typed address can be found exactly and lies far
+       from the pin, the pin was changed or is wrong -> ask the customer to check the address again.
+       (If the map lookup is unavailable or only matches the area, we carry on, as before.) */
+    try {
+      const g = await geocode(address);
+      if (g && !g.approx && haversineKm(g, { lat, lng }) > 2) return json({ ok: false, error: 'The map location does not match the address you typed. Please check your address again so we can work out the right delivery charge.' }, 422);
+    } catch { /* lookup unavailable: fall through */ }
     try {
       const { km } = await drivingKm({ lat, lng });
       const q = deliveryQuote(km);

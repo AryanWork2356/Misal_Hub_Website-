@@ -79,7 +79,7 @@ export async function reverseGeocode(p: LatLng): Promise<string> {
   }
 }
 
-const haversineKm = (a: LatLng, b: LatLng) => {
+export const haversineKm = (a: LatLng, b: LatLng) => {
   const R = 6371, rad = (x: number) => (x * Math.PI) / 180;
   const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
