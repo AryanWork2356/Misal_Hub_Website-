@@ -2,6 +2,15 @@
    Only document-level basics and shared effect helpers belong here. */
 html, body { margin: 0; padding: 0; background: #2E170B; }
 
+/* ---------- phones: the page must never scroll sideways ----------
+   - html clips any stray wide element (clip, unlike hidden, keeps position:sticky and the smooth scroller working)
+   - form fields are at least 16px: iPhone Safari zooms into smaller ones when tapped and leaves the page shifted sideways */
+html { overflow-x: clip; max-width: 100%; }
+body { max-width: 100%; }
+@media (max-width: 820px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
+}
+
 /* ---------- word-by-word reveal (see lib/splitWords.ts) ---------- */
 .sw { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .08em .14em 0; margin: 0 -.08em -.14em 0; }
 .swi { display: inline-block; will-change: transform; }
