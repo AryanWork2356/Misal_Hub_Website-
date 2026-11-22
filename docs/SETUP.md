@@ -76,7 +76,7 @@ The built-in default is already the shop's real Google Maps pin (`19.274968, 72.
 
 ## Decisions to confirm
 
-* **Delivery rules in force:** **₹50** up to 1 km (inclusive), **₹80** beyond 1 km, **no delivery beyond 5 km**. There is no free delivery. An order of ₹250 or less within 1.5 km therefore also pays the ₹30 minimum. Change any number in `DELIVERY` in `src/lib/pricing.ts`.
+* **Delivery rules in force:** **₹50** up to 1 km (inclusive), **₹80** beyond 1 km, **no delivery beyond 5 km**. There is no free delivery. Change any number in `DELIVERY` in `src/lib/pricing.ts`.
 * **Fee rounding:** distance is rounded to 0.1 km first (1.04 km = 1.0 km = ₹50, 1.06 km = 1.1 km = ₹80).
 * **Distance is by road** (what the rider rides), not a straight line.
 * **No GST / packaging charge** is added. Prices are exactly the menu prices.

@@ -74,7 +74,7 @@ const STANDARDS = [
 ] as const;
 
 const INVEST = [
-  ['Franchise fee', '₹4,00,000', 'One time', 'Brand licence, our exclusive masala supply, training and launch support.', true],
+  ['Franchise fee', '₹6,00,000', 'One time', 'Brand licence, our exclusive masala supply, training and launch support.', true],
   ['Security deposit', '₹1,00,000', 'Refundable', 'Held for the term of the agreement and returned as set out in it.', false],
   ['Shop setup', 'By shop size', 'Quoted separately', 'Setup depends on the size of your shop. After your location is approved we plan it and give you a clear quote before you commit.', false],
 ] as const;
