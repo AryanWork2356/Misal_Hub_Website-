@@ -121,6 +121,9 @@ export const MENU: Category[] = [
     { id: 'aamras-vati',   name: 'Aamras Vati',           p: null, note: 'Seasonal — ask in store.' },
     { id: 'aamras-500',    name: 'Aamras (500 gm)',       p: null, note: 'Seasonal — ask in store.' }
   ]},
+  { id: 'test', name: 'TEST ITEM (temporary)', blurb: 'Temporary Rs 1 item to test live payments. Will be removed.', items: [
+    { id: 'test-1rs', name: 'Test Item Rs 1', p: 1, note: 'Temporary payment test. Please do not order.' }
+  ]},
   { id: 'extras', name: 'Extras', blurb: 'Add what you love.', items: [
     { id: 'x-pav',        name: 'Pav',          p: 5 },
     { id: 'x-butter-pav', name: 'Butter Pav',   p: 20 },
