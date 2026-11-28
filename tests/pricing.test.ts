@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createHmac } from 'node:crypto';
-import { DELIVERY, deliveryQuote, isOpenNow, priceCart } from '@/lib/pricing';
+import { DELIVERY, deliveryQuote, freeDelivery, isOpenNow, priceCart } from '@/lib/pricing';
 import { addressQueries } from '@/lib/addressQueries';
 import { verifyPaymentSignature, verifyWebhookSignature } from '@/lib/server/razorpay';
 import { MENU } from '@/data/menu';
@@ -11,7 +11,7 @@ import { minutesLeft, stepIndex, isFinished } from '@/lib/eta';
 
 describe('delivery fee — the owner rules (₹50 up to 1 km, ₹80 beyond, nothing past 5 km)', () => {
   it('rules in code match what was agreed', () => {
-    expect(DELIVERY).toEqual({ nearKm: 1, nearFee: 50, farFee: 80, maxKm: 5 });
+    expect(DELIVERY).toEqual({ nearKm: 1, nearFee: 50, farFee: 80, maxKm: 5, freeFrom: 500 });
   });
 
   it('up to 1 km (inclusive) costs ₹50', () => {
@@ -26,8 +26,23 @@ describe('delivery fee — the owner rules (₹50 up to 1 km, ₹80 beyond, noth
     expect(deliveryQuote(5)).toMatchObject({ deliverable: true, fee: 80 });
   });
 
-  it('there is no free delivery, whatever the order size', () => {
-    expect(deliveryQuote(0.2).fee).toBeGreaterThan(0);
+  it('under ₹500 pays the fee; ₹500 or more is free', () => {
+    expect(deliveryQuote(0.5, 499)).toMatchObject({ fee: 50, baseFee: 50, free: false });
+    expect(deliveryQuote(0.5, 500)).toMatchObject({ fee: 0, baseFee: 50, free: true });
+    expect(deliveryQuote(4, 499)).toMatchObject({ fee: 80, free: false });
+    expect(deliveryQuote(4, 850)).toMatchObject({ fee: 0, baseFee: 80, free: true });
+  });
+
+  it('a big order does not stretch the delivery area', () => {
+    expect(deliveryQuote(6, 2000)).toMatchObject({ deliverable: false, free: false });
+  });
+
+  it('the progress bar says how much is missing', () => {
+    expect(freeDelivery(351)).toEqual({ unlocked: false, remaining: 149, percent: 70 });
+    expect(freeDelivery(0)).toEqual({ unlocked: false, remaining: 500, percent: 0 });
+    expect(freeDelivery(499)).toEqual({ unlocked: false, remaining: 1, percent: 99 });
+    expect(freeDelivery(500)).toEqual({ unlocked: true, remaining: 0, percent: 100 });
+    expect(freeDelivery(900)).toEqual({ unlocked: true, remaining: 0, percent: 100 });
   });
 
   it('the fee uses the distance rounded to 0.1 km', () => {

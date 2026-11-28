@@ -4,7 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { BESTSELLERS, MENU, type Item } from '@/data/menu';
 import { getLenis } from '@/lib/lenis';
 import { cartServerSnapshot, cartSnapshot, parseCart, subscribeCart, writeCart, type Cart } from '@/lib/cart';
-import { DELIVERY, SHOP, deliveryQuote, hasModePrice, isOpenNow, rupee, unitPrice, type Mode } from '@/lib/pricing';
+import { DELIVERY, SHOP, deliveryQuote, freeDelivery, hasModePrice, isOpenNow, rupee, unitPrice, type Mode } from '@/lib/pricing';
+import { deviceToken, keepDevice, markOfferUsed, offerUsedHere, useOfferUsed } from '@/lib/deviceStore';
+import FreeDeliveryBar from './FreeDeliveryBar';
+import { DirectStrip } from './DirectPerks';
 import { useOrderStatus } from '@/lib/useOrderStatus';
 import { normCode, promoDiscount, PROMOS } from '@/lib/promo';
 import { validMobile } from '@/lib/phone';
@@ -103,6 +106,7 @@ export default function MenuApp() {
   const [promoInput, setPromoInput] = useState('');
   const [promoMsg, setPromoMsg] = useState('');
   const [promoBusy, setPromoBusy] = useState(false);
+  const offerUsed = useOfferUsed();                   // the welcome offer was already used on this device
 
   const rootRef = useRef<HTMLElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -146,9 +150,10 @@ export default function MenuApp() {
   }, [cart]);
 
   /* delivery fee follows the cart total live (distance comes from the one address check) */
-  const dq = type === 'Delivery' && quote ? deliveryQuote(quote.distanceKm) : null;
+  const dq = type === 'Delivery' && quote ? deliveryQuote(quote.distanceKm, sum) : null;
   const fee = dq && dq.deliverable ? dq.fee : 0;
-  const pd = promo ? promoDiscount(promo, sum) : null;
+  const freeUnlocked = freeDelivery(sum).unlocked;
+  const pd = promo && !offerUsed ? promoDiscount(promo, sum) : null;
   const discount = pd?.discount ?? 0;
   const total = sum - discount + fee;
   const typeOn = type === 'Delivery' ? ost.delivery : ost.pickup;
@@ -175,7 +180,7 @@ export default function MenuApp() {
     try {
       /* people who scanned the QR / opened /offer have the code saved: apply it for them */
       const code = normCode(localStorage.getItem('mh_promo'));
-      if (code && PROMOS[code]) setPromo(code);
+      if (code && PROMOS[code] && !offerUsedHere()) setPromo(code);
     } catch { /* ignore */ }
   }, []);
 
@@ -309,7 +314,7 @@ export default function MenuApp() {
     setPromo(''); setPromoMsg('');
     try { localStorage.removeItem('mh_promo'); } catch { /* ignore */ }
   }
-  /** this phone number has already had the offer: take it off this order (the customer can still order) */
+  /** the offer cannot be used (again): take it off this order (the customer can still order) */
   function retirePromo() { removePromo(); }
   async function applyPromo(raw: string) {
     const code = normCode(raw);
@@ -323,9 +328,11 @@ export default function MenuApp() {
     try {
       const r = await fetch('/api/promo/check', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, phone }),
+        body: JSON.stringify({ code, phone, device: deviceToken() }),
       });
       const j = await r.json();
+      keepDevice(j);
+      if (j.scope === 'device') markOfferUsed();
       if (!j.ok) { if (j.code === 'promo_used') retirePromo(); setPromoMsg(j.error || 'That offer could not be applied.'); return; }
       setPromo(code); setPromoInput('');
       try { localStorage.setItem('mh_promo', code); } catch { /* ignore */ }
@@ -360,12 +367,14 @@ export default function MenuApp() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           items: lines.map((l) => ({ id: l.it.id, mode: l.m, qty: l.qty })),
-          customer: { name, phone, email }, type, notes, promo: promo || undefined, src: (() => { try { return localStorage.getItem('mh_src') || undefined; } catch { return undefined; } })(),
+          customer: { name, phone, email }, type, notes, promo: pd?.code, device: deviceToken(), src: (() => { try { return localStorage.getItem('mh_src') || undefined; } catch { return undefined; } })(),
           ...(type === 'Delivery' && quote ? { address, lat: quote.lat, lng: quote.lng } : {}),
         }),
       });
       const j = await res.json();
+      keepDevice(j);
       if (!j.ok) {
+        if (j.scope === 'device') markOfferUsed();
         if (j.code === 'soldout') setStep('cart');
         if (j.code === 'signin') refreshAccount();
         if (j.code === 'promo_used') retirePromo();    // the offer was already used with this number: drop it, the customer can still order
@@ -375,7 +384,7 @@ export default function MenuApp() {
 
       if (j.demo) {   // TEST MODE (no payment keys yet): the order is already in the Sheet
         writeCart({});
-        if (promo) retirePromo();
+        if (pd) { markOfferUsed(); retirePromo(); }
         rememberOrder(j.ref, phone);
         setPaid({ ref: j.ref, total: j.totals.total });
         setStep('success'); setPaying(false); return;
@@ -389,15 +398,16 @@ export default function MenuApp() {
           try {
             const v = await fetch('/api/checkout/verify', {
               method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ ...r, ref: j.ref }),
+              body: JSON.stringify({ ...r, ref: j.ref, device: deviceToken() }),
             }).then((x) => x.json());
+            keepDevice(v);
             if (!v.ok) { setError(v.error || 'Payment could not be verified.'); setPaying(false); return; }
           } catch {
             setError('Payment went through but we could not confirm it on screen. Please call us with reference ' + j.ref + '.');
             setPaying(false); return;
           }
           writeCart({});
-          if (promo) retirePromo();
+          if (pd) { markOfferUsed(); retirePromo(); }
           rememberOrder(j.ref, phone);
           setPaid({ ref: j.ref, total: j.totals.total });
           setStep('success'); setPaying(false);
@@ -450,15 +460,16 @@ export default function MenuApp() {
             </label>
           </div>
           <p className="om-jain-note" hidden={mode !== 'jain'}>Jain menu: prepared without onion, garlic or root vegetables. Prices differ from the regular menu.</p>
+          <DirectStrip />
           <p className="om-delivery-note">
-            Delivery ₹{DELIVERY.nearFee} up to {DELIVERY.nearKm} km, ₹{DELIVERY.farFee} beyond that — we deliver up to {DELIVERY.maxKm} km.
+            <strong>Free delivery on orders of {rupee(DELIVERY.freeFrom)} or more.</strong> Below that, ₹{DELIVERY.nearFee} up to {DELIVERY.nearKm} km and ₹{DELIVERY.farFee} beyond — we deliver up to {DELIVERY.maxKm} km.
             {!open && <strong> We are closed right now — orders reopen at 8 AM.</strong>}
             {pd && <strong className="promo-note"> Offer {pd.code} applied: {pd.blurb}.</strong>}
             {open && !ost.delivery && <strong> Delivery is paused right now{ost.message ? ` — ${ost.message}` : ''}.{ost.pickup ? ' Pickup is still available.' : ' Orders are paused.'}</strong>}
             {open && ost.delivery && !ost.pickup && <strong> Pickup is paused right now{ost.message ? ` — ${ost.message}` : ''}.</strong>}
           </p>
           <p className="bulk-strip"><span aria-hidden="true">🍽️</span> Ordering for a party or office? <Link href="/bulk-orders">Bulk orders →</Link></p>
-          {!pd && (
+          {!pd && !offerUsed && (
             <p className="first-offer"><span aria-hidden="true">🎁</span> <b>First order? Get 10% OFF</b> — choose <em>MISAL10</em> at checkout</p>
           )}
         </div>
@@ -536,6 +547,7 @@ export default function MenuApp() {
 
       {/* ===== CART BAR ===== */}
       <div className="cart-fab" id="cartFab" hidden={count === 0}>
+        {ost.delivery && <FreeDeliveryBar sum={sum} className="fd-float" />}
         <button type="button" className="fab" id="openCart" onClick={openDrawer} aria-label={`View your order, ${count} items, ${rupee(sum)}`}>
           <span className="fab-thumbs" aria-hidden="true">
             {lines.slice(0, 3).map((l) => <Thumb key={l.key} item={l.it} className="fab-thumb" />)}
@@ -681,6 +693,8 @@ export default function MenuApp() {
                       <button type="button" className="coupon-x" onClick={removePromo}>Remove</button>
                     </div>
                   </div>
+                ) : offerUsed ? (
+                  <p className="offer-done">You have already used the welcome offer on this device. You still get our shop prices{ost.delivery ? ` and free delivery from ${rupee(DELIVERY.freeFrom)}` : ''}.</p>
                 ) : (
                   <>
                     {Object.entries(PROMOS).map(([c, o]) => (
@@ -690,7 +704,7 @@ export default function MenuApp() {
                           <div className="coupon-info">
                             <b>{o.title}</b>
                             <small>Use code <i>{c}</i></small>
-                            <em>On any order · once per phone number</em>
+                            <em>First time only · once per customer and device</em>
                           </div>
                           <span className="coupon-cta">{promoBusy ? 'Checking…' : 'APPLY'}</span>
                         </div>
@@ -738,7 +752,7 @@ export default function MenuApp() {
               {quote && dq && dq.deliverable && (
                 <p className="quote-ok" role="status">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
-                  <span>{dq.message}<small>{quote.approx ? `Approximate spot near ${quote.label}. For an exact charge, tap “Use my current location”.` : quote.label}</small></span>
+                  <span>{dq.free ? <>{dq.distanceKm} km — <s>{rupee(dq.baseFee)}</s> free delivery.</> : dq.message}<small>{quote.approx ? `Approximate spot near ${quote.label}. For an exact charge, tap “Use my current location”.` : quote.label}</small></span>
                 </p>
               )}
               {quoteError && <p className="form-error" role="alert">{quoteError}</p>}
@@ -752,12 +766,13 @@ export default function MenuApp() {
         {/* ---- sticky footer: always-visible totals + main button ---- */}
         {step !== 'success' && (
           <div className="cd-foot">
+            {ost.delivery && (step === 'cart' || type === 'Delivery') && <FreeDeliveryBar sum={sum} />}
             {step === 'cart' ? (
               <>
                 <div className="foot-rows cd-totals">
                   <div><span>Subtotal</span><b>{rupee(sum)}</b></div>
                   {discount > 0 && <div className="sum-disc"><span>Offer {promo}</span><b>−{rupee(discount)}</b></div>}
-                  <small className="cd-small">Delivery charge is worked out from your address at checkout.</small>
+                  <small className="cd-small cd-direct">Shop prices. No app markup, platform or packaging fee.{!freeUnlocked && ' Delivery charge shows after your address.'}</small>
                 </div>
                 <button type="button" className="btn btn-gold full-w btn-next" disabled={count === 0 || blocked} onClick={() => { setError(''); setStep('details'); }}>
                   {blocked ? closedLabel : <>Continue to checkout <span className="btn-amt">{rupee(sum)}</span></>}
@@ -768,7 +783,7 @@ export default function MenuApp() {
                 <div className="sum">
                   <div><span>Subtotal</span><b>{rupee(sum)}</b></div>
                   {discount > 0 && <div className="sum-disc"><span>Offer {promo}</span><b>−{rupee(discount)}</b></div>}
-                  <div><span>Delivery</span><b>{type === 'Pickup' ? '—' : dq?.deliverable ? rupee(dq.fee) : 'Check address'}</b></div>
+                  <div><span>Delivery</span><b>{type === 'Pickup' ? '—' : dq?.deliverable ? (dq.free ? <><s>{rupee(dq.baseFee)}</s> <em className="fd-free">FREE</em></> : rupee(dq.fee)) : freeUnlocked ? <em className="fd-free">FREE</em> : 'Check address'}</b></div>
                   <div className="sum-total"><span>Total</span><b>{rupee(total)}</b></div>
                 </div>
                 {error && <p className="form-error" role="alert">{error}</p>}

@@ -5,7 +5,8 @@ import { cleanPhone, cleanText, clientIp, json, rateLimit } from '@/lib/server/g
 import { createRazorpayOrder } from '@/lib/server/razorpay';
 import { callSheet, notifySheet } from '@/lib/server/sheet';
 import { getSession } from '@/lib/server/session';
-import { normCode, promoDiscount } from '@/lib/promo';
+import { DEVICE_USED_MESSAGE, normCode, promoDiscount } from '@/lib/promo';
+import { getDevice, saveDevice, type Device } from '@/lib/server/device';
 import { getOrderStatus } from '@/lib/server/status';
 
 const makeRef = () => {
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
   if (!session) return json({ ok: false, code: 'signin', error: 'Please sign in to place your order.' }, 401);
 
   let b: {
-    items?: unknown; promo?: unknown; src?: unknown; type?: unknown; address?: unknown; lat?: unknown; lng?: unknown; notes?: unknown;
+    items?: unknown; promo?: unknown; device?: unknown; src?: unknown; type?: unknown; address?: unknown; lat?: unknown; lng?: unknown; notes?: unknown;
     customer?: { name?: unknown; phone?: unknown; email?: unknown };
   };
   try { b = await req.json(); } catch { return json({ ok: false, error: 'Bad request.' }, 400); }
@@ -71,7 +72,7 @@ export async function POST(req: Request) {
     } catch { /* lookup unavailable: fall through */ }
     try {
       const { km } = await drivingKm({ lat, lng });
-      const q = deliveryQuote(km);
+      const q = deliveryQuote(km, priced.subtotal);
       if (!q.deliverable) return json({ ok: false, error: q.message }, 422);
       distanceKm = q.distanceKm; fee = q.fee;
     } catch {
@@ -79,13 +80,17 @@ export async function POST(req: Request) {
     }
   }
 
-  /* optional offer code: valid code + first use for this phone number (the Sheet is the record of who used it) */
+  /* optional offer code: valid code + first use for this device, phone number and account (the Sheet is the record of who used it) */
   const promoCode = normCode(b.promo);
   let discount = 0;
+  let device: Device | null = null;       // only looked at when an offer is being used
   if (promoCode) {
     const d = promoDiscount(promoCode, priced.subtotal);
     if (!d) return json({ ok: false, error: 'That offer code is not valid.' }, 400);
-    const chk = await callSheet({ action: 'promo_check', phone, email, code: promoCode });
+    device = await getDevice(b.device);
+    if (device.used) return json({ ok: false, code: 'promo_used', scope: 'device', device: await saveDevice(device), error: `${DEVICE_USED_MESSAGE} Your total is updated, tap Pay to continue.` }, 409);
+    const chk = await callSheet({ action: 'promo_check', phone, email, code: promoCode, device: device.id });
+    if (chk?.used && chk.by === 'device') return json({ ok: false, code: 'promo_used', scope: 'device', device: await saveDevice({ ...device, used: true }), error: `${DEVICE_USED_MESSAGE} Your total is updated, tap Pay to continue.` }, 409);
     if (chk?.used) return json({ ok: false, code: 'promo_used', error: 'Welcome back! The first-order offer was already used with this number, so it has been taken off. Your total is updated, tap Pay to continue.' }, 409);
     discount = d.discount;
   }
@@ -94,13 +99,14 @@ export async function POST(req: Request) {
 
   if (demo) {
     const items = priced.lines;
-    const common = { ref, promo: promoCode, discount, source: cleanText(b.src, 20).replace(/[^a-zA-Z0-9_-]/g, ''), customer: { name, phone, email }, type, address, mapLink: lat != null && lng != null ? mapsLink(lat, lng) : '', distanceKm, items, subtotal: priced.subtotal, deliveryFee: fee, total, notes: `TEST ORDER - no payment was taken.${notes ? ' ' + notes : ''}` };
+    const common = { ref, promo: promoCode, discount, device: device?.id ?? '', source: cleanText(b.src, 20).replace(/[^a-zA-Z0-9_-]/g, ''), customer: { name, phone, email }, type, address, mapLink: lat != null && lng != null ? mapsLink(lat, lng) : '', distanceKm, items, subtotal: priced.subtotal, deliveryFee: fee, total, notes: `TEST ORDER - no payment was taken.${notes ? ' ' + notes : ''}` };
     const created = await callSheet({ action: 'order_created', razorpayOrderId: `TEST-${ref}`, status: 'Awaiting payment', ...common });
     if (created?.error === 'promo_used') return json({ ok: false, code: 'promo_used', error: 'Welcome back! The first-order offer was already used with this number.' }, 409);
     const okRow = !!created?.ok;
     const okPaid = okRow && await notifySheet({ action: 'order_paid', razorpayOrderId: `TEST-${ref}`, paymentId: 'TEST-NO-PAYMENT' });
     if (!okRow || !okPaid) return json({ ok: false, error: 'Test order could not be saved to the Sheet. Check APPS_SCRIPT_URL and APPS_SCRIPT_SECRET in Vercel.' }, 502);
-    return json({ ok: true, demo: true, ref, totals: { subtotal: priced.subtotal, discount, deliveryFee: fee, total, distanceKm }, prefill: { name, email, contact: phone } });
+    const demoToken = device ? await saveDevice({ ...device, used: true }) : undefined;
+    return json({ ok: true, demo: true, ref, device: demoToken, totals: { subtotal: priced.subtotal, discount, deliveryFee: fee, total, distanceKm }, prefill: { name, email, contact: phone } });
   }
 
   let rzp;
@@ -113,7 +119,7 @@ export async function POST(req: Request) {
 
   const created = await callSheet({
     action: 'order_created',
-    ref, razorpayOrderId: rzp.id, status: 'Awaiting payment', promo: promoCode, discount, source: cleanText(b.src, 20).replace(/[^a-zA-Z0-9_-]/g, ''),
+    ref, razorpayOrderId: rzp.id, status: 'Awaiting payment', promo: promoCode, discount, device: device?.id ?? '', source: cleanText(b.src, 20).replace(/[^a-zA-Z0-9_-]/g, ''),
     customer: { name, phone, email }, type, address,
     mapLink: lat != null && lng != null ? mapsLink(lat, lng) : '',
     distanceKm, items: priced.lines, subtotal: priced.subtotal, deliveryFee: fee, total, notes,
@@ -125,8 +131,11 @@ export async function POST(req: Request) {
     return json({ ok: false, error: 'We could not record your order just now, and you have not been charged. Please try again in a moment.' }, 502);
   }
 
+  /* remember which payment carries the offer: it counts against this device only if it is actually paid */
+  const token = device ? await saveDevice({ ...device, pending: [...(device.pending ?? []), rzp.id].slice(-5) }) : undefined;
+
   return json({
-    ok: true, ref,
+    ok: true, ref, device: token,
     razorpay: { key: env.razorpayKeyId(), orderId: rzp.id, amount: rzp.amount, currency: rzp.currency },
     totals: { subtotal: priced.subtotal, discount, deliveryFee: fee, total, distanceKm },
     prefill: { name, email, contact: phone },

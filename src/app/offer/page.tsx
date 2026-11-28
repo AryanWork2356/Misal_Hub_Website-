@@ -62,7 +62,8 @@ export default function OfferPage() {
             <OfferCta code="MISAL10" />
             <ul className="of-points">
               <li><span aria-hidden="true">✓</span> {P.percent}% off your whole food order</li>
-              <li><span aria-hidden="true">✓</span> Delivery ₹{DELIVERY.nearFee} (to {DELIVERY.nearKm} km) · ₹{DELIVERY.farFee} (to {DELIVERY.maxKm} km)</li>
+              <li><span aria-hidden="true">✓</span> Same price as our shop, no app markup or platform fee</li>
+              <li><span aria-hidden="true">✓</span> Free delivery from ₹{DELIVERY.freeFrom}. Below that ₹{DELIVERY.nearFee} (to {DELIVERY.nearKm} km) · ₹{DELIVERY.farFee} (to {DELIVERY.maxKm} km)</li>
               <li><span aria-hidden="true">✓</span> Pay online · UPI, cards, net banking</li>
             </ul>
           </div>
@@ -133,15 +134,15 @@ export default function OfferPage() {
         <div className="container">
           <div className="of-trust">
             <div className="reveal"><b>Straight from the kitchen</b><p>Made fresh when you order, with the same recipe since 2015.</p></div>
-            <div className="reveal"><b>Clear, simple pricing</b><p>Menu prices plus a flat delivery fee, shown before you pay.</p></div>
+            <div className="reveal"><b>Clear, simple pricing</b><p>Shop prices with no app markup, platform fee or packaging charge. Delivery is free from ₹{DELIVERY.freeFrom} and shown before you pay.</p></div>
             <div className="reveal"><b>A real shop you can visit</b><p>Silver Cassia Apartment, Pleasant Park Road, Mira Road East.</p></div>
           </div>
 
           <details className="of-terms reveal">
             <summary>Offer terms</summary>
             <ul>
-              <li>{P.percent}% off the food total, on any order amount. The delivery fee is not discounted.</li>
-              <li>Valid on your first order from misalhub.com, once per customer. It cannot be combined with other offers.</li>
+              <li>{P.percent}% off the food total, on any order amount. The delivery fee is not discounted. Free delivery from ₹{DELIVERY.freeFrom} is worked out on the food total before this discount.</li>
+              <li>Valid on your first order from misalhub.com, once per customer and once per device. It cannot be combined with other offer codes.</li>
               <li>If you have already used it, you can still order at the normal price.</li>
               <li>We may change or end this offer at any time. See our <Link href="/terms">Terms &amp; Conditions</Link>.</li>
             </ul>

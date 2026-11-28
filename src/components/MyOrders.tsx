@@ -104,7 +104,7 @@ export default function MyOrders() {
             <dl>
               <div><dt>Items</dt><dd>{rs(o.subtotal)}</dd></div>
               {!!o.discount && <div className="disc"><dt>Offer {o.promo}</dt><dd>−{rs(o.discount)}</dd></div>}
-              <div><dt>Delivery</dt><dd>{o.type === 'Pickup' ? '—' : rs(o.fee)}</dd></div>
+              <div><dt>Delivery</dt><dd>{o.type === 'Pickup' ? '—' : o.fee ? rs(o.fee) : 'FREE'}</dd></div>
               <div className="tot"><dt>Total paid</dt><dd>{rs(o.total)}</dd></div>
             </dl>
             <p><small>Placed</small> {when(o.createdAt)}</p>

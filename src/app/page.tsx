@@ -6,9 +6,10 @@ import Footer from '@/components/Footer';
 import FloatButtons from '@/components/FloatButtons';
 import HeroVideo from '@/components/HeroVideo';
 import { OpenBadge } from '@/components/OpenLive';
+import DirectPerks from '@/components/DirectPerks';
 import { MENU, BESTSELLERS } from '@/data/menu';
 import { getReviewsData } from '@/lib/server/reviews';
-import { SHOP } from '@/lib/pricing';
+import { DELIVERY, SHOP, rupee } from '@/lib/pricing';
 import JsonLd from '@/components/JsonLd';
 import FaqSection from '@/components/FaqSection';
 import { HOME_FAQ, restaurantSchema, breadcrumbSchema } from '@/lib/seo';
@@ -53,6 +54,9 @@ export default async function HomePage() {
             <p className="hero-desc">
               Every bowl of Misal Pav is crafted with hand-picked spices, fresh sprouts and a secret recipe that has kept Mira Road coming back for more — since 2015.
             </p>
+            <Link href="/menu" className="hero-direct">
+              <b>Order direct at shop prices</b><span>Free delivery on orders of {rupee(DELIVERY.freeFrom)} or more</span>
+            </Link>
             <div className="hero-btns">
               <Link href="/menu" className="btn btn-gold magnetic">Order Online</Link>
               <Link href="/franchise" className="btn btn-outline-w magnetic">Get Franchise</Link>
@@ -71,6 +75,9 @@ export default async function HomePage() {
           ]))}
         </div>
       </div>
+
+      {/* ===== WHY ORDER DIRECT ===== */}
+      <DirectPerks />
 
       {/* ===== STATS ===== */}
       <div className="stats-cream">

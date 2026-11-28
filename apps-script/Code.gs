@@ -59,9 +59,9 @@ var MENU_ITEMS = [
   ['misal-thali', 'Thali', 'Misal Thali', 170],
   ['nikhara-misal-thali', 'Thali', 'Nikhara Misal Thali', 200],
   ['fry-misal-thali', 'Thali', 'Fry Misal Thali', 220],
-  ['misal-pav-combo', 'Combos', 'Misal Pav Combo', 135],
-  ['misal-fry-combo', 'Combos', 'Misal Pav & Fry Misal Pav Combo', 255],
-  ['vada-usal-combo', 'Combos', 'Vada Usal Pav Combo', 365],
+  ['misal-pav-combo', 'Combos', 'Misal Pav Combo', 145],
+  ['misal-fry-combo', 'Combos', 'Misal Pav & Fry Misal Pav Combo', 265],
+  ['vada-usal-combo', 'Combos', 'Vada Usal Pav Combo', 385],
   ['nikahara-combo', 'Combos', 'Nikahara Misal Pav Combo', 290],
   ['masala-papad', 'Snacks', 'Masala Papad', 70],
   ['samosa-pav', 'Snacks', 'Samosa Pav', 25],
@@ -69,14 +69,14 @@ var MENU_ITEMS = [
   ['kanda-bhajiya', 'Snacks', 'Kanda Bhajiya', 100],
   ['batata-bhajiya', 'Snacks', 'Batata Bhajiya', 100],
   ['mix-bhajiya', 'Snacks', 'Mix Bhajiya', 140],
-  ['moongdal-bhajiya', 'Snacks', 'Moongdal Bhajiya', 120],
+  ['moongdal-bhajiya', 'Snacks', 'Moongdal Bhajiya', 110],
   ['bread-cutlet', 'Snacks', 'Bread Cutlet', 30],
-  ['sabudana-vada', 'Snacks', 'Sabudana Vada', 70],
-  ['sabudana-khichdi', 'Snacks', 'Sabudana Khichdi', 80],
-  ['kande-pohe', 'Snacks', 'Kande Pohe', 70],
-  ['upma', 'Snacks', 'Upma', 70],
+  ['sabudana-vada', 'Snacks', 'Sabudana Vada', 90],
+  ['sabudana-khichdi', 'Snacks', 'Sabudana Khichdi', 110],
+  ['kande-pohe', 'Snacks', 'Kande Pohe', 80],
+  ['upma', 'Snacks', 'Upma', 80],
+  ['tari-pohe', 'Snacks', 'Tari Pohe', 95],
   ['aloo-paratha', 'Snacks', 'Aloo Paratha with Curd (2 Pc)', 150],
-  ['moong-dal-bhaji', 'Snacks', 'Moong Dal Bhaji', 90],
   ['paneer-bhurji', 'Snacks', 'Paneer Bhurji (2 Pav)', 170],
   ['vada-pav', 'Vada Pav', 'Vada Pav', 25],
   ['cheese-grill-vp', 'Vada Pav', 'Cheese Grill Vada Pav', 65],
@@ -84,9 +84,11 @@ var MENU_ITEMS = [
   ['tandoori-vada-pav', 'Vada Pav', 'Tandoori Vada Pav', 40],
   ['loaded-cheese-vp', 'Vada Pav', 'Loaded Cheese Grill Vada Pav', 75],
   ['batata-vada-2', 'Vada Pav', 'Batata Vada (2 Pc)', 40],
-  ['chole-puri', 'Chole Puri / Puri Bhaji', 'Chole Puri', 110],
+  ['chole-puri', 'Chole Puri / Puri Bhaji', 'Chole Puri', 120],
   ['puri-5', 'Chole Puri / Puri Bhaji', 'Puri (5 Pcs)', 45],
-  ['puri-bhaji', 'Chole Puri / Puri Bhaji', 'Puri Bhaji', 90],
+  ['puri-bhaji', 'Chole Puri / Puri Bhaji', 'Puri Bhaji', 110],
+  ['only-chole', 'Chole Puri / Puri Bhaji', 'Only Chole', 80],
+  ['only-bhaji', 'Chole Puri / Puri Bhaji', 'Only Bhaji', 70],
   ['aamras-puri', 'Chole Puri / Puri Bhaji', 'Aamras Puri', ''],
   ['sada-sandwich', 'Sandwich', 'Sada Sandwich', 80],
   ['veg-grill', 'Sandwich', 'Veg Grill Sandwich', 120],
@@ -99,20 +101,21 @@ var MENU_ITEMS = [
   ['kulhad-tea', 'Beverages', 'Kulhad Tea', 25],
   ['kulhad-coffee', 'Beverages', 'Kulhad Nescafe Coffee', 45],
   ['chaas', 'Beverages', 'Chaas', 30],
-  ['water', 'Beverages', 'Mineral Water 1 Ltr', 20],
+  ['water', 'Beverages', 'Mineral Water 1 Ltr', 30],
   ['cold-drink', 'Beverages', 'Cold Drink', 20],
   ['kokam-soda', 'Beverages', 'Kokam Soda', 80],
   ['kokam-sarbat', 'Beverages', 'Kokam Sarbat', 60],
   ['solkadhi', 'Beverages', 'Solkadhi', 60],
   ['aamras-vati', 'Beverages', 'Aamras Vati', ''],
   ['aamras-500', 'Beverages', 'Aamras (500 gm)', ''],
+  ['test-1rs', 'TEST ITEM (temporary)', 'Test Item Rs 1', 1],
   ['x-pav', 'Extras', 'Pav', 5],
   ['x-butter-pav', 'Extras', 'Butter Pav', 20],
   ['x-farsan', 'Extras', 'Farsan', 15],
-  ['x-papad', 'Extras', 'Papad', 10],
+  ['x-papad', 'Extras', 'Papad', 15],
   ['x-cheese', 'Extras', 'Cheese', 35],
   ['x-dahi', 'Extras', 'Dahi', 25],
-  ['x-gulab-jamun', 'Extras', 'Gulab Jamun', 20],
+  ['x-gulab-jamun', 'Extras', 'Gulab Jamun', 30],
   ['x-rassa-vati', 'Extras', 'Rassa Vati', 25]
 ];
 // </MENU-LIST>
@@ -378,7 +381,7 @@ function doPost(e) {
     if (!prop_('SECRET') || data.secret !== prop_('SECRET')) return out_({ ok: false, error: 'unauthorized' });
     if (data.action === 'order_created') return out_(orderCreated_(data));
     if (data.action === 'order_paid') return out_(orderPaid_(data));
-    if (data.action === 'promo_check') return out_({ ok: true, used: promoUsed_(data.phone, data.code, data.email) });
+    if (data.action === 'promo_check') { var by = promoUsedBy_(data.phone, data.code, data.email, data.device); return out_({ ok: true, used: !!by, by: by }); }
     if (data.action === 'franchise') return out_(franchise_(data));
     if (data.action === 'bulk') return out_(bulk_(data));
     if (data.action === 'send_code') return out_(sendCode_(data));
@@ -398,12 +401,27 @@ function itemsText_(items) {
   }).join('\n');
 }
 
-/** Has this phone number already used this promo code? Counts paid orders and unpaid ones started in the last 30 minutes. */
-function promoUsed_(phone, code, email) {
-  if (!code || (!phone && !email)) return false;
+/** Column number of "Device" (added at the far right the first time, so any columns you added yourself are left alone). */
+function deviceCol_(sh) {
+  var last = sh.getLastColumn();
+  var at = sh.getRange(1, 1, 1, last).getValues()[0].indexOf('Device');
+  if (at >= 0) return at + 1;
+  if (sh.getMaxColumns() < last + 1) sh.insertColumnAfter(sh.getMaxColumns());
+  sh.getRange(1, last + 1).setValue('Device').setFontWeight('bold').setBackground('#FFE0B8');
+  return last + 1;
+}
+
+/**
+ * Has this offer code already been used by this device, phone number or e-mail? Returns 'device', 'phone', 'email' or ''.
+ * Counts paid orders, and unpaid ones started in the last 30 minutes on ANOTHER device (the same device retrying a
+ * payment it closed or that failed is allowed).
+ */
+function promoUsedBy_(phone, code, email, device) {
+  if (!code || (!phone && !email && !device)) return '';
   var sh = sheet_(ORDERS, ORDER_HEADERS);
   var n = sh.getLastRow() - 1;
-  if (n < 1) return false;
+  if (n < 1) return '';
+  var devices = sh.getRange(2, deviceCol_(sh), n, 1).getValues();
   var want = String(phone || '').replace(/\D/g, '').slice(-10);
   var wantMail = String(email || '').trim().toLowerCase();
   var rows = sh.getRange(2, 1, n, 19).getValues();      // columns A..S (Created ... Promo)
@@ -411,22 +429,25 @@ function promoUsed_(phone, code, email) {
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i];
     if (String(r[18]).toUpperCase() !== String(code).toUpperCase()) continue;
-    var samePhone = want && String(r[7]).replace(/\D/g, '').slice(-10) === want;
-    var sameMail = wantMail && String(r[8]).trim().toLowerCase() === wantMail;
-    if (!samePhone && !sameMail) continue;
+    var sameDevice = !!device && String(devices[i][0]) === String(device);
+    var samePhone = !!want && String(r[7]).replace(/\D/g, '').slice(-10) === want;
+    var sameMail = !!wantMail && String(r[8]).trim().toLowerCase() === wantMail;
+    if (!sameDevice && !samePhone && !sameMail) continue;
+    var who = sameDevice ? 'device' : samePhone ? 'phone' : 'email';
     var status = String(r[2]);
-    if (status.indexOf('Paid') === 0) return true;
-    if (status === 'Awaiting payment' && r[0] instanceof Date && now - r[0].getTime() < 30 * 60 * 1000) return true;
+    if (status.indexOf('Paid') === 0) return who;
+    if (!sameDevice && status === 'Awaiting payment' && r[0] instanceof Date && now - r[0].getTime() < 30 * 60 * 1000) return who;
   }
-  return false;
+  return '';
 }
 
 function orderCreated_(d) {
   var sh = sheet_(ORDERS, ORDER_HEADERS);
   var c = d.customer || {};
-  if (d.promo && promoUsed_(c.phone, d.promo, c.email)) return { ok: false, error: 'promo_used' };    // checked again here, inside the lock, so two quick orders cannot both get the offer
+  if (d.promo && promoUsedBy_(c.phone, d.promo, c.email, d.device)) return { ok: false, error: 'promo_used' };    // checked again here, inside the lock, so two quick orders cannot both get the offer
   sh.appendRow([new Date(), cell_(d.ref), 'Awaiting payment', cell_(d.razorpayOrderId), '', '', cell_(c.name), cell_(c.phone), cell_(c.email),
     cell_(d.type), cell_(d.address), cell_(d.mapLink), d.distanceKm || '', cell_(itemsText_(d.items)), d.subtotal, d.deliveryFee, d.total, cell_(d.notes), cell_(d.promo || ''), d.discount || '', cell_(d.source || '')]);
+  if (d.device) sh.getRange(sh.getLastRow(), deviceCol_(sh)).setValue(cell_(d.device));
   return { ok: true };
 }
 
@@ -458,7 +479,7 @@ function orderPaid_(d) {
 
   var o = { ref: row[1], name: row[6], phone: row[7], email: row[8], type: row[9], address: row[10], map: row[11], km: row[12], items: row[13], sub: row[14], fee: row[15], total: row[16], notes: row[17], promo: row[18], discount: row[19] };
   var html = '<h2>New PAID order ' + esc_(o.ref) + '</h2>' +
-    '<p><b>' + esc_(o.type) + '</b> &middot; Total <b>Rs ' + esc_(o.total) + '</b> (items Rs ' + esc_(o.sub) + (o.discount ? ' - offer ' + esc_(o.promo) + ' Rs ' + esc_(o.discount) : '') + ' + delivery Rs ' + esc_(o.fee) + ')</p>' +
+    '<p><b>' + esc_(o.type) + '</b> &middot; Total <b>Rs ' + esc_(o.total) + '</b> (items Rs ' + esc_(o.sub) + (o.discount ? ' - offer ' + esc_(o.promo) + ' Rs ' + esc_(o.discount) : '') + (o.type === 'Delivery' && !Number(o.fee) ? ' + FREE delivery' : ' + delivery Rs ' + esc_(o.fee)) + ')</p>' +
     '<pre style="font-size:14px">' + esc_(o.items) + '</pre>' +
     '<p><b>' + esc_(o.name) + '</b> &middot; ' + esc_(o.phone) + (o.email ? ' &middot; ' + esc_(o.email) : '') + '</p>' +
     (o.type === 'Delivery' ? '<p>' + esc_(o.address) + '<br>' + (o.km ? esc_(o.km) + ' km &middot; ' : '') + '<a href="' + esc_(o.map) + '">Open in Google Maps</a></p>' : '<p>Pickup from shop.</p>') +

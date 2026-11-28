@@ -1,8 +1,9 @@
 import { clientIp, json, rateLimit } from '@/lib/server/guard';
 import { verifyPaymentSignature } from '@/lib/server/razorpay';
 import { notifySheet } from '@/lib/server/sheet';
+import { getDevice, saveDevice } from '@/lib/server/device';
 
-/** POST { razorpay_order_id, razorpay_payment_id, razorpay_signature, ref } — called by the browser after the Razorpay popup succeeds. */
+/** POST { razorpay_order_id, razorpay_payment_id, razorpay_signature, ref, device? } — called by the browser after the Razorpay popup succeeds. */
 export async function POST(req: Request) {
   if (!rateLimit(`verify:${clientIp(req)}`, 30, 10 * 60_000)) return json({ ok: false, error: 'Too many requests.' }, 429);
   let b: Record<string, unknown>;
@@ -17,5 +18,11 @@ export async function POST(req: Request) {
 
   // The Sheet is told the order is paid (and the shop is e-mailed). The webhook does the same as a safety net; the script ignores duplicates.
   await notifySheet({ action: 'order_paid', razorpayOrderId: orderId, paymentId });
+  // if this payment carried the welcome offer, this device has now used it
+  const device = await getDevice(b.device);
+  if (device.pending?.includes(orderId)) {
+    const token = await saveDevice({ id: device.id, used: true });
+    return json({ ok: true, ref: String(b.ref || ''), offerUsed: true, device: token });
+  }
   return json({ ok: true, ref: String(b.ref || '') });
 }

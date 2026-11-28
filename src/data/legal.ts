@@ -7,7 +7,7 @@
 export type LegalBlock = { h: string; p?: string[]; ul?: string[] };
 export type LegalDoc = { slug: string; title: string; accent: string; sub: string; description: string; blocks: LegalBlock[] };
 
-export const LEGAL_UPDATED = '16 October 2026';
+export const LEGAL_UPDATED = '28 November 2026';
 
 export const CONTACT_LINE = 'Misal Hub, Shop 2/3, Silver Cassia Apartment, Pleasant Park Road, near Gayatri Dham, Mira Road East, Mira Bhayandar, Maharashtra 401107. Phone / WhatsApp +91 90041 67448. Email misalhub@gmail.com.';
 
@@ -40,7 +40,7 @@ export const LEGAL: LegalDoc[] = [
       { h: 'How long we keep it', p: ['We keep order records for as long as needed for accounting, tax and dispute purposes (generally up to 7 years). Franchise enquiries are kept for as long as the conversation is active, and you can ask us to delete yours at any time.'] },
       { h: 'How we protect it', p: ['Payments and prices are verified on our servers. Our records are in access-controlled accounts with two-step verification, and the website connection is encrypted (HTTPS). No system is perfectly secure, but we take reasonable care.'] },
       { h: 'Your choices and rights', p: ['You can ask us to show, correct or delete the personal information we hold about you, or to stop contacting you, by calling or emailing us at the details below. We will act on genuine requests within a reasonable time, subject to records we must keep by law.'] },
-      { h: 'Cookies and storage', p: ['The site stores your cart and the details you choose to remember (name, phone, address) in your own browser so you do not have to retype them. You can clear this at any time from your browser settings. We do not run advertising trackers.'] },
+      { h: 'Cookies and storage', p: ['The site stores your cart and the details you choose to remember (name, phone, address) in your own browser so you do not have to retype them. You can clear this at any time from your browser settings. We do not run advertising trackers.', 'To give the first-order offer only once per device, we keep a random ID in your browser (a cookie, with a copy in its storage). It holds no personal details, and it is recorded with an order that uses the offer.'] },
       { h: 'Children', p: ['This website is not directed at children under 18, and we do not knowingly collect their information.'] },
       { h: 'Changes', p: ['We may update this policy. The date at the top shows when it was last changed.'] },
       { h: 'Contact', p: [CONTACT_LINE] },
@@ -110,8 +110,9 @@ export const LEGAL: LegalDoc[] = [
     blocks: [
       { h: 'Delivery area', p: ['We deliver from our shop in Mira Road East up to 5 km by road. You can check your address on the Menu page before paying; if it is outside the area, the site will tell you. You can also choose Pickup and collect from the shop.'] },
       { h: 'Delivery charges', ul: [
-        '₹50 for addresses up to 1 km from our shop.',
-        '₹80 for addresses beyond 1 km, up to 5 km.',
+        'Free delivery (within 5 km) when your food total is ₹500 or more, counted before any offer discount.',
+        'Below ₹500: ₹50 for addresses up to 1 km from our shop.',
+        'Below ₹500: ₹80 for addresses beyond 1 km, up to 5 km.',
         'The exact charge is shown before you pay.',
         'Distance is measured by road from our shop to your address.',
       ] },

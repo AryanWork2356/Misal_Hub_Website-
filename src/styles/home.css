@@ -2253,3 +2253,52 @@ html.lenis, html.lenis body { height: auto; }
 .pg-home .mc-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; justify-items: center; max-width: 820px; }
 .pg-home .mc-page { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 18px; background: #FFF4E6; box-shadow: 0 14px 34px rgba(0,0,0,.45); }
 .pg-home .mc-end { justify-content: center; margin-top: 14px; }
+
+/* =====================================================================
+   FREE DELIVERY progress bar + ORDER DIRECT (shop prices) highlights
+   ===================================================================== */
+.pg-home .fd { padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(255,138,31,.5); background: rgba(255,138,31,.11); color: #FFD9B0; text-align: left; }
+.pg-home .fd p { display: flex; align-items: center; gap: 9px; margin: 0; font: 500 .82rem/1.35 'Poppins', sans-serif; color: inherit; }
+.pg-home .fd svg { width: 19px; height: 19px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.pg-home .fd b { font-weight: 800; color: #FFB067; }
+.pg-home .fd-track { height: 6px; margin-top: 8px; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,.13); }
+.pg-home .fd-track i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #FF8A1F, #FFC48A); transition: width .35s ease; }
+.pg-home .fd.is-on { border-color: #22c55e; background: rgba(34,197,94,.12); color: #CFF8DC; }
+.pg-home .fd.is-on b { color: #4ade80; }
+.pg-home .fd.is-on .fd-track i { background: #22c55e; }
+.pg-home .fd-free { font-style: normal; font-weight: 800; color: #4ade80; }
+.pg-home .offer-done { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; border: 1px dashed rgba(255,138,31,.55); font-size: .84rem; line-height: 1.55; color: #FFD9B0; }
+
+/* home hero: one-line promise above the buttons */
+.pg-home .hero-direct { display: inline-grid; gap: 2px; margin: 0 0 22px; padding: 11px 18px; border-radius: 14px; border: 1.5px solid #FF8A1F; background: rgba(20,9,3,.62); text-decoration: none; line-height: 1.35; text-align: left; }
+.pg-home .hero-direct b { font: 800 .98rem 'Poppins', sans-serif; color: #FFB067; }
+.pg-home .hero-direct span { font: 600 .82rem 'Poppins', sans-serif; color: #4ade80; }
+
+/* home section: why order direct */
+.pg-home .direct { padding: 70px 0; background: linear-gradient(160deg, #2E170B 0%, #45220E 55%, #2E170B 100%); }
+.pg-home .direct-head { max-width: 900px; margin: 0 auto 34px; text-align: center; }
+.pg-home .direct-head p { max-width: 720px; margin: 12px auto 0; color: #F2C9A0; }
+.pg-home .direct-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
+.pg-home .direct-grid li { padding: 24px 22px; border-radius: 20px; border: 1px solid rgba(255,138,31,.38); background: rgba(255,138,31,.08); }
+.pg-home .direct-grid svg { width: 34px; height: 34px; fill: none; stroke: #FF8A1F; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pg-home .direct-grid h3 { margin: 12px 0 6px; font: 800 1.18rem 'Playfair Display', serif; color: #FFB067; }
+.pg-home .direct-grid p { font-size: .9rem; line-height: 1.6; color: #F2C9A0; }
+.pg-home .direct-cta { display: flex; justify-content: center; margin-top: 30px; }
+@media (max-width: 760px) {
+  .pg-home .direct { padding: 48px 0; }
+  .pg-home .direct-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .pg-home .direct-grid li { display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 14px; padding: 18px 16px; }
+  .pg-home .direct-grid svg { grid-row: span 2; width: 32px; height: 32px; }
+  .pg-home .direct-grid h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .pg-home .direct-grid p { font-size: .85rem; }
+  .pg-home .hero-direct { margin-bottom: 18px; padding: 9px 14px; }
+  .pg-home .hero-direct b { font-size: .9rem; }
+  .pg-home .hero-direct span { font-size: .76rem; }
+}
+
+/* menu page: compact card under the controls */
+.pg-home .direct-strip { max-width: 660px; margin-top: 18px; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(255,138,31,.5); background: rgba(255,138,31,.11); text-align: left; }
+.pg-home .direct-strip > b { display: block; font: 800 1rem 'Poppins', sans-serif; color: #FFB067; }
+.pg-home .direct-strip ul { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 8px 0 0; padding: 0; list-style: none; }
+.pg-home .direct-strip li { display: inline-flex; align-items: center; gap: 7px; font: 600 .8rem 'Poppins', sans-serif; color: #FFE3C4; }
+.pg-home .direct-strip svg { width: 17px; height: 17px; flex: 0 0 auto; fill: none; stroke: #4ade80; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }

@@ -31,6 +31,7 @@ const rzp = await mk(async (req, res) => {
   rzpOrders.push({ ...o, notes: body.notes });
   res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o));
 }, 4010);
+const usedDevices = new Set();                                   // device IDs the stand-in Sheet treats as having used the offer
 const script = await mk(async (req, res) => {
   if (req.method === 'GET') {                                   // read-only requests (order tracking)
     const u = new URL(req.url, 'http://x');
@@ -54,6 +55,7 @@ const script = await mk(async (req, res) => {
   if (body.action === 'send_code') { sentCodes.set(body.email, body.code); return res.end('{"ok":true}'); }
   if (body.action === 'customer_login') { const c = customers.get(body.email) || { name: body.name || '', phone: '' }; customers.set(body.email, c); return res.end(JSON.stringify({ ok: true, name: c.name, phone: c.phone })); }
   if (body.action === 'customer_save') { customers.set(body.email, { name: body.name, phone: body.phone }); return res.end('{"ok":true}'); }
+  if (body.action === 'promo_check' && usedDevices.has(body.device)) return res.end('{"ok":true,"used":true,"by":"device"}');
   if (body.action === 'promo_check') return res.end(JSON.stringify({ ok: true, used: promoUsed.has(`${body.phone}|${body.code}`) || promoUsed.has(`${body.email}|${body.code}`) }));
   if (body.action === 'order_created' && body.customer?.name === 'Sheet Down') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end('{"ok":false,"error":"boom"}'); }   // the Sheet refuses to record this order
   if (body.action === 'order_created' && body.promo) {
@@ -101,9 +103,10 @@ const D = startServer(3203, { RAZORPAY_KEY_ID: '', RAZORPAY_KEY_SECRET: '', APPS
 const E = startServer(3204, { ...FULL, ORDERS_TEST_MODE: '1' });                      // TEST MODE flag set but real keys present
 const F = startServer(3205, { ...FULL, ORDERS_DELIVERY_PAUSED: '1' });                // owner paused delivery (Vercel override)
 const H = startServer(3207, FULL);                                                     // promo-code tests (own server: separate rate limit)
+const J = startServer(3209, FULL);                                                     // free delivery + one-offer-per-device (own rate limit)
 const I = startServer(3208, FULL);                                                     // sign-in / account tests (own rate limit)
 const G = startServer(3206, { ...FULL, APPS_SCRIPT_URL: 'http://127.0.0.1:4012/exec' }); // owner paused pickup via the Sheet's Settings tab
-await Promise.all([waitFor(3200), waitFor(3201), waitFor(3202), waitFor(3203), waitFor(3204), waitFor(3205), waitFor(3206), waitFor(3207), waitFor(3208)]);
+await Promise.all([waitFor(3209), waitFor(3200), waitFor(3201), waitFor(3202), waitFor(3203), waitFor(3204), waitFor(3205), waitFor(3206), waitFor(3207), waitFor(3208)]);
 
 const jars = new Map();
 const cookieOf = (r, old = '') => { const sc = r.headers.getSetCookie?.() || []; const m = sc.map((c) => c.split(';')[0]).find((c) => c.startsWith('mh_session=')); return m ?? old; };
@@ -140,8 +143,10 @@ try {
   let q = await near({ subtotal: 300 });
   ok('quote: ~0.5 km -> ₹50 (up to 1 km)', q.ok && q.deliverable && q.fee === 50 && q.distanceKm <= 1, `${q.distanceKm} km via ${q.source}`);
   q = await near({ subtotal: 100 });
-  ok('quote: ~0.5 km, small order -> still ₹50 (no free delivery)', q.ok && q.fee === 50, `fee ₹${q.fee}`);
-  q = (await post(3200, '/api/delivery/quote', { ...MID, subtotal: 500 })).json;
+  ok('quote: ~0.5 km, small order (under ₹500) -> ₹50', q.ok && q.fee === 50 && q.free === false, `fee ₹${q.fee}`);
+  q = await near({ subtotal: 500 });
+  ok('quote: food total ₹500 -> free delivery', q.ok && q.fee === 0 && q.free === true && q.baseFee === 50, `fee ₹${q.fee}`);
+  q = (await post(3200, '/api/delivery/quote', { ...MID, subtotal: 300 })).json;
   ok('quote: a few km out -> ₹80 (beyond 1 km, within 5 km)', q.ok && q.deliverable && q.fee === 80 && q.distanceKm > 1 && q.distanceKm <= 5, `${q.distanceKm} km -> ₹${q.fee}`);
   q = (await post(3200, '/api/delivery/quote', { ...FAR, subtotal: 500 })).json;
   ok('quote: ~20 km -> not deliverable', q.ok && q.deliverable === false, q.message);
@@ -160,7 +165,7 @@ try {
   ok('create (delivery, ₹90 near): pays the ₹50 delivery fee', r.json.ok && r.json.totals.deliveryFee === 50 && r.json.totals.total === 140 && rzpOrders.at(-1).amount === (90 + r.json.totals.deliveryFee) * 100, JSON.stringify(r.json.totals));
 
   r = await post(3200, '/api/checkout/create', { items: [{ id: 'misal-thali', mode: 'regular', qty: 2 }], customer, type: 'Delivery', address: 'Flat 4, Silver Cassia, Mira Road East', ...NEAR });
-  ok('create (delivery, ₹340 near): ₹50 delivery on top, total ₹390 (no free delivery)', r.json.ok && r.json.totals.deliveryFee === 50 && r.json.totals.total === 390, JSON.stringify(r.json.totals));
+  ok('create (delivery, ₹340 near): under ₹500 still pays ₹50, total ₹390', r.json.ok && r.json.totals.deliveryFee === 50 && r.json.totals.total === 390, JSON.stringify(r.json.totals));
 
   r = await post(3200, '/api/checkout/create', { items: [{ id: 'misal-thali', mode: 'regular', qty: 1 }], customer, type: 'Delivery', address: 'Somewhere very far away 123', ...FAR });
   ok('create: address beyond 5 km refused (422), no payment order made', r.status === 422 && !r.json.ok, r.json.error);
@@ -264,6 +269,49 @@ try {
   ok('offer picker check: no phone -> asks for it (400)', r.status === 400 && r.json.code === 'need_phone');
   r = await post(3207, '/api/promo/check', { code: 'NOPE', phone: '9855566677' });
   ok('offer picker check: bad code -> 404', r.status === 404);
+
+  /* ----- free delivery from ₹500, and one welcome offer per device ----- */
+  const raw = async (url, body, cookie = '') => {
+    const res = await fetch(`http://127.0.0.1:3209${url}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) });
+    const set = (res.headers.getSetCookie?.() || []).map((c) => c.split(';')[0]).find((c) => c.startsWith('mh_device=')) || '';
+    return { status: res.status, json: await res.json().catch(() => ({})), device: set };
+  };
+  const person = async (phone) => ({ phone, session: await signIn(3209, `d${phone}@example.com`, phone), customer: { name: 'Device Test', phone } });
+  const order = (p, extra = {}, device = '') => raw('/api/checkout/create', { items: misal, customer: p.customer, type: 'Pickup', ...extra }, [p.session, device].filter(Boolean).join('; '));
+  const check = (p, extra = {}, device = '') => raw('/api/promo/check', { code: 'MISAL10', phone: p.phone, ...extra }, [p.session, device].filter(Boolean).join('; '));
+  const pay = (orderIdPaid, device) => raw('/api/checkout/verify', { razorpay_order_id: orderIdPaid, razorpay_payment_id: 'pay_DEV', razorpay_signature: createHmac('sha256', SECRET).update(`${orderIdPaid}|pay_DEV`).digest('hex') }, device);
+  const big = { items: [{ id: 'misal-thali', mode: 'regular', qty: 3 }], type: 'Delivery', address: 'Flat 4, Silver Cassia, Mira Road East', ...NEAR };
+
+  r = await order(await person('9866600001'), big);
+  ok('free delivery: ₹510 order pays no delivery fee, Razorpay asked for ₹510, Sheet shows fee 0', r.json.ok && r.json.totals.deliveryFee === 0 && r.json.totals.total === 510 && rzpOrders.at(-1).amount === 51000 && sheetEvents.at(-1).deliveryFee === 0, JSON.stringify(r.json.totals || r.json));
+  r = await order(await person('9866600002'), { ...big, promo: 'MISAL10' });
+  ok('free delivery counts the food total before the offer: ₹510 - ₹51 = ₹459, still free', r.json.ok && r.json.totals.deliveryFee === 0 && r.json.totals.total === 459, JSON.stringify(r.json.totals || r.json));
+
+  const a = await person('9866600011'), b = await person('9866600012'), c = await person('9866600013'), d = await person('9866600014');
+  const first = await order(a, { promo: 'MISAL10' });
+  ok('device: using the offer gives this browser a signed ID, recorded with the order', first.json.ok && first.device && first.json.device && !!sheetEvents.at(-1).device, JSON.stringify(first.json).slice(0, 100));
+  r = await check(b, {}, first.device);
+  ok('device: an unpaid attempt does not use up the device', r.json.ok === true, JSON.stringify(r.json).slice(0, 100));
+  const paidA = await pay(first.json.razorpay.orderId, first.device);
+  ok('device: once that payment succeeds, the device is marked as used', paidA.json.ok && paidA.json.offerUsed === true && !!paidA.device);
+  r = await check(b, {}, paidA.device);
+  ok('device: ANOTHER phone and account on the same device is refused', r.status === 409 && r.json.scope === 'device', r.json.error);
+  before2 = rzpOrders.length;
+  r = await order(b, { promo: 'MISAL10' }, paidA.device);
+  ok('device: checkout with the offer is refused too, no payment order made', r.status === 409 && r.json.scope === 'device' && rzpOrders.length === before2);
+  r = await order(b, {}, paidA.device);
+  ok('device: that customer can still order at the normal price', r.json.ok && r.json.totals.total === 90);
+  r = await check(c, { device: paidA.json.device });
+  ok('device: still refused when only the backup copy (local storage) is left', r.status === 409 && r.json.scope === 'device');
+  r = await check(c, { device: `${paidA.json.device.slice(0, -4)}AAAA` });
+  ok('device: an edited ID is ignored (treated as a new browser)', r.json.ok === true);
+  r = await check(d);
+  ok('device: a different device with a new phone gets the offer', r.json.ok === true);
+  const e = d, f = c;                                      // reuse signed-in testers (sign-in itself is rate limited)
+  const eo = await order(e, { promo: 'MISAL10' });
+  usedDevices.add(sheetEvents.at(-1).device);            // the Sheet knows it was paid (e.g. only the webhook reported it)
+  r = await check(f, {}, eo.device);
+  ok('device: the Sheet record alone also blocks the device', !!eo.json.ok && r.status === 409 && r.json.scope === 'device', `${eo.status} ${r.status}`);
 
   /* ----- bulk / party order enquiry ----- */
   const future = new Date(Date.now() + 4 * 86400000).toISOString().slice(0, 10);
@@ -391,7 +439,7 @@ try {
   for (let i = 0; i < 8; i++) { const x = await post(3200, '/api/franchise', { ...app, phone: '123' }); if (x.status === 429) limited++; }
   ok('franchise endpoint is rate limited against abuse', limited > 0, `${limited} of 8 blocked`);
 } finally {
-  [A, B, C, D, E, F, G, H, I].forEach((p) => p.kill());
+  [A, B, C, D, E, F, G, H, I, J].forEach((p) => p.kill());
   rzp.close(); script.close(); scriptPaused.close();
 }
 console.log(`\n${pass}/${pass + fail} passed`);

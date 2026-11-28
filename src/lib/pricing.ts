@@ -28,6 +28,8 @@ export const DELIVERY = {
   farFee: 80,
   /** farther than this -> we do not deliver */
   maxKm: 5,
+  /** food total (₹, before any offer discount) from which delivery is free */
+  freeFrom: 500,
 } as const;
 
 export { HOURS, isOpenNow } from './hours';
@@ -69,25 +71,36 @@ export type DeliveryQuote = {
   /** driving distance, rounded to 0.1 km (this rounded value is what the fee is based on) */
   distanceKm: number;
   fee: number;
+  /** what delivery would cost without the free-delivery rule */
+  baseFee: number;
+  /** true when the food total is high enough for free delivery */
+  free: boolean;
   message: string;
 };
 
 /**
- * Owner's rules (flat fee, no free delivery):
- *  - up to 1 km (inclusive) -> ₹50
- *  - over 1 km, up to 5 km  -> ₹80
- *  - beyond 5 km            -> not deliverable
+ * Owner's rules:
+ *  - food total ₹500 or more -> free delivery (within 5 km)
+ *  - otherwise up to 1 km (inclusive) -> ₹50, over 1 km up to 5 km -> ₹80
+ *  - beyond 5 km -> not deliverable, whatever the total
  */
-export function deliveryQuote(rawKm: number): DeliveryQuote {
+export function deliveryQuote(rawKm: number, subtotal = 0): DeliveryQuote {
   const distanceKm = Math.round(rawKm * 10) / 10;
   if (!Number.isFinite(distanceKm) || distanceKm < 0) {
-    return { deliverable: false, distanceKm: 0, fee: 0, message: 'We could not work out the distance to your address.' };
+    return { deliverable: false, distanceKm: 0, fee: 0, baseFee: 0, free: false, message: 'We could not work out the distance to your address.' };
   }
   if (distanceKm > DELIVERY.maxKm) {
-    return { deliverable: false, distanceKm, fee: 0, message: `Sorry, we deliver up to ${DELIVERY.maxKm} km only. You are ${distanceKm} km away. You can choose Pickup instead.` };
+    return { deliverable: false, distanceKm, fee: 0, baseFee: 0, free: false, message: `Sorry, we deliver up to ${DELIVERY.maxKm} km only. You are ${distanceKm} km away. You can choose Pickup instead.` };
   }
-  const fee = distanceKm <= DELIVERY.nearKm ? DELIVERY.nearFee : DELIVERY.farFee;
-  return { deliverable: true, distanceKm, fee, message: `${distanceKm} km — delivery ₹${fee}.` };
+  const baseFee = distanceKm <= DELIVERY.nearKm ? DELIVERY.nearFee : DELIVERY.farFee;
+  const free = subtotal >= DELIVERY.freeFrom;
+  return { deliverable: true, distanceKm, fee: free ? 0 : baseFee, baseFee, free, message: free ? `${distanceKm} km — free delivery.` : `${distanceKm} km — delivery ₹${baseFee}.` };
+}
+
+/** how close a food total is to free delivery (for the progress bar) */
+export function freeDelivery(subtotal: number) {
+  const remaining = Math.max(0, DELIVERY.freeFrom - subtotal);
+  return { unlocked: remaining === 0, remaining, percent: Math.min(100, Math.max(0, Math.floor((subtotal / DELIVERY.freeFrom) * 100))) };
 }
 
 export const rupee = (n: number) => `₹${n}`;

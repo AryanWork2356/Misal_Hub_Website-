@@ -76,7 +76,7 @@ The built-in default is already the shop's real Google Maps pin (`19.274968, 72.
 
 ## Decisions to confirm
 
-* **Delivery rules in force:** **₹50** up to 1 km (inclusive), **₹80** beyond 1 km, **no delivery beyond 5 km**. There is no free delivery. Change any number in `DELIVERY` in `src/lib/pricing.ts`.
+* **Delivery rules in force:** **free** when the food total is **₹500 or more** (before any offer discount); otherwise **₹50** up to 1 km (inclusive) and **₹80** beyond 1 km; **no delivery beyond 5 km**. Change any number in `DELIVERY` in `src/lib/pricing.ts`.
 * **Fee rounding:** distance is rounded to 0.1 km first (1.04 km = 1.0 km = ₹50, 1.06 km = 1.1 km = ₹80).
 * **Distance is by road** (what the rider rides), not a straight line.
 * **No GST / packaging charge** is added. Prices are exactly the menu prices.
@@ -86,6 +86,11 @@ The built-in default is already the shop's real Google Maps pin (`19.274968, 72.
 
 * **Address matching without a Google key:** if the exact address is not on OpenStreetMap, the site tries simpler versions (without flat number, building and "Opp / Near" landmarks) and then charges by the neighbourhood, clearly marked "approximate". Customers can tap "Use my current location" for an exact fee. Google's address search (step 3) is far better at this.
 * **Coordinates are trusted from the customer's phone** (GPS or the matched address). The order email shows the typed address plus a map link, so a mismatch is easy to spot; tell us if you want a stricter check.
+## Updating the Sheet script after a change
+
+Saving the code is not enough. In the Sheet: **Extensions → Apps Script**, replace everything with the new [`apps-script/Code.gs`](../apps-script/Code.gs), **Save**, then
+**Deploy → Manage deployments → pencil icon → Version: New version → Deploy**. The web app URL stays the same, so nothing changes in Vercel.
+
 ## Test mode (see orders in the Sheet before Razorpay is connected)
 
 Set `ORDERS_TEST_MODE` = `1` in Vercel and redeploy. While the Razorpay keys are **not** set, checkout then skips payment and writes the order to the Sheet

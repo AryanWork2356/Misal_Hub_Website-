@@ -36,6 +36,18 @@ export function readToken(token: string | undefined | null, now = Date.now()): S
   } catch { return null; }
 }
 
+/** sign any small value with the same server secret (the device ID uses this) */
+export function sealSigned(purpose: string, value: unknown): string {
+  const body = Buffer.from(JSON.stringify(value)).toString('base64url');
+  return `${body}.${mac(`${purpose}|${body}`)}`;
+}
+export function openSigned<T>(purpose: string, token: unknown): T | null {
+  if (typeof token !== 'string' || token.length > 2000 || !key()) return null;
+  const [body, sig] = token.split('.');
+  if (!body || !sig || !safeEq(sig, mac(`${purpose}|${body}`))) return null;
+  try { return JSON.parse(Buffer.from(body, 'base64url').toString()) as T; } catch { return null; }
+}
+
 export async function getSession(): Promise<Session | null> {
   return readToken((await cookies()).get(COOKIE)?.value);
 }

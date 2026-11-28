@@ -53,10 +53,11 @@ That regenerates `src/styles/<page>.css`, scoped under `.pg-home`, `.pg-menu`, `
 
 **Ordering**
 - Menu with regular/Jain prices, cart, checkout, delivery or pickup, Razorpay payment, order saved to the Sheet, emails to shop and customer.
-- Delivery fee by road distance from the shop pin: **₹50 up to 1 km, ₹80 up to 5 km, no delivery beyond 5 km**. Open hours 8–8 IST are enforced on the server too.
+- Delivery fee by road distance from the shop pin: **free when the food total is ₹500 or more** (before any offer discount); otherwise **₹50 up to 1 km, ₹80 up to 5 km**; **no delivery beyond 5 km**. Rules in `DELIVERY` / `deliveryQuote()` (`src/lib/pricing.ts`). The cart and cart bar always show `FreeDeliveryBar` ("Order ₹X more for FREE delivery") while delivery is open. Open hours 8–8 IST are enforced on the server too.
+- **Direct-order promise (owner's main selling point):** shop prices, no delivery-app markup, no platform or packaging fee. Shown by `DirectPerks` on the home page, `DirectStrip` on the menu, the cart footer, offer page, FAQ and policies. If any fee is ever added, change all of these. Competitor apps are deliberately not named.
 - Owner switches (Sheet "Settings" tab): pause delivery, pause pickup, with a message. Menu tab: mark a dish **out of stock** with a note; server refuses it (409), cart blocks checkout.
 - Accounts: Google sign-in (profile picture) and email login; **My Orders** in the profile menu; live multi-order tracker with ETA per order; finished orders stay visible for 10 minutes; cancelled orders show correctly.
-- Offer system: QR + creative `/offer` page, **MISAL10** = 10% off first order, one use per phone number.
+- Offer system: QR + creative `/offer` page, **MISAL10** = 10% off first order, one use per phone number, per account e-mail and **per device**. A "device" is a browser: a random ID signed by the server (`src/lib/server/device.ts`), kept in the `mh_device` cookie with a local-storage backup, recorded in the Orders tab "Device" column. Marked used when the payment verifies. Clearing browser data or using another browser gives a new ID; phone and e-mail checks still apply. The Sheet-side check needs the updated `Code.gs` deployed.
 - Bulk / party orders form. Real Google reviews via Places API (falls back to sample reviews until the key works).
 - Security basics: HMAC session cookie, rate limits, server-side re-pricing, Razorpay signature checks.
 

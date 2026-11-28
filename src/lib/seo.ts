@@ -182,7 +182,11 @@ export const HOME_FAQ: Faq[] = [
   },
   {
     q: 'Do you offer home delivery in Mira Road and Bhayandar?',
-    a: 'Yes. You can order straight from this website. Delivery costs ₹50 for addresses up to 1 km from the shop and ₹80 beyond that, and we deliver up to 5 km. On some days delivery may be paused, and the website will say so. Payment is online only (no cash on delivery).',
+    a: 'Yes. You can order straight from this website. Delivery is free on food orders of ₹500 or more. Below that it costs ₹50 for addresses up to 1 km from the shop and ₹80 beyond that, and we deliver up to 5 km. On some days delivery may be paused, and the website will say so. Payment is online only (no cash on delivery).',
+  },
+  {
+    q: 'Why should I order directly from this website?',
+    a: 'You pay our own shop prices. We add no delivery-app markup, no platform fee and no packaging charge, and delivery is free within 5 km on food orders of ₹500 or more.',
   },
   {
     q: 'What is Misal Pav and what makes yours special?',

@@ -30,7 +30,7 @@ export async function notifySheet(payload: Record<string, unknown>): Promise<boo
 }
 
 /** Like notifySheet, but returns the script's JSON answer (or null when it could not be reached). */
-export async function callSheet(payload: Record<string, unknown>): Promise<{ ok?: boolean; error?: string; used?: boolean } | null> {
+export async function callSheet(payload: Record<string, unknown>): Promise<{ ok?: boolean; error?: string; used?: boolean; by?: string } | null> {
   const url = env.appsScriptUrl();
   if (!url) return null;
   try {
