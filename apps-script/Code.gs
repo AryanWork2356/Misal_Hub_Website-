@@ -5,7 +5,9 @@
  *   1. Create a Google Sheet (any name). Extensions -> Apps Script. Delete the default code, paste THIS file, Save.
  *   2. Project Settings (gear icon) -> Script properties -> Add:
  *        SECRET        = a long random password you invent (the website uses the same one)
- *        NOTIFY_EMAIL  = the e-mail that should receive new paid orders and franchise applications
+ *        NOTIFY_EMAIL  = the e-mail that should receive franchise applications and bulk orders (and paid orders if ORDER_EMAILS is empty)
+ *        ORDER_EMAILS  = who is told about every PAID order, e.g. one@gmail.com, two@gmail.com, three@gmail.com
+ *        CUSTOMER_EMAILS = NO to stop the confirmation e-mail to customers (saves the daily e-mail allowance; optional)
  *   3. Deploy -> New deployment -> type "Web app" -> Execute as: Me -> Who has access: Anyone -> Deploy.
  *      Copy the Web app URL. Authorise the permissions it asks for (Sheets + sending e-mail).
  *   4. In Vercel (or .env.local) set  APPS_SCRIPT_URL = that URL   and   APPS_SCRIPT_SECRET = the SECRET from step 2.
@@ -131,6 +133,11 @@ function esc_(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, functio
 // Stops a cell that starts with = + - @ from being run as a spreadsheet formula (formula injection).
 function cell_(v) { var s = String(v == null ? '' : v); return /^[=+\-@]/.test(s) ? "'" + s : s; }
 function shopEmail_() { return prop_('NOTIFY_EMAIL') || Session.getEffectiveUser().getEmail(); }
+/** Who is told about a PAID order: Script property ORDER_EMAILS (several addresses, separated by commas), else NOTIFY_EMAIL. */
+function orderEmails_() {
+  var list = prop_('ORDER_EMAILS').split(/[,;\s]+/).filter(function (e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e); });
+  return list.length ? list.join(',') : shopEmail_();
+}
 
 /** Progress dropdown on every row (existing and future) + a readable date/time format for "ETA set at". Safe to run any number of times. */
 function formatOrders_(sh) {
@@ -451,12 +458,32 @@ function orderCreated_(d) {
   return { ok: true };
 }
 
+/** The e-mail the shop gets for a paid order (delivery and pickup). */
+function orderHtml_(o, paymentId) {
+  return '<h2>New PAID order ' + esc_(o.ref) + '</h2>' +
+    '<p><b>' + esc_(o.type) + '</b> &middot; Total <b>Rs ' + esc_(o.total) + '</b> (items Rs ' + esc_(o.sub) + (o.discount ? ' - offer ' + esc_(o.promo) + ' Rs ' + esc_(o.discount) : '') + (o.type !== 'Delivery' ? '' : !Number(o.fee) ? ' + FREE delivery' : ' + delivery Rs ' + esc_(o.fee)) + ')</p>' +
+    '<pre style="font-size:14px">' + esc_(o.items) + '</pre>' +
+    '<p><b>' + esc_(o.name) + '</b> &middot; ' + esc_(o.phone) + (o.email ? ' &middot; ' + esc_(o.email) : '') + '</p>' +
+    (o.type === 'Delivery' ? '<p>' + esc_(o.address) + '<br>' + (o.km ? esc_(o.km) + ' km &middot; ' : '') + '<a href="' + esc_(o.map) + '">Open in Google Maps</a></p>' : '<p>Pickup from shop.</p>') +
+    (o.notes ? '<p><i>Notes: ' + esc_(o.notes) + '</i></p>' : '') +
+    '<p style="color:#666">Razorpay payment id: ' + esc_(paymentId) + '</p>' +
+    '<p style="color:#666">Customer sees a live countdown. SET THE TIME: type the minutes in the orange "ETA (min)" cell of this order in the Orders tab (and use "Progress" to update it later).</p>';
+}
+
+/** Run from the editor: sends a SAMPLE order alert to everyone in ORDER_EMAILS. Nothing is saved in the Sheet. */
+function testOrderEmail() {
+  var o = { ref: 'SAMPLE', name: 'Test Customer', phone: '9000000000', email: '', type: 'Delivery', address: 'Sample address, Mira Road East', map: 'https://maps.google.com', km: 1.2,
+    items: '2 x Misal Pav - Rs 180', sub: 180, fee: 80, total: 260, notes: 'This is only a test', promo: '', discount: '' };
+  MailApp.sendEmail({ to: orderEmails_(), subject: 'TEST order alert (sample, not a real order)', htmlBody: orderHtml_(o, 'sample'), name: 'Misal Hub website' });
+  Logger.log('Sample order alert sent to: ' + orderEmails_() + '  |  e-mail recipients left today: ' + MailApp.getRemainingDailyQuota());
+}
+
 function orderPaid_(d) {
   var sh = sheet_(ORDERS, ORDER_HEADERS);
   var hit = sh.getRange(2, 4, Math.max(sh.getLastRow() - 1, 1), 1).createTextFinder(String(d.razorpayOrderId)).matchEntireCell(true).findNext();
   if (!hit) {
     sh.appendRow([new Date(), '', 'Paid (details missing)', cell_(d.razorpayOrderId), cell_(d.paymentId), new Date()]);
-    MailApp.sendEmail(shopEmail_(), 'Misal Hub: payment received but order details missing', 'Razorpay order ' + d.razorpayOrderId + ', payment ' + d.paymentId + '. Please check Razorpay.');
+    MailApp.sendEmail(orderEmails_(), 'Misal Hub: payment received but order details missing', 'Razorpay order ' + d.razorpayOrderId + ', payment ' + d.paymentId + '. Please check Razorpay.');
     return { ok: true, note: 'row missing' };
   }
   var r = hit.getRow();
@@ -478,25 +505,26 @@ function orderPaid_(d) {
   else if (!etaCell.getValue()) { etaCell.setBackground('#FFC266').setNote('Type the minutes for THIS order (e.g. 40). The customer sees a live countdown.'); }   // orange = needs a time
 
   var o = { ref: row[1], name: row[6], phone: row[7], email: row[8], type: row[9], address: row[10], map: row[11], km: row[12], items: row[13], sub: row[14], fee: row[15], total: row[16], notes: row[17], promo: row[18], discount: row[19] };
-  var html = '<h2>New PAID order ' + esc_(o.ref) + '</h2>' +
-    '<p><b>' + esc_(o.type) + '</b> &middot; Total <b>Rs ' + esc_(o.total) + '</b> (items Rs ' + esc_(o.sub) + (o.discount ? ' - offer ' + esc_(o.promo) + ' Rs ' + esc_(o.discount) : '') + (o.type === 'Delivery' && !Number(o.fee) ? ' + FREE delivery' : ' + delivery Rs ' + esc_(o.fee)) + ')</p>' +
-    '<pre style="font-size:14px">' + esc_(o.items) + '</pre>' +
-    '<p><b>' + esc_(o.name) + '</b> &middot; ' + esc_(o.phone) + (o.email ? ' &middot; ' + esc_(o.email) : '') + '</p>' +
-    (o.type === 'Delivery' ? '<p>' + esc_(o.address) + '<br>' + (o.km ? esc_(o.km) + ' km &middot; ' : '') + '<a href="' + esc_(o.map) + '">Open in Google Maps</a></p>' : '<p>Pickup from shop.</p>') +
-    (o.notes ? '<p><i>Notes: ' + esc_(o.notes) + '</i></p>' : '') +
-    '<p style="color:#666">Razorpay payment id: ' + esc_(d.paymentId) + '</p>' +
-    '<p style="color:#666">Customer sees a live countdown. SET THE TIME: type the minutes in the orange "ETA (min)" cell of this order in the Orders tab (and use "Progress" to update it later).</p>';
-  MailApp.sendEmail({ to: shopEmail_(), subject: 'New paid order ' + o.ref + ' - Rs ' + o.total + ' (' + o.type + ')', htmlBody: html, name: 'Misal Hub website' });
+  // a mail problem (daily limit, wrong address) must never undo a paid order: write the reason on the Status cell instead
+  var problems = [];
+  try {
+    MailApp.sendEmail({ to: orderEmails_(), subject: 'New paid order ' + o.ref + ' - Rs ' + o.total + ' (' + o.type + ')', htmlBody: orderHtml_(o, d.paymentId), name: 'Misal Hub website' });
+  } catch (err) { problems.push('Order alert e-mail NOT sent: ' + err); }
 
-  if (o.email) {
-    MailApp.sendEmail({
-      to: o.email, name: 'Misal Hub', subject: 'Your Misal Hub order ' + o.ref + ' is confirmed',
-      htmlBody: '<p>Hi ' + esc_(o.name) + ', thank you! We have received your payment of <b>Rs ' + esc_(o.total) + '</b> and are preparing your order.</p>' +
-        '<pre style="font-size:14px">' + esc_(o.items) + '</pre>' +
-        '<p>' + (o.type === 'Delivery' ? 'Delivering to: ' + esc_(o.address) : 'Pickup from: Shop 2/3, Silver Cassia Apt, Pleasant Park Road, Mira Road East.') + '</p>' +
-        '<p>Questions? Call +91 90041 67448.</p>'
-    });
+  // customer confirmation: switch off with CUSTOMER_EMAILS = NO; skipped when today's allowance is nearly used up,
+  // so that order alerts and sign-in codes keep going out
+  if (o.email && prop_('CUSTOMER_EMAILS').toUpperCase().trim() !== 'NO' && MailApp.getRemainingDailyQuota() > 20) {
+    try {
+      MailApp.sendEmail({
+        to: o.email, name: 'Misal Hub', subject: 'Your Misal Hub order ' + o.ref + ' is confirmed',
+        htmlBody: '<p>Hi ' + esc_(o.name) + ', thank you! We have received your payment of <b>Rs ' + esc_(o.total) + '</b> and are preparing your order.</p>' +
+          '<pre style="font-size:14px">' + esc_(o.items) + '</pre>' +
+          '<p>' + (o.type === 'Delivery' ? 'Delivering to: ' + esc_(o.address) : 'Pickup from: Shop 2/3, Silver Cassia Apt, Pleasant Park Road, Mira Road East.') + '</p>' +
+          '<p>Questions? Call +91 90041 67448.</p>'
+      });
+    } catch (err) { problems.push('Customer e-mail NOT sent: ' + err); }
   }
+  if (problems.length) sh.getRange(r, 3).setNote(problems.join('\n'));
   return { ok: true };
 }
 

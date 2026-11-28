@@ -80,6 +80,10 @@ That regenerates `src/styles/<page>.css`, scoped under `.pg-home`, `.pg-menu`, `
 ## Changes on 2026-11-22
 - Franchise fee is now Rs 6,00,000 (deposit Rs 1,00,000 refundable). Next.js upgraded to 16.4.6 (build no longer shows the security error). Hero video re-encoded (16 MB -> 4.9 MB, 720p, no audio). Checkout now re-geocodes the typed address and rejects a pin more than 2 km from it (fails open if the map lookup is down). ESLint is clean (two React-19 rules turned off on purpose, see `eslint.config.mjs`).
 
+## Order e-mails (Apps Script)
+- Paid orders (delivery and pickup) are e-mailed to the Script property `ORDER_EMAILS` (comma separated), else `NOTIFY_EMAIL`. `testOrderEmail` sends a sample. `CUSTOMER_EMAILS=NO` stops customer confirmations. Never commit real addresses for these.
+- Free Gmail script limit is about 100 recipients a day, shared with sign-in codes; failures are written as a note on the order's Status cell. After any `Code.gs` change the owner must deploy a new version.
+
 ## How to run and ship
 
 ```

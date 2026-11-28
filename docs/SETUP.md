@@ -20,7 +20,11 @@ until step 6. The website already works without them — it just shows friendly 
 2. In the sheet: **Extensions → Apps Script**. Delete everything in the editor, paste the whole of [`apps-script/Code.gs`](../apps-script/Code.gs), click **Save**.
 3. Click the **gear icon (Project Settings) → Script properties → Add script property**, add two:
    * `SECRET` = a long random password you invent (e.g. 30+ letters/numbers). Write it down — you need it again in step 6.
-   * `NOTIFY_EMAIL` = the e-mail address that should get new paid orders and franchise applications.
+   * `NOTIFY_EMAIL` = the e-mail address that should get franchise applications and bulk-order requests.
+   * `ORDER_EMAILS` = everyone who should get an e-mail for each **paid** order (delivery and pickup), separated by commas. If empty, paid orders go to `NOTIFY_EMAIL`.
+     After adding it, run **testOrderEmail** once in the editor: it asks for permission and sends a sample alert to all of them.
+   * `CUSTOMER_EMAILS` = `NO` (optional) stops confirmation e-mails to customers.
+     A free Gmail account can e-mail about **100 recipients a day** from a script (sign-in codes included). With many orders, put ONE address in `ORDER_EMAILS` and let that Gmail inbox auto-forward to the others.
 4. Back in the editor choose the function **selfTest** in the dropdown and click **Run**. Google asks you to authorise — allow it
    (it needs Sheets + sending e-mail). You should now see two new tabs in the sheet (*Orders*, *Franchise Applications*) and a test e-mail should arrive.
 5. **Deploy → New deployment →** gear icon **→ Web app**. *Execute as:* **Me**. *Who has access:* **Anyone**. **Deploy**. Copy the **Web app URL**
