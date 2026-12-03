@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "misalhub-web",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // the worker calls itself to refresh cached pages (https://opennext.js.org/cloudflare/caching)
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "misalhub-web" }],
+  // cache for pages and the Google reviews; KV works on the free plan without a payment card
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV" }],
+  // queue that re-builds cached data when its time is up
+  "durable_objects": { "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  // secrets are NOT written here: they are added in the Cloudflare dashboard (Settings -> Variables and Secrets)
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

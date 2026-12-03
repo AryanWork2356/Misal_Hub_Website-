@@ -1,0 +1,29 @@
+# Moving the website to Cloudflare Workers (branch `cloudflare`)
+
+Status (3 December 2026): builds and runs locally; 31 page/order checks passed against stand-ins for the Google Sheet and Razorpay.
+**Not yet deployed to Cloudflare.** `main` (Vercel) is untouched and stays the live site until the domain is switched.
+
+## What changed on this branch
+- `@opennextjs/cloudflare` + `wrangler`; `wrangler.jsonc`, `open-next.config.ts`, `public/_headers`, `.nvmrc` (Node 22).
+- Visitor IP for rate limits comes from `cf-connecting-ip` on Cloudflare (`src/lib/server/guard.ts`).
+- `*.workers.dev` addresses are sent `noindex` (`next.config.ts`).
+
+## Known limits
+- The adapter warns "Cache Components are not fully supported on Cloudflare yet". Pages worked locally; **timed refresh of cached data (Google reviews) is not verified** until deployed.
+- Local runs cannot enforce the free plan's 10 ms CPU limit. If the deployed trial shows "Error 1102 / exceeded resource limits", use the Workers Paid plan.
+- Building on Windows works but the adapter does not fully support it: deploy from GitHub (Cloudflare builds on Linux).
+- Worker size: about 1.5 MB gzipped.
+
+## Deploy the trial
+1. Cloudflare dashboard -> Storage & Databases -> KV -> create a namespace `misalhub-cache`. Put its ID (not a secret) in `wrangler.jsonc`: `{ "binding": "NEXT_INC_CACHE_KV", "id": "..." }`.
+2. Workers & Pages -> Create -> import the GitHub repository, branch `cloudflare`.
+   Build command `npx opennextjs-cloudflare build`, deploy command `npx opennextjs-cloudflare deploy`.
+3. **Build** variables: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (baked in at build time), `GOOGLE_MAPS_API_KEY`, `GOOGLE_PLACE_ID`.
+4. **Runtime** variables and secrets (Worker -> Settings): every name in `.env.example` that is set in Vercel. For the trial use Razorpay **test** keys.
+5. Test on the `*.workers.dev` address. Google sign-in works there only after adding that address to the OAuth client; e-mail sign-in works at once.
+
+## Switch the domain (only after the trial passes)
+1. Add `misalhub.com` to Cloudflare, copy every existing DNS record (including any MX/TXT), then change the nameservers at GoDaddy.
+2. Worker -> Settings -> Domains: add `www.misalhub.com`; add a redirect rule from `misalhub.com` to `https://www.misalhub.com`.
+3. Put the live Razorpay keys in. The webhook address does not change.
+4. Keep the Vercel project for two weeks as a fallback.

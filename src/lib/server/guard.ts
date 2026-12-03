@@ -13,8 +13,11 @@ export function rateLimit(key: string, limit: number, windowMs: number): boolean
   return true;
 }
 
+/* On Cloudflare the visitor can put anything in x-forwarded-for; cf-connecting-ip is set by Cloudflare itself.
+   (Only trusted there: on other hosts a visitor could send that header.) */
+const onCloudflare = () => typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers';
 export const clientIp = (req: Request) =>
-  req.headers.get('x-forwarded-for')?.split(',')[0].trim() || req.headers.get('x-real-ip') || 'unknown';
+  (onCloudflare() && req.headers.get('cf-connecting-ip')) || req.headers.get('x-forwarded-for')?.split(',')[0].trim() || req.headers.get('x-real-ip') || 'unknown';
 
 export const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });

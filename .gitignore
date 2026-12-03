@@ -42,3 +42,8 @@ next-env.d.ts
 
 # huge source video ? keep locally, deploy only the web-sized public/videos/hero.mp4
 public/videos/MisalhubFinalHEroVid.mp4
+
+# cloudflare build output and local secrets
+.open-next/
+.wrangler/
+.dev.vars*
