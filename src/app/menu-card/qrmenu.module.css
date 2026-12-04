@@ -1,14 +1,17 @@
 /* The QR menu (/menu-card): a printed-card style list, built so a phone shows many dishes at once.
    Selectors start with .menu so they win over the shared page styles. */
-.root { background: #241006; }
+.root { min-height: 100vh; min-height: 100dvh; background: #241006; }
+.root, .root *, .root *::before, .root *::after { box-sizing: border-box; }
 .menu { --coffee: #241006; --choco: #351607; --cocoa: #542817; --terra: #A94F2C; --burnt: #D97835; --gold: #E6B66B; --cream: #F5E8D0; --white: #FFF8ED;
-  background: radial-gradient(70% 320px at 50% 0, rgba(217, 120, 53, .22), transparent 75%), var(--coffee); color: var(--white); font-family: 'Poppins', sans-serif; padding-bottom: 28px; }
+  background: radial-gradient(70% 320px at 50% 0, rgba(217, 120, 53, .22), transparent 75%), var(--coffee); color: var(--white); font-family: 'Poppins', sans-serif; line-height: 1.7; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
 .menu :is(span, em, strong) { color: inherit; }
 .menu :is(h1, h2, p, ul) { margin: 0; padding: 0; }
 .menu ul { list-style: none; }
 
-/* ---------- title ---------- */
+/* ---------- title (the logo is a picture only, not a link) ---------- */
 .menu .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; width: min(1180px, 100% - 24px); margin-inline: auto; padding: 14px 0 12px; }
+.menu .brand { display: flex; justify-content: center; width: 100%; }
+.menu .brand img { display: block; height: 48px; width: auto; border-radius: 11px; border: 1.5px solid rgba(230, 182, 107, .55); }
 .menu .head h1 { font-family: 'Playfair Display', serif; font-weight: 800; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.1; color: var(--white); }
 .menu .head h1 em { color: var(--gold); }
 .menu .head p { display: flex; align-items: center; gap: 7px; margin-top: 2px; font-size: .74rem; color: var(--cream); }
@@ -17,10 +20,9 @@
 .menu .toggle { display: flex; gap: 4px; padding: 4px; border-radius: 99px; border: 1px solid rgba(230, 182, 107, .45); background: rgba(0, 0, 0, .25); }
 .menu .toggle button { min-height: 36px; padding: 0 16px; border: 0; border-radius: 99px; background: none; color: var(--cream); font: 600 .82rem 'Poppins', sans-serif; cursor: pointer; }
 .menu .toggle button[aria-pressed='true'] { background: linear-gradient(135deg, #F0C987, var(--burnt)); color: var(--coffee); }
-.menu .headOrder { display: inline-flex; align-items: center; min-height: 44px; padding: 0 26px; border-radius: 99px; background: linear-gradient(135deg, #F0C987, var(--burnt)); color: var(--coffee); font-weight: 700; font-size: .9rem; text-decoration: none; }
 
-/* ---------- section chips (stay under the header while scrolling) ---------- */
-.menu .bar { position: sticky; top: 72px; z-index: 40; background: rgba(36, 16, 6, .97); border-block: 1px solid rgba(230, 182, 107, .25); }
+/* ---------- section chips (stay at the top while scrolling) ---------- */
+.menu .bar { position: sticky; top: 0; z-index: 40; background: rgba(36, 16, 6, .97); border-block: 1px solid rgba(230, 182, 107, .25); }
 .menu .bar > div { display: flex; justify-content: safe center; gap: 6px; overflow-x: auto; padding: 8px 12px; scrollbar-width: none; }
 .menu .bar > div::-webkit-scrollbar { display: none; }
 .menu .bar button { flex: none; min-height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid rgba(230, 182, 107, .3); background: none; color: var(--cream); font: 500 .8rem 'Poppins', sans-serif; cursor: pointer; }
@@ -54,34 +56,19 @@
 /* ---------- below the list ---------- */
 .menu .after { padding: 8px 6px 0; text-align: center; }
 .menu .after > p { font-size: .78rem; line-height: 1.7; color: var(--cream); }
-.menu .after .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; margin-top: 8px; }
-.menu .links a { padding: 10px 0; font-weight: 700; font-size: .86rem; color: var(--gold); border-bottom: 2px solid rgba(230, 182, 107, .35); text-decoration: none; }
 .menu .pictures { margin-top: 18px; }
 .menu .pictures summary { display: inline-block; padding: 11px 20px; border-radius: 99px; border: 1px solid rgba(230, 182, 107, .45); font-size: .84rem; font-weight: 600; color: var(--cream); cursor: pointer; list-style: none; }
 .menu .pictures summary::-webkit-details-marker { display: none; }
 .menu .pictures > div { display: grid; gap: 14px; max-width: 720px; margin: 16px auto 0; }
 .menu .pictures img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 14px; background: var(--cream); }
 
-.menu .dock { display: none; }
-
 @media (min-width: 760px) { .menu .columns { columns: 2; } }
 @media (min-width: 1100px) { .menu .columns { columns: 3; } }
-@media (max-width: 1023px) { .menu .bar { top: 64px; } }
-
-/* ---------- phones: order / call / WhatsApp always within thumb reach ---------- */
-@media (max-width: 760px) {
-  .menu .headOrder { display: none; }
-  .menu .head { flex-wrap: nowrap; }
-  .menu .bar > div { justify-content: flex-start; }
-  .menu .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; display: grid; grid-template-columns: 1.7fr 1fr 1fr; gap: 8px; padding: 9px 10px calc(9px + env(safe-area-inset-bottom)); background: rgba(27, 13, 5, .97); border-top: 1px solid rgba(230, 182, 107, .35); }
-  .menu .dock a { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 12px; border: 1px solid rgba(230, 182, 107, .45); color: var(--cream); font-weight: 600; font-size: .84rem; text-decoration: none; }
-  .menu .dock a.dockOrder { border: 0; background: linear-gradient(135deg, #F0C987, var(--burnt)); color: var(--coffee); font-weight: 800; }
-  /* the dock replaces the floating buttons here, which would sit on top of the prices */
-  .root.root :global(.wa-widget), .root.root :global(.scroll-top) { display: none; }
-  .root.root :global(.ot-pill) { bottom: 78px; }
-  .root.root { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
-}
+@media (max-width: 760px) { .menu .bar > div { justify-content: flex-start; } }
 @media (max-width: 360px) {
+  .menu .head { gap: 10px 6px; width: calc(100% - 18px); }
+  .menu .head h1 { font-size: 1.45rem; }
+  .menu .head p { gap: 5px; font-size: .66rem; }
   .menu .toggle button { padding: 0 11px; }
   .menu .name { font-size: .87rem; }
   .menu .card ul { padding-inline: 11px; }

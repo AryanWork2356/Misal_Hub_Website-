@@ -1,12 +1,6 @@
 import type { Metadata } from 'next';
 import { Yatra_One } from 'next/font/google';
-import PageShell from '@/components/PageShell';
-import Topbar from '@/components/Topbar';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
-import FloatButtons from '@/components/FloatButtons';
 import QrMenu from './QrMenu';
-import '@/styles/about.css';
 import s from './qrmenu.module.css';
 
 const marathi = Yatra_One({ weight: '400', subsets: ['devanagari', 'latin'], variable: '--qm-marathi', display: 'swap' });
@@ -18,15 +12,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-/* The shop's printed QR opens this address (/menu-card?src=qr): the address must never change. */
+/*
+ * The shop's printed QR opens this address (/menu-card?src=qr): the address must never change.
+ * Owner's rule: dine-in customers only look at dishes and prices here. Do not add the site header or
+ * footer, floating buttons, the order tracker, or any link or button that leads to ordering or another page.
+ */
 export default function MenuCardPage() {
   return (
-    <PageShell page="about" className={`${s.root} ${marathi.variable}`}>
-      <Topbar />
-      <Navbar active="fullmenu" />
+    <div className={`${s.root} ${marathi.variable}`}>
       <QrMenu />
-      <Footer variant="about" />
-      <FloatButtons />
-    </PageShell>
+    </div>
   );
 }

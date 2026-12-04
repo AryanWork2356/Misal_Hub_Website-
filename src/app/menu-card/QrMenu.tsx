@@ -1,8 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { MENU, type Item } from '@/data/menu';
-import { SHOP, hasModePrice, unitPrice, type Mode } from '@/lib/pricing';
+import { hasModePrice, unitPrice, type Mode } from '@/lib/pricing';
 import { getLenis } from '@/lib/lenis';
 import { dishPhoto } from '@/lib/dishPhoto';
 import s from './qrmenu.module.css';
@@ -57,8 +56,9 @@ function Row({ item, mode, note, picture }: { item: Item; mode: Mode; note: bool
 }
 
 /**
- * The menu customers see after scanning the shop's QR code: every dish and price as a compact list,
- * so a phone shows many items at once. Prices come from menu.ts, the same ones online ordering charges.
+ * The menu dine-in customers see after scanning the shop's QR code: every dish and price as a compact list,
+ * so a phone shows many items at once. It is for looking only: no links to other pages and no ordering.
+ * Prices come from menu.ts.
  */
 export default function QrMenu() {
   const [mode, setMode] = useState<Mode>('regular');
@@ -67,10 +67,9 @@ export default function QrMenu() {
   const bar = useRef<HTMLElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const cats = categories(mode);
-  const order = mode === 'jain' ? '/menu?jain=1' : '/menu';
 
   const goTo = (el: HTMLElement) => {
-    const offset = (bar.current?.offsetHeight ?? 52) + (document.getElementById('navbar')?.offsetHeight ?? 64) + 8;
+    const offset = (bar.current?.offsetHeight ?? 52) + 8;
     const lenis = getLenis();
     if (lenis) lenis.scrollTo(el, { offset: -offset });
     else window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - offset, behavior: 'smooth' });
@@ -104,6 +103,7 @@ export default function QrMenu() {
   return (
     <main className={s.menu}>
       <header className={s.head}>
+        <div className={s.brand}><img src="/images/logo.png" alt="Misal Hub" /></div>
         <div>
           <h1>Our <em>Menu</em></h1>
           <p><span className={s.veg} role="img" aria-label="Pure vegetarian" /> Pure veg · 8 AM – 8 PM</p>
@@ -112,7 +112,6 @@ export default function QrMenu() {
           <button type="button" aria-pressed={mode === 'regular'} onClick={() => setMode('regular')}>Regular</button>
           <button type="button" aria-pressed={mode === 'jain'} onClick={() => setMode('jain')}>Jain</button>
         </div>
-        <Link href={order} className={s.headOrder}>Order Online</Link>
       </header>
 
       <nav className={s.bar} ref={bar} aria-label="Menu sections">
@@ -144,11 +143,7 @@ export default function QrMenu() {
         </div>
 
         <div className={s.after}>
-          <p>Prices in ₹. Seasonal items: please ask in store. Free delivery on online orders of ₹500 or more.</p>
-          <p className={s.links}>
-            <Link href={mode === 'jain' ? '/jain-menu' : '/our-menu'}>See the menu with photos</Link>
-            <a href="/Misal-Hub-Menu.pdf?v=4" download>Download PDF</a>
-          </p>
+          <p>Prices in ₹. Seasonal items: please ask in store.</p>
           <details className={s.pictures}>
             <summary>Show the picture menu card</summary>
             <div>
@@ -158,12 +153,6 @@ export default function QrMenu() {
             </div>
           </details>
         </div>
-      </div>
-
-      <div className={s.dock}>
-        <Link href={order} className={s.dockOrder}>Order Online</Link>
-        <a href={`tel:+${SHOP.whatsapp}`}>Call</a>
-        <a href={`https://wa.me/${SHOP.whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
       </div>
     </main>
   );
