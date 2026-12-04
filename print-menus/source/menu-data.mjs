@@ -28,9 +28,9 @@ export const REGULAR = {
     includes: ['4 Misal', '15 Pav', '4 Batata Vada', '1 plate Mix Bhajiya', '4 Gulab Jamun', '2 Dahi', '2 Chaas', '2 Kokum Sarbat'],
   },
   thali: [
-    ['Misal Thali', 170, 'Curry Rasa, Misal, Farsan, Aloo Sabji, Tarri, Dahi, Papad, Salad, 4 Pav, Chaas, Sweet', 'misal-thali.png'],
-    ['Nikhara Misal Thali', 200, 'Curry Rasa, Misal, Farsan, Aloo Sabji, Tarri, Dahi, Papad, Salad, 4 Pav, Chaas, Sweet', 'nikahara-misal-thali.png'],
-    ['Fry Misal Thali', 220, 'Curry Rasa, Misal, Farsan, Tarri, Papad, Salad, 4 Butter Pav, Chaas, Sweet', null],
+    ['Misal Thali', 170, 'Curry Rasa, Misal, Farsan, Aloo Sabji, Tarri, Dahi, Papad, Salad, 4 Pav, Chaas, Sweet', 'shop-misal-thali.jpg'],
+    ['Nikhara Misal Thali', 200, 'Curry Rasa, Misal, Farsan, Aloo Sabji, Tarri, Dahi, Papad, Salad, 4 Pav, Chaas, Sweet', 'shop-nikhara-misal-thali.jpg'],
+    ['Fry Misal Thali', 220, 'Curry Rasa, Misal, Farsan, Tarri, Papad, Salad, 4 Butter Pav, Chaas, Sweet', 'shop-fry-misal-thali.jpg'],
   ],
   combo: [
     ['Misal Pav Combo', 145, 'Misal Pav + Chaas + 1 Ltr Mineral Water'],

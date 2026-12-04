@@ -72,7 +72,7 @@ const SNACK_VISUALS: Record<string, { photo?: string; small?: string; art?: Reac
   'sabudana-khichdi': { photo: '/images/jain/sabudana-900.webp', small: '/images/jain/sabudana-520.webp' },
   'kande-pohe': { photo: '/images/jain/poha-900.webp', small: '/images/jain/poha-520.webp' },
   upma: { art: <UpmaArt /> },
-  'moongdal-bhajiya': { photo: '/images/menu/moongdal-bhajiya.jpg' },
+  'moongdal-bhajiya': { photo: '/images/menu/shop/moongdal-bhajiya.jpg' },
   'chole-puri': { art: <CholePuriArt /> },
 };
 

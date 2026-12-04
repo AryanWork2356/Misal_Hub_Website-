@@ -56,7 +56,7 @@ function iconFor(it: Item, cat: string): IconKind {
 function Heading({ id, title, blurb }: { id: string; title?: string; blurb?: string }) {
   const c = category(id);
   return (
-    <div className={`${j.heading} reveal`}>
+    <div className={`${j.heading} ${m.secHead} reveal`}>
       <span className={j.devanagari} lang={script(MARATHI[id])}>{MARATHI[id]}</span>
       <h2>{title ?? c.name}</h2>
       <Divider className={j.divider} />
@@ -65,12 +65,16 @@ function Heading({ id, title, blurb }: { id: string; title?: string; blurb?: str
   );
 }
 
-function Picture({ item, cat, className, eager = false }: { item: Item; cat: string; className: string; eager?: boolean }) {
+/** `small`: a round list picture, which always uses the square copy; larger ones use it on phones only. */
+function Picture({ item, cat, className, small = false }: { item: Item; cat: string; className: string; small?: boolean }) {
   const p = dishPhoto(item);
   if (!p) return <span className={`${className} ${m.blank}`} aria-hidden="true"><Icon kind={iconFor(item, cat)} className={m.blankIcon} /></span>;
   return (
     <span className={`${className} ${p.cut ? m.cut : m.cover}`}>
-      <img src={p.src} alt={item.name} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      <picture>
+        {p.thumb && <source media={small ? undefined : '(max-width: 640px)'} srcSet={p.thumb} />}
+        <img src={p.src} alt={item.name} loading="lazy" decoding="async" />
+      </picture>
     </span>
   );
 }
@@ -82,7 +86,7 @@ function List({ items, cat, wide = false }: { items: Item[]; cat: string; wide?:
       {items.map((it) => (
         <li key={it.id} className="reveal">
           <Link href={orderLink(it)} className={m.line}>
-            <Picture item={it} cat={cat} className={m.dot} />
+            <Picture item={it} cat={cat} className={m.dot} small />
             <span className={m.text}>
               <span className={m.top}>
                 <span className={j.name}>{it.name}</span>
@@ -128,7 +132,7 @@ export default function OurMenuPage() {
             </div>
             <div className={m.heroPlate}>
               <Rangoli className={m.plateMotif} />
-              <img src="/images/dishes/misal-thali.webp" alt={`${heroThali.name} with misal, rassa, pav, chaas and sweet`} width={672} height={731} fetchPriority="high" />
+              <img src="/images/menu/shop/misal-thali-round.jpg" alt={`${heroThali.name} with misal, rassa, pav, chaas and sweet`} width={800} height={800} fetchPriority="high" />
               <p className={m.plateTag}><span>{heroThali.name}</span><strong>{money(heroThali.p)}</strong></p>
               <p className={`${j.seal} ${m.seal}`}><span>Since</span><strong>2015</strong></p>
             </div>
@@ -172,8 +176,7 @@ export default function OurMenuPage() {
         <section id="usal" className={`${j.section} ${j.usal}`}>
           <div className={`${j.wrap} ${j.split}`}>
             <div className={`${j.frame} reveal`}>
-              <img src="/images/jain/usal-1200.webp" srcSet="/images/jain/usal-640.webp 640w, /images/jain/usal-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 560px"
-                alt="Usal in a hammered copper bowl with two pav" width={1200} height={904} loading="lazy" decoding="async" />
+              <img src="/images/menu/shop/vada-usal-pav.jpg" alt="Vada usal pav served at Misal Hub" width={840} height={630} loading="lazy" decoding="async" />
             </div>
             <div>
               <Heading id="usal" />
@@ -280,7 +283,7 @@ export default function OurMenuPage() {
               {category('beverages').items.map((it) => (
                 <li key={it.id} className={`${m.drink} reveal`}>
                   <Link href={orderLink(it)}>
-                    <Picture item={it} cat="beverages" className={m.drinkPhoto} />
+                    <Picture item={it} cat="beverages" className={m.drinkPhoto} small />
                     <span className={m.drinkName}>{it.name}</span>
                     <span className={`${m.drinkPrice} ${it.p == null ? m.season : ''}`}>{money(it.p)}</span>
                   </Link>

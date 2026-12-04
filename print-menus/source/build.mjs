@@ -92,14 +92,13 @@ function backPage(label, credits) {
 /* ---------- the regular menu: 8 pages ---------- */
 const R = REGULAR;
 const regular = [
-  page('dark cover', `
-    <div class="cover-photo"><img src="${asset('hero.jpg')}"></div>
-    <div class="cover-shade"></div>
+  page('dark cover', `${rangoli('jc-motif')}
     <div class="in">
       <img class="logo" src="${asset('logo.png')}">
       <p class="pill">${veg} Authentic Maharashtrian Flavour</p>
       <h1>Menu</h1>
       <p class="tagline">A Taste of Maharashtra</p>
+      <div class="cover-arch"><img src="${asset('shop-cover.jpg')}"></div>
     </div>
     <div class="cover-band"><div class="cover-info">
       <p><b>Shop Timing</b>${SHOP.timing}</p><p><b>Contact On</b>${SHOP.phone}</p><p><b>Order Online</b>${SHOP.site}</p>
@@ -107,17 +106,21 @@ const regular = [
 
   page('cream', `${rangoli('corner tr')}<div class="in">
     ${heading('मिसळ पाव', 'Misal Pav')}
-    <div class="trio">
-      <figure>${cut('misal-pav.png', 'tile')}<figcaption>Misal Pav</figcaption></figure>
-      <figure>${cut('fry-misal-pav.png', 'tile')}<figcaption>Fry Misal Pav</figcaption></figure>
-      <figure>${framed('nikahara-misal-pav.jpg', 'tile')}<figcaption>Nikahara Misal Pav</figcaption></figure>
+    <div class="quad">${[
+      ['misal-pav', 'Misal Pav'], ['dahi-misal-pav', 'Dahi Misal Pav'], ['vada-misal-pav', 'Vada Misal Pav'], ['cheese-misal-pav', 'Cheese Misal Pav'],
+      ['fry-misal-pav', 'Fry Misal Pav'], ['cheese-fry-misal', 'Cheese Fry Misal Pav'], ['only-fry-misal', 'Only Fry Misal'], ['nikahara-misal-pav', 'Nikahara Misal Pav'],
+    ].map(([f, n]) => `<figure>${framed(`shop-${f}.jpg`, 'tile')}<figcaption>${n}</figcaption></figure>`).join('')}
     </div>
     ${rows(R.misal, 'misal-rows')}
   </div>${foot('Misal Pav', 2)}`),
 
-  page('dark', `<div class="band"><img src="${asset('usal.jpg')}"></div><div class="band-fade"></div><div class="in usal-page">
+  page('dark', `<div class="in usal-page">
+    ${heading('उसळ पाव', 'Usal Pav')}
+    <div class="pair">
+      <figure>${framed('shop-vada-usal-pav.jpg', 'tile')}<figcaption>Vada Usal Pav</figcaption></figure>
+      <figure>${framed('shop-only-usal.jpg', 'tile')}<figcaption>Only Usal</figcaption></figure>
+    </div>
     <div class="usal-block">
-      ${sub('उसळ पाव', 'Usal Pav')}
       ${rows(R.usal)}
     </div>
     <div class="feast">
@@ -133,7 +136,7 @@ const regular = [
     ${heading('थाळी', 'Thali')}
     <div class="thalis">${R.thali.map(([n, p, inc, img], i) => `
       <article class="${i % 2 ? 'flip' : ''}">
-        ${img ? cut(img, 'plate') : `<div class="medallion">${rangoli('med')}<span class="mr" lang="hi">फ्राय<br>मिसळ थाळी</span></div>`}
+        ${framed(img, 'plate')}
         <div><h3>${esc(n)}</h3><b class="tag">₹${p}</b><p>${esc(inc)}</p></div>
       </article>`).join('')}
     </div>
@@ -146,15 +149,16 @@ const regular = [
     </div>
     <div class="vp">
       <div>${sub('वडा पाव', 'Vada Pav')}${rows(R.vadapav)}</div>
-      ${round('vada-pav.jpg', 'big')}
+      ${round('shop-vada-pav.jpg', 'big')}
     </div>
   </div>${foot('Combo · Vada Pav', 5)}`),
 
   page('cream', `<div class="in">
     ${heading('नाश्ता', 'Snacks')}
-    <div class="trio short">
-      <figure>${framed('sabudana.jpg', 'tile')}<figcaption>Sabudana Khichdi</figcaption></figure>
+    <div class="quad short">
+      <figure>${framed('shop-moongdal-bhajiya.jpg', 'tile')}<figcaption>Moongdal Bhajiya</figcaption></figure>
       <figure>${cut('sabudana-vada.png', 'tile')}<figcaption>Sabudana Vada</figcaption></figure>
+      <figure>${framed('sabudana.jpg', 'tile')}<figcaption>Sabudana Khichdi</figcaption></figure>
       <figure>${framed('poha.jpg', 'tile')}<figcaption>Kande Pohe</figcaption></figure>
     </div>
     <div class="cols">${rows(R.snacks.slice(0, 8), 'tight')}${rows(R.snacks.slice(8), 'tight')}</div>
@@ -175,7 +179,7 @@ const regular = [
     <div class="cols">${rows(R.extras.slice(0, 4), 'tight')}${rows(R.extras.slice(4), 'tight')}</div>
   </div>${foot('Sandwich · Beverages · Extras', 7)}`),
 
-  backPage('Misal Hub menu', 'Photos from Wikimedia Commons: Vada Pav by Deepeshmd (CC BY 3.0), Puri Bhaji by Ask27 (CC BY-SA 4.0), Grilled Sandwich by Quickspicerecipes (CC BY-SA 4.0); cropped.'),
+  backPage('Misal Hub menu', 'Photos from Wikimedia Commons: Puri Bhaji by Ask27 (CC BY-SA 4.0), Grilled Sandwich by Quickspicerecipes (CC BY-SA 4.0); cropped.'),
 ];
 
 /* ---------- the Jain menu: 4 pages ---------- */
@@ -206,9 +210,10 @@ const jain = [
   page('cream', `${rangoli('corner bl')}<div class="in">
     ${jainBadge}
     ${heading('नाश्ता', 'Snacks')}
-    <div class="duo">
+    <div class="duo three">
       <figure>${framed('sabudana.jpg', 'tile')}<figcaption>Sabudana Khichdi</figcaption></figure>
       <figure>${framed('poha.jpg', 'tile')}<figcaption>Poha</figcaption></figure>
+      <figure>${framed('shop-moongdal-jain.jpg', 'tile')}<figcaption>Moong Dal Bhaji</figcaption></figure>
     </div>
     ${rows(J.snacks)}
     <div class="jsand">${sub('सँडविच', 'Sandwich')}${rows(J.sandwich)}</div>
@@ -261,36 +266,35 @@ h1,h2,h3{font-family:'Playfair';font-weight:800;color:var(--strong);line-height:
 .framed{overflow:hidden;border-radius:4mm;border:.5mm solid var(--accent)}
 .framed img,.round img{display:block;width:100%;height:100%;object-fit:cover}
 .round{border-radius:50%;overflow:hidden;border:1mm solid var(--accent);flex:none}
-.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-bottom:5mm}
-.trio figure,.duo figure{text-align:center}
-.trio .tile{height:50mm;width:100%}
-.trio.short .tile{height:38mm}
-.trio .cut.tile{border-radius:4mm;background:radial-gradient(circle at 50% 55%,#8a4a24 0,#542817 45%,#2A1207 100%);padding:2mm;border:.5mm solid var(--accent)}
-.trio .cut.tile img{max-height:100%;max-width:100%;min-height:0;object-fit:contain;width:100%;height:100%}
+.quad{display:grid;grid-template-columns:repeat(4,1fr);gap:3.5mm 3mm;margin-bottom:4mm}
+.quad figure,.pair figure,.duo figure{text-align:center}
+.quad .tile{height:40mm;width:100%}
+.quad.short .tile{height:38mm}
+.quad .cut.tile{border-radius:4mm;background:radial-gradient(circle at 50% 55%,#8a4a24 0,#542817 45%,#2A1207 100%);padding:1.5mm;border:.5mm solid var(--accent)}
+.quad .cut.tile img{max-height:100%;max-width:100%;min-height:0;object-fit:contain;width:100%;height:100%}
+.quad figcaption{font-size:8.6pt;margin-top:1.3mm}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-bottom:4mm}
+.pair .tile{height:66mm;width:100%}
 figcaption{margin-top:1.8mm;font-family:'Playfair';font-style:italic;font-weight:700;font-size:10pt;color:var(--strong)}
-.misal-rows li{padding:3.4mm 0}
+.misal-rows li{padding:2.85mm 0}
 
 /* cover */
-.cover-photo{position:absolute;left:0;right:0;top:76mm;bottom:0}
-.cover-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 62%}
-.cover-shade{position:absolute;left:0;right:0;top:75mm;height:60mm;background:linear-gradient(#351607 0,rgba(53,22,7,.75) 35%,rgba(53,22,7,0) 100%)}
-.cover .in{text-align:center}
-.cover .logo{display:block;width:118mm;margin:4mm auto 0}
-.pill{display:inline-flex;align-items:center;gap:2.5mm;margin-top:7mm;padding:2mm 6mm;border:.35mm solid #E6B66B;border-radius:20mm;font-size:8.5pt;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#E6B66B}
-.cover h1{font-size:72pt;margin-top:1mm;letter-spacing:.01em}
-.tagline{font-family:'Playfair';font-style:italic;font-weight:700;font-size:18pt;color:#E6B66B;margin-top:1mm}
-.cover-band{position:absolute;left:0;right:0;bottom:0;height:50mm;background:rgba(36,16,6,.93);border-top:.8mm solid #E6B66B;padding:8mm 15mm 0;text-align:center}
+.cover .in{text-align:center;bottom:0}
+.cover .logo{display:block;width:104mm;margin:0 auto}
+.pill{display:inline-flex;align-items:center;gap:2.5mm;margin-top:4mm;padding:2mm 6mm;border:.35mm solid #E6B66B;border-radius:20mm;font-size:8.5pt;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#E6B66B}
+.cover h1{font-size:58pt;margin-top:0;letter-spacing:.01em}
+.tagline{font-family:'Playfair';font-style:italic;font-weight:700;font-size:16pt;color:#E6B66B;margin-top:0}
+.cover-arch{width:140mm;height:152mm;margin:6mm auto 0;padding:2.6mm;border:.5mm solid #E6B66B;border-radius:70mm 70mm 6mm 6mm}
+.cover-arch img{display:block;width:100%;height:100%;object-fit:cover;border-radius:67mm 67mm 4mm 4mm}
+.cover-band{position:absolute;left:0;right:0;bottom:0;height:42mm;background:#241006;border-top:.8mm solid #E6B66B;padding:6mm 15mm 0;text-align:center}
 .cover-info{display:flex;justify-content:space-between;gap:4mm}
 .cover-info p{flex:1;font-weight:700;font-size:13pt;color:#FFF8ED}
 .cover-info b{display:block;font-size:7.5pt;letter-spacing:.2em;text-transform:uppercase;color:#E6B66B;margin-bottom:1mm;font-weight:600}
-.cover-band address{font-style:normal;font-size:9.5pt;margin-top:6mm;color:#F5E8D0}
+.cover-band address{font-style:normal;font-size:9.5pt;margin-top:4mm;color:#F5E8D0}
 
 /* usal + chulha */
-.band{position:absolute;left:0;right:0;top:0;height:112mm}
-.band img{width:100%;height:100%;object-fit:cover;object-position:50% 52%}
-.band-fade{position:absolute;left:0;right:0;top:76mm;height:37mm;background:linear-gradient(rgba(53,22,7,0),#351607 97%)}
-.usal-page .usal-block{margin-top:91mm}
-.feast{margin-top:7mm;border:.5mm solid #E6B66B;border-radius:5mm;padding:6mm 7mm 4mm;background:#2A1207}
+.usal-page .head{margin-bottom:4mm}
+.feast{margin-top:5mm;border:.5mm solid #E6B66B;border-radius:5mm;padding:6mm 7mm 4mm;background:#2A1207}
 .feast-head{display:flex;justify-content:space-between;align-items:center;gap:5mm}
 .feast-head .mr{font-size:12pt}.feast-head h3{font-size:28pt}.feast-head p{font-size:9pt;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#E6B66B}
 .medal{display:flex;align-items:center;justify-content:center;width:31mm;height:31mm;border-radius:50%;background:#E6B66B;color:#241006;font-size:19pt;font-weight:800;border:1.2mm double #351607;flex:none}
@@ -302,14 +306,10 @@ figcaption{margin-top:1.8mm;font-family:'Playfair';font-style:italic;font-weight
 .feast-photo img{max-width:100%;max-height:100%}
 
 /* thali */
-.medallion{position:relative;width:58mm;height:58mm;margin:0 1mm;flex:none;border-radius:50%;background:#351607;border:1mm solid #A94F2C;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center}
-.medallion .med{position:absolute;width:56mm;height:56mm;left:0;top:0;color:#E6B66B;opacity:.55}
-.medallion .mr{position:relative;font-size:13pt;line-height:1.5;color:#FFF8ED;background:#351607;border-radius:50%;width:34mm;height:34mm;display:flex;align-items:center;justify-content:center}
 .thalis article{display:flex;align-items:center;gap:8mm;height:76mm;border-bottom:.35mm solid var(--line)}
 .thalis article:last-child{border-bottom:0}
 .thalis article.flip{flex-direction:row-reverse;text-align:right}
-.thalis .plate{width:60mm;height:63mm;flex:none}
-.thalis .plate img{width:100%;height:100%;object-fit:contain}
+.thalis .plate{width:80mm;height:66mm;flex:none}
 .thalis article>div:last-child{flex:1}
 .thalis h3{font-size:19pt}
 .thalis .tag{display:inline-block;margin:2mm 0 3mm;padding:1mm 5mm;border-radius:20mm;background:#A94F2C;color:#FFF8ED;font-size:14pt;font-weight:700}
@@ -356,6 +356,8 @@ figcaption{margin-top:1.8mm;font-family:'Playfair';font-style:italic;font-weight
 .jphoto{width:80mm;height:60mm;flex:none}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin-bottom:3mm}
 .duo .tile{height:52mm}
+.duo.three{grid-template-columns:repeat(3,1fr);gap:4mm}
+.duo.three .tile{height:50mm}
 .jsand{margin-top:6mm}
 
 /* back page */
@@ -395,7 +397,7 @@ try {
       const box = pg.getBoundingClientRect();
       const foot = pg.querySelector('.foot')?.getBoundingClientRect();
       const mm = box.width / 216;
-      return [...pg.querySelectorAll('.in :is(li, h1, h2, h3, p, b, dd, figcaption, .round, .cut, .framed)')].flatMap((el) => {
+      return [...pg.querySelectorAll('.in :is(li, h1, h2, h3, p, b, dd, figcaption, .round, .cut, .framed, .cover-arch, .feast)')].flatMap((el) => {
         const r = el.getBoundingClientRect();
         const out = r.left < box.left + 14 * mm || r.right > box.right - 14 * mm || r.bottom > box.bottom - 14 * mm || (foot && r.bottom > foot.top - mm);
         return out ? [`page ${i + 1}: ${el.className || el.tagName} "${el.textContent.trim().slice(0, 40)}" ${Math.round((r.bottom - box.top) / mm)}mm`] : [];

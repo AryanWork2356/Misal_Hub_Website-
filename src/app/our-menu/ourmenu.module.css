@@ -11,7 +11,7 @@
 .mm .heroPlate { position: relative; justify-self: center; width: min(480px, 100%); display: grid; place-items: center; padding: 18px 0 44px; }
 .mm .plateMotif { position: absolute; width: 118%; top: 46%; left: 50%; translate: -50% -50%; color: var(--gold); opacity: .22; animation: spin 120s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.mm .heroPlate > img { position: relative; width: 88%; filter: drop-shadow(0 34px 34px rgba(0, 0, 0, .6)); animation: float 7s ease-in-out infinite; }
+.mm .heroPlate > img { position: relative; width: 86%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 6px solid var(--gold); box-shadow: 0 34px 44px -20px rgba(0, 0, 0, .75); animation: float 7s ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-10px); } }
 .mm .plateTag { position: absolute; right: 0; bottom: 6px; display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 22px; border-radius: 99px; background: var(--white); box-shadow: 0 18px 30px -12px rgba(0, 0, 0, .7); }
 .mm .plateTag span { color: var(--choco); font-family: var(--serif); font-weight: 700; }
@@ -31,6 +31,7 @@
 
 /* ---------- pictures ---------- */
 .mm .cover, .mm .cut, .mm .blank { display: grid; place-items: center; overflow: hidden; }
+.mm :is(.cover, .cut) picture { display: contents; }
 .mm .cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s ease; }
 .mm .cut { background: radial-gradient(circle at 50% 55%, #8a4a24 0, var(--cocoa) 42%, var(--coffee) 100%); }
 .mm .cut img { width: 92%; height: 92%; object-fit: contain; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .5)); transition: transform .7s ease; }
@@ -83,7 +84,7 @@
 .mm .thali { display: flex; flex-direction: column; border-radius: 24px; overflow: hidden; background: var(--white); border: 1px solid rgba(84, 40, 23, .14); box-shadow: 0 22px 36px -26px rgba(53, 22, 7, .65); transition: transform .35s, opacity .65s; }
 .mm .thali:hover { transform: translateY(-8px); }
 .mm .thali:hover .cover img, .mm .thali:hover .cut img { transform: scale(1.06) rotate(1.5deg); }
-.mm .thaliPhoto { aspect-ratio: 1; }
+.mm .thaliPhoto { aspect-ratio: 4 / 3; }
 .mm .thaliBody { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 22px 20px 24px; }
 .mm .thaliBody h3 { font-size: 1.4rem; }
 .mm .thaliBody p { color: var(--cocoa); font-size: .85rem; line-height: 1.75; }
@@ -166,8 +167,70 @@
   .mm .feastFoot { justify-content: space-between; }
   .mm .plateTag { right: 50%; translate: 50% 0; white-space: nowrap; }
 }
-@media (max-width: 420px) {
-  .mm .drinks { grid-template-columns: repeat(2, 1fr); }
+/* ---------- phones: show several dishes on each screen ---------- */
+@media (max-width: 640px) {
+  .mm.mm header { padding-block: 18px 6px; }
+  .mm header img[width="674"] { width: 170px; margin-bottom: 10px; }
+  .mm.mm h1 { font-size: 1.9rem; }
+  .mm.mm header h1 + p { margin-block: 8px 12px; font-size: .84rem; line-height: 1.6; }
+  .mm .heroPlate { display: none; }
+  .mm .jainButton { min-height: 44px; }
+  .mm .direct p { padding: 8px 0; font-size: .74rem; line-height: 1.55; }
+
+  .mm.mm section { padding-block: 30px; }
+  .mm.mm .secHead { margin-bottom: 18px; }
+  .mm.mm .secHead h2 { font-size: 1.7rem; }
+
+  /* favourites, thalis: picture beside the text instead of above it */
+  .mm .stars, .mm .thalis { gap: 10px; }
+  .mm .star > a { flex-direction: row; border-radius: 18px; }
+  .mm .starPhoto { position: relative; flex: none; align-self: stretch; width: 112px; min-height: 112px; aspect-ratio: auto; }
+  .mm :is(.starPhoto, .thaliPhoto) img { position: absolute; inset: 0; }
+  .mm .starBody { min-width: 0; gap: 3px; padding: 11px 13px; }
+  .mm .starBody h3 { font-size: 1.02rem; }
+  .mm .starFoot { padding-top: 4px; }
+  .mm .starFoot strong { font-size: 1.15rem; }
+  .mm .starFoot em { font-size: .74rem; padding: 6px 15px; }
+
+  .mm .thali { flex-direction: row; border-radius: 18px; }
+  .mm .thaliPhoto { position: relative; flex: none; align-self: stretch; width: 112px; min-height: 130px; aspect-ratio: auto; }
+  .mm .thaliBody { min-width: 0; align-items: flex-start; text-align: left; gap: 6px; padding: 12px 13px; }
+  .mm .thaliBody h3 { font-size: 1.05rem; }
+  .mm .thaliBody p { font-size: .74rem; line-height: 1.55; }
+  .mm .thaliBody .pill { padding: 7px 16px; font-size: .74rem; }
+
+  .mm .line { padding: 8px 2px; }
+  .mm .dot { width: 48px; height: 48px; }
+  .mm .list { gap: 0; }
+  .mm .note { font-size: .72rem; line-height: 1.45; }
+
+  .mm .feast { padding: 16px; gap: 16px; border-radius: 22px; }
+  .mm .feastPhoto { min-height: 0; }
+  .mm .feastPhoto img { width: min(260px, 80%); margin: 8px 0; }
+  .mm.mm .feastText h2 { font-size: 1.8rem; }
+  .mm .chips { gap: 6px; margin: 12px 0 14px; }
+  .mm .chips li { padding: 5px 10px; font-size: .74rem; }
+  .mm .feastFoot strong { font-size: 1.8rem; }
+
+  .mm .combos { gap: 10px; }
+  .mm .combo { gap: 9px; padding: 14px; border-radius: 16px; }
+  .mm .combo h3 { font-size: 1.02rem; }
+  .mm .combo > ul { gap: 5px; }
+  .mm .combo > ul li { font-size: .72rem; padding: 4px 9px; }
+  .mm .combo > div strong { font-size: 1.3rem; }
+  .mm .combo .pill { padding: 8px 18px; }
+
+  .mm .pair { gap: 34px; }
+  .mm .drinks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .mm .drink a { gap: 6px; padding: 10px 6px; border-radius: 16px; }
+  .mm .drinkPhoto { width: 60px; height: 60px; }
+  .mm .drink .drinkName { font-size: .76rem; }
+  .mm .drink .drinkPrice { font-size: .92rem; }
+  .mm .extras { margin-top: 22px; padding: 18px 12px; }
+  .mm .extras ul { gap: 7px; }
+  .mm .extras a { gap: 8px; padding: 8px 13px; font-size: .8rem; }
+
+  .mm .jainPhoto { min-height: 170px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mm .plateMotif, .mm .heroPlate > img { animation: none; }

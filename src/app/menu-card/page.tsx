@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Yatra_One } from 'next/font/google';
 import PageShell from '@/components/PageShell';
 import Topbar from '@/components/Topbar';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import FloatButtons from '@/components/FloatButtons';
+import QrMenu from './QrMenu';
 import '@/styles/about.css';
+import s from './qrmenu.module.css';
+
+const marathi = Yatra_One({ weight: '400', subsets: ['devanagari', 'latin'], variable: '--qm-marathi', display: 'swap' });
 
 export const metadata: Metadata = {
   title: 'Menu Card',
@@ -14,45 +18,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-const PAGES = 10;
-
+/* The shop's printed QR opens this address (/menu-card?src=qr): the address must never change. */
 export default function MenuCardPage() {
   return (
-    <PageShell page="about">
+    <PageShell page="about" className={`${s.root} ${marathi.variable}`}>
       <Topbar />
-      <Navbar />
-
-      <section className="page-hero">
-        <div className="container">
-          <h1 className="ph-title">Our <em>Menu</em></h1>
-          <p className="ph-sub">Swipe down to see everything. Pinch to zoom.</p>
-          <div className="mc-actions">
-            <Link href="/menu" className="btn btn-gold">Order online</Link>
-            <a href="/Misal-Hub-Menu.pdf?v=4" className="mc-pdf" download>Download PDF</a>
-          </div>
-        </div>
-      </section>
-
-      <section className="mc-section">
-        <div className="container mc-wrap">
-          {Array.from({ length: PAGES }, (_, i) => (
-            <img
-              key={i}
-              className="mc-page"
-              src={`/images/menucard/p${i + 1}.webp?v=4`}
-              alt={`Misal Hub menu, page ${i + 1} of ${PAGES}`}
-              width={1200}
-              height={1200}
-              loading={i < 2 ? 'eager' : 'lazy'}
-              decoding="async"
-            />
-          ))}
-          <div className="mc-actions mc-end">
-            <Link href="/menu" className="btn btn-gold">Order online</Link>
-          </div>
-        </div>
-      </section>
-
+      <Navbar active="fullmenu" />
+      <QrMenu />
       <Footer variant="about" />
       <FloatButtons />
     </PageShell>

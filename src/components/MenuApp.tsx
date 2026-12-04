@@ -62,7 +62,10 @@ function DishImg({ item, mode }: { item: Item; mode: Mode }) {
   }
   return (
     <div className={`item-media${photo.cut ? ' is-cut' : ''}`}>
-      <img src={photo.src} alt={item.name} loading="lazy" onError={() => setFailed(photo.src)} />
+      <picture>
+        {photo.thumb && <source media="(max-width: 640px)" srcSet={photo.thumb} />}
+        <img src={photo.src} alt={item.name} loading="lazy" onError={() => setFailed(photo.src)} />
+      </picture>
     </div>
   );
 }
@@ -72,7 +75,7 @@ function Thumb({ item, mode = 'regular', className = 'cl-thumb' }: { item: Item;
   const photo = dishPhoto(item, mode);
   const [failed, setFailed] = useState('');
   if (photo && failed !== photo.src) {
-    return <img className={`${className}${photo.cut ? ' is-cut' : ''}`} src={photo.src} alt="" loading="lazy" onError={() => setFailed(photo.src)} />;
+    return <img className={`${className}${photo.cut ? ' is-cut' : ''}`} src={photo.thumb ?? photo.src} alt="" loading="lazy" onError={() => setFailed(photo.src)} />;
   }
   return <span className={`${className} cl-thumb-ph`} aria-hidden="true">{item.name.charAt(0)}</span>;
 }
@@ -459,7 +462,7 @@ export default function MenuApp() {
         <Rangoli className="om-motif" />
         <div className="om-plate" aria-hidden="true">
           <Rangoli />
-          <img src={mode === 'jain' ? '/images/jain/hero-600.webp' : '/images/dishes/misal-thali.webp'} alt="" className={mode === 'jain' ? 'is-arch' : undefined} />
+          <img src={mode === 'jain' ? '/images/jain/hero-600.webp' : '/images/menu/shop/misal-thali-round.jpg'} alt="" className={mode === 'jain' ? 'is-arch' : 'is-round'} />
         </div>
         <div className="container om-hero-inner">
           <div className="mb-breadcrumb"><Link href="/">Home</Link> › <Link href="/our-menu">Menu</Link> › <span>Order Online</span></div>

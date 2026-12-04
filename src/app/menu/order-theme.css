@@ -18,6 +18,7 @@
 .pg-menu.order-page .om-plate { position: absolute; z-index: 1; top: 50%; right: max(24px, calc(50% - 590px)); width: 410px; translate: 0 -50%; display: grid; place-items: center; pointer-events: none; }
 .pg-menu.order-page .om-plate svg { position: absolute; width: 128%; color: var(--o-gold); opacity: .2; animation: oSpin 120s linear infinite; }
 .pg-menu.order-page .om-plate img { position: relative; width: 100%; filter: drop-shadow(0 30px 30px rgba(0, 0, 0, .6)); animation: oFloat 7s ease-in-out infinite; }
+.pg-menu.order-page .om-plate img.is-round { width: 92%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 5px solid var(--o-gold); box-shadow: 0 30px 40px -18px rgba(0, 0, 0, .75); filter: none; }
 .pg-menu.order-page .om-plate img.is-arch { width: 76%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 70%; border-radius: 999px 999px 22px 22px; outline: 1.5px solid rgba(230, 182, 107, .65); outline-offset: 9px; }
 @keyframes oSpin { to { transform: rotate(360deg); } }
 @keyframes oFloat { 50% { transform: translateY(-10px); } }
@@ -86,6 +87,7 @@
 .pg-menu.order-page .item-media.is-cut { display: grid; place-items: center; background: radial-gradient(circle at 50% 56%, #8a4a24 0, var(--o-cocoa) 45%, var(--o-coffee) 100%); }
 .pg-menu.order-page :is(.item, .feat-card) .item-media.is-cut img { width: 90%; height: 90%; min-height: 0; object-fit: contain; filter: drop-shadow(0 12px 12px rgba(0, 0, 0, .5)); }
 .pg-menu.order-page .item.is-out .item-media.is-cut img { filter: grayscale(.85); }
+.pg-menu.order-page :is(.item, .feat-card) .item-media picture { display: contents; }
 .pg-menu.order-page .item-media.is-blank { position: relative; display: grid; place-items: center; background: radial-gradient(circle at 50% 50%, var(--o-cocoa), var(--o-coffee)); }
 .pg-menu.order-page .item-media.is-blank svg { position: absolute; width: 88%; color: var(--o-gold); opacity: .3; }
 .pg-menu.order-page .item-media.is-blank span { position: relative; font: italic 700 2.4rem 'Playfair Display', serif; color: var(--o-gold); }
@@ -142,6 +144,9 @@
 .pg-menu.order-page .order-form :is(input[type="text"], input[type="tel"], input[type="email"], textarea) { background: var(--o-coffee); border-color: rgba(230, 182, 107, .42); color: var(--o-white); }
 .pg-menu.order-page .order-form :is(input, textarea):focus { border-color: var(--o-gold); box-shadow: 0 0 0 3px rgba(230, 182, 107, .22); }
 .pg-menu.order-page .order-form h3 { color: var(--o-gold); }
+/* the offer-code box must not push the checkout wider than a phone screen */
+.pg-menu.order-page .order-form { grid-template-columns: minmax(0, 1fr); }
+.pg-menu.order-page .order-form .code-row input { width: 0; }
 .pg-menu.order-page .order-form .otype-card.on { background: rgba(230, 182, 107, .16); border-color: var(--o-gold); box-shadow: 0 0 0 3px rgba(230, 182, 107, .22); }
 
 @media (max-width: 1100px) {
@@ -151,18 +156,67 @@
   .pg-menu.order-page .om-plate { display: none; }
 }
 @media (max-width: 640px) {
-  .pg-menu.order-page .om-links { gap: 8px; margin-bottom: 18px; }
-  .pg-menu.order-page .om-links a { padding: 8px 12px; font-size: .76rem; gap: 7px; }
-  .pg-menu.order-page .item-grid { gap: 12px; }
-  .pg-menu.order-page .item { border-radius: 18px; }
-  .pg-menu.order-page .item-body h3 { font-size: .96rem; }
-  .pg-menu.order-page .price { font-size: 1.08rem; }
-  .pg-menu.order-page .feat-row { grid-auto-columns: 74%; gap: 12px; }
-  .pg-menu.order-page .item .item-foot { flex-direction: column; align-items: stretch; gap: 9px; }
-  .pg-menu.order-page .item .item-foot .ctrl { display: grid; }
-  .pg-menu.order-page .item .item-foot :is(.add, .stepper) { justify-self: stretch; justify-content: space-between; }
-  .pg-menu.order-page .item .item-foot .ask { text-align: left; }
-  .pg-menu.order-page .in-badge { right: 7px; top: 7px; font-size: .6rem; padding: 4px 9px; }
+  /* a short opening, so dishes appear on the first screen or just below it */
+  .pg-menu.order-page .om-hero { padding: 14px 0 16px; }
+  .pg-menu.order-page :is(.om-kicker, .om-sub) { display: none; }
+  .pg-menu.order-page .om-hero .mb-breadcrumb { margin-bottom: 6px; }
+  .pg-menu.order-page .om-title { font-size: 1.9rem; margin-bottom: 10px; }
+  .pg-menu.order-page .om-links { gap: 8px; margin-bottom: 10px; }
+  .pg-menu.order-page .om-links a { padding: 7px 12px; font-size: .74rem; gap: 7px; }
+  .pg-menu.order-page .om-controls { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 0; }
+  .pg-menu.order-page .mode-switch { align-self: flex-start; }
+  .pg-menu.order-page .om-search { flex: 0 0 auto; }
+  .pg-menu.order-page .om-search input { min-height: 42px; padding-block: 8px; }
+  .pg-menu.order-page .om-hero-inner > :is(.om-delivery-note, .om-jain-note) { margin: 10px 0 0; font-size: .74rem; line-height: 1.55; }
+  .pg-menu.order-page .om-hero-inner > .om-jain-note[hidden] { display: none; }
+  .pg-menu.order-page .om-hero-inner > .direct-strip { margin-top: 10px; padding: 8px 11px; border-radius: 12px; }
+  .pg-menu.order-page .direct-strip > b { font-size: .8rem; }
+  .pg-menu.order-page .direct-strip ul { gap: 2px 11px; margin-top: 3px; }
+  .pg-menu.order-page .direct-strip li { gap: 4px; font-size: .68rem; }
+  .pg-menu.order-page .direct-strip svg { width: 13px; height: 13px; }
+  .pg-menu.order-page .om-hero-inner > :is(.bulk-strip, .first-offer) { margin: 8px 0 0; padding: 7px 11px; font-size: .74rem; line-height: 1.5; }
+
+  .pg-menu.order-page .om-main { padding-top: 18px; }
+  .pg-menu.order-page .cat { padding-bottom: 26px; }
+  .pg-menu.order-page .cat-head { margin-bottom: 12px; padding-bottom: 8px; gap: 10px; }
+  .pg-menu.order-page .cat-head h2 { font-size: 1.35rem; }
+  .pg-menu.order-page .cat-head p { font-size: .76rem; }
+
+  /* best sellers: smaller cards, more of the next one showing */
+  .pg-menu.order-page .feat { padding-bottom: 18px; }
+  .pg-menu.order-page .feat-row { grid-auto-columns: 46%; gap: 10px; padding-bottom: 10px; }
+  .pg-menu.order-page .feat-card { border-radius: 16px; }
+  .pg-menu.order-page .feat-body { padding: 9px 10px 10px; }
+  .pg-menu.order-page .feat-body h3 { font-size: .86rem; margin-bottom: 4px; }
+  .pg-menu.order-page .feat-body .item-foot { flex-wrap: nowrap; gap: 6px; padding-top: 6px; }
+  .pg-menu.order-page .feat-body .price { font-size: .96rem; }
+  .pg-menu.order-page .feat-body .add { padding: 6px 12px; min-height: 34px; font-size: .74rem; }
+  .pg-menu.order-page .feat-body .stepper button { width: 28px; height: 32px; }
+  .pg-menu.order-page .feat-body .stepper span { min-width: 18px; }
+
+  /* dishes as compact rows: picture on the left, name and price beside it */
+  .pg-menu.order-page .item-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pg-menu.order-page .item { flex-direction: row; align-items: stretch; border-radius: 14px; }
+  .pg-menu.order-page .item:hover { transform: none; }
+  .pg-menu.order-page .item .item-media { flex: none; width: 84px; height: 84px; margin: 9px 0 9px 9px; aspect-ratio: auto; align-self: center; border-radius: 12px; overflow: hidden; }
+  .pg-menu.order-page .item .item-media.is-blank span { font-size: 1.6rem; }
+  .pg-menu.order-page .item .item-body { min-width: 0; justify-content: center; padding: 9px 11px; }
+  .pg-menu.order-page .item-body h3 { font-size: .94rem; margin-bottom: 2px; }
+  .pg-menu.order-page .item .note { margin-bottom: 0; font-size: .7rem; line-height: 1.45; -webkit-line-clamp: 2; }
+  .pg-menu.order-page .item .item-foot { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; margin-top: 4px; padding-top: 4px; border-top: 0; }
+  .pg-menu.order-page .item .price { font-size: 1.05rem; }
+  .pg-menu.order-page .item .add { min-height: 36px; padding: 6px 22px; }
+  .pg-menu.order-page .item .stepper button { width: 36px; height: 34px; }
+  .pg-menu.order-page .item .ask { font-size: .7rem; }
+  /* in a row the badge sits on the picture */
+  .pg-menu.order-page .in-badge { left: 13px; right: auto; top: 13px; font-size: .56rem; padding: 3px 7px; }
+  .pg-menu.order-page .item .out-ribbon { left: -42px; top: 18px; }
+
+  /* the floating buttons would sit on top of the Add buttons; WhatsApp stays in the menu and under the dish list */
+  .pg-menu.order-page :is(.wa-widget, .scroll-top) { display: none; }
+
+  /* the combos and thalis list what is inside: show all of it */
+  .pg-menu.order-page :is(#cat-thali, #cat-combo, #cat-chulha) .item .note { display: block; overflow: visible; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pg-menu.order-page :is(.om-plate svg, .om-plate img, .stepper, .in-badge) { animation: none; }

@@ -25,8 +25,9 @@ These files are not published by the website. The QR on the back page opens `htt
 
 ## Photos
 
-- The cover misal, usal, sabudana khichdi and poha pictures are AI-generated illustrations.
-- Misal pav, fry misal pav, Nikahara misal pav, both thali plates, sabudana vada and Chulha Misal come from Misal Hub's own artwork. They are small originals: new camera photos would print sharper.
-- Vada pav (Deepeshmd, CC BY 3.0), puri bhaji (Ask27, CC BY-SA 4.0) and the grilled sandwich (Quickspicerecipes, CC BY-SA 4.0) are from Wikimedia Commons. The credit line on the back page must stay while they are used.
+- The regular cover, the misal pav, usal, thali and vada pav pictures and both moong dal bhajiya pictures are Misal Hub's own photos (December 2026), sent over WhatsApp at 1200 x 1600. For the sharpest print, replace them with the camera originals (send as a document, not as a photo).
+- The Jain cover and the Jain misal, usal, sabudana khichdi and poha pictures are AI-generated illustrations: the shop's own misal photos show the onion bowl, so they are not used on the Jain menu.
+- Sabudana vada and Chulha Misal come from Misal Hub's older artwork.
+- Puri bhaji (Ask27, CC BY-SA 4.0) and the grilled sandwich (Quickspicerecipes, CC BY-SA 4.0) are from Wikimedia Commons. The credit line on the back page must stay while they are used.
 
 Fonts: Playfair Display, Poppins and Yatra One, SIL Open Font License (see `source/fonts/`).
