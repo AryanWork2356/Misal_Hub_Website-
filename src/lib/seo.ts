@@ -162,7 +162,7 @@ export function menuSchema() {
         '@type': 'MenuItem',
         name: i.name,
         ...(i.note ? { description: i.note } : {}),
-        image: abs(`/images/menu/${i.img || i.id}.jpg`),
+        ...(i.img ? { image: abs(`/images/menu/${i.img}.jpg`) } : {}),
         offers: { '@type': 'Offer', price: i.p, priceCurrency: 'INR', availability: 'https://schema.org/InStock' },
       })),
     })),

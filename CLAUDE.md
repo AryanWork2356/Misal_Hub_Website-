@@ -77,6 +77,12 @@ That regenerates `src/styles/<page>.css`, scoped under `.pg-home`, `.pg-menu`, `
 - QR artwork in `brand/qr/` (`qr-menu-brown.png` brown/orange gradient with round logo in the middle, `qr-menu-brown-poster.png`). Made with python `qrcode` (error correction H), drawn with Pillow (rounded squares scan; fully round dots did not), verified by decoding with OpenCV `QRCodeDetectorAruco`.
 - The online `/menu` data (`src/data/menu.ts`) was synced to "Misal hub new menu (6).pdf" on 2026-11-22. Open question for the owner: PDF says "Aloo Paratha with Curd (4 Pc) Rs 100" but the site still has 2 Pc Rs 150; Jain combo text says "1ML Mineral Water" (typo for 1 Ltr).
 
+## Jain menu page (`/jain-menu`)
+- Page `src/app/jain-menu/` (CSS module, line art in `art.tsx`). Content follows the owner's printed Jain menu (21 dishes); prices come from the `j` prices in `src/data/menu.ts` via `src/data/jainMenu.ts`, and a unit test pins the printed prices. "Order Online" opens `/menu?jain=1` (Jain mode). Linked from `/menu-card` and the sitemap.
+- Photos in `public/images/jain/` (hero, usal, sabudana, poha) are AI-generated in the owner's Canva account, made without onion/garlic/potato. Upma, Chole Puri and Sandwiches use line drawings because the Canva credit quota ran out; do not substitute photos showing onion, potato or meat.
+- Open questions: spelling "Nikahara" (as printed); the online Jain menu also has 3 thalis and 3 combos that are not on this printed card.
+- Removed the Veg Grill and Tandoori Mayo sandwich photos: they showed meat (brisket) on a vegetarian menu. Check any stock photo before adding it.
+
 ## Changes on 2026-11-22
 - Franchise fee is now Rs 6,00,000 (deposit Rs 1,00,000 refundable). Next.js upgraded to 16.4.6 (build no longer shows the security error). Hero video re-encoded (16 MB -> 4.9 MB, 720p, no audio). Checkout now re-geocodes the typed address and rejects a pin more than 2 km from it (fails open if the map lookup is down). ESLint is clean (two React-19 rules turned off on purpose, see `eslint.config.mjs`).
 

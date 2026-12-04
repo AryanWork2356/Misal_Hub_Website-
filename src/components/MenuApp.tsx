@@ -205,6 +205,11 @@ export default function MenuApp() {
     if (wrap && a) wrap.scrollTo({ left: a.offsetLeft - (wrap.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
   }, [activeCat]);
 
+  /* ---------- /menu?jain=1 (from the Jain menu page) opens in Jain mode ---------- */
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('jain')) setMode('jain');
+  }, []);
+
   /* ---------- deep links (#item-…, #cat-…) ---------- */
   useEffect(() => {
     if (!window.location.hash) return;

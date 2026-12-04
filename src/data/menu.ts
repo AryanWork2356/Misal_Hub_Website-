@@ -101,13 +101,13 @@ export const MENU: Category[] = [
   ]},
   { id: 'sandwich', name: 'Sandwich', blurb: 'Grilled, pressed, loaded.', items: [
     { id: 'sada-sandwich', img: 'sada-sandwich',     name: 'Sada Sandwich',            p: 80,  j: 80 },
-    { id: 'veg-grill', img: 'veg-grill',         name: 'Veg Grill Sandwich',       p: 120, j: 130 },
+    { id: 'veg-grill', name: 'Veg Grill Sandwich',       p: 120, j: 130 },
     { id: 'veg-cheese-grill', img: 'veg-cheese-grill',  name: 'Veg Cheese Grill Sandwich', p: 160, j: 170 },
     { id: 'masala-grill', img: 'masala-grill',      name: 'Masala Grill Sandwich',    p: 145 },
     { id: 'masala-cheese-grill', img: 'masala-cheese-grill', name: 'Masala Cheese Grill Sandwich', p: 180 },
     { id: 'loaded-sandwich', img: 'loaded-sandwich',   name: 'Loaded Sandwich',          p: 199 },
     { id: 'cheese-chilly-grill', img: 'cheese-chilly-grill', name: 'Cheese Chilly Grill Sandwich', p: 170, j: 190 },
-    { id: 'tandoori-mayo-grill', img: 'tandoori-mayo-grill', name: 'Tandoori Mayo Cheese Grill Sandwich', p: 190 }
+    { id: 'tandoori-mayo-grill', name: 'Tandoori Mayo Cheese Grill Sandwich', p: 190 }
   ]},
   { id: 'beverages', name: 'Beverages', blurb: 'The perfect companions.', items: [
     { id: 'kulhad-tea', img: 'kulhad-tea',    name: 'Kulhad Tea',            p: 25 },
