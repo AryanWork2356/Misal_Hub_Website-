@@ -31,7 +31,7 @@ Details of the external accounts are in `docs/SETUP.md`; the run/architecture no
 
 ## How the code is organised
 
-- `src/app/**/page.tsx` pages: `/` home, `/menu` (menu + cart + checkout), `/about`, `/franchise`, `/bulk-orders`, `/offer`, `/my-orders`, `/credits`, and legal pages (`privacy-policy`, `terms`, `refund-policy`, `delivery-policy`). `src/app/api/**` holds the route handlers (auth, bulk, checkout create/verify, delivery quote, franchise, orders, promo, razorpay webhook, status, track).
+- `src/app/**/page.tsx` pages: `/` home, `/our-menu` (browse menu), `/jain-menu`, `/menu` (ordering: menu + cart + checkout), `/about`, `/franchise`, `/bulk-orders`, `/offer`, `/my-orders`, `/credits`, and legal pages (`privacy-policy`, `terms`, `refund-policy`, `delivery-policy`). `src/app/api/**` holds the route handlers (auth, bulk, checkout create/verify, delivery quote, franchise, orders, promo, razorpay webhook, status, track).
 - `src/data/menu.ts` — menu, prices, Jain prices, config. `src/data/reviews.ts` — fallback sample reviews. `src/data/legal.ts` — policy text.
 - `src/lib/pricing.ts` — **single source for prices, delivery rules and opening hours**; the server re-prices every cart, the browser only previews. Never trust a price from the browser.
 - `src/lib/server/*` — server-only code: `sheet.ts` (Apps Script calls), `razorpay.ts`, `session.ts`, `guard.ts` (rate limits), `status.ts` (owner's pause switch and out-of-stock list), `geo.ts`, `reviews.ts`, `login.ts`, `orderView.ts`, `env.ts`.
@@ -78,10 +78,18 @@ That regenerates `src/styles/<page>.css`, scoped under `.pg-home`, `.pg-menu`, `
 - The online `/menu` data (`src/data/menu.ts`) was synced to "Misal hub new menu (6).pdf" on 2026-11-22. Open question for the owner: PDF says "Aloo Paratha with Curd (4 Pc) Rs 100" but the site still has 2 Pc Rs 150; Jain combo text says "1ML Mineral Water" (typo for 1 Ltr).
 
 ## Jain menu page (`/jain-menu`)
-- Page `src/app/jain-menu/` (CSS module, line art in `art.tsx`). Content follows the owner's printed Jain menu (21 dishes); prices come from the `j` prices in `src/data/menu.ts` via `src/data/jainMenu.ts`, and a unit test pins the printed prices. "Order Online" opens `/menu?jain=1` (Jain mode). Linked from `/menu-card` and the sitemap.
+- Page `src/app/jain-menu/` (CSS module, line art in `art.tsx`). Content follows the owner's printed Jain menu (21 dishes); prices come from the `j` prices in `src/data/menu.ts` via `src/data/jainMenu.ts`, and a unit test pins the printed prices. "Order Online" opens `/menu?jain=1` (Jain mode). Linked from `/our-menu`, `/menu`, the footer and the sitemap.
 - Photos in `public/images/jain/` (hero, usal, sabudana, poha) are AI-generated in the owner's Canva account, made without onion/garlic/potato. Upma, Chole Puri and Sandwiches use line drawings because the Canva credit quota ran out; do not substitute photos showing onion, potato or meat.
 - Open questions: spelling "Nikahara" (as printed); the online Jain menu also has 3 thalis and 3 combos that are not on this printed card.
 - Removed the Veg Grill and Tandoori Mayo sandwich photos: they showed meat (brisket) on a vegetarian menu. Check any stock photo before adding it.
+
+## Main menu, ordering look and printed menus (2026-12-04)
+- `/our-menu` is the browse menu the "Menu" links open (built from `menu.ts`, never shows the `test` category). `/menu` stays the ordering page; "Deliver Now" goes there.
+- Ordering page look lives in `src/app/menu/order-theme.css` (scoped to `.pg-menu.order-page`, loaded on top of the generated CSS). Cart, checkout and payment code were not changed.
+- Dish pictures are chosen in `src/lib/dishPhoto.ts`: the shop's own plate photos cut out into `public/images/dishes/`, and an explicit safe list for Jain mode.
+- **Owner's rule: leave the QR-linked page `/menu-card` as it is** unless they ask for a change to it. The owner objected when a Jain link was added there.
+- Printed menus: `print-menus/` (see its README). Content is `print-menus/source/menu-data.mjs`, typed from the owner's two source PDFs; run `check.py` after any rebuild. They are separate from `menu.ts`.
+- Waiting on the owner: Aloo Paratha (printed 4 Pc Rs 100, online 2 Pc Rs 150); "Nikahara"/"Nikhara" spelling; the Jain "no onion, garlic or root vegetables" line on the printed Jain menu (not in the source PDF); seasonal Aamras prices; a real photo for Fry Misal Thali.
 
 ## Changes on 2026-11-22
 - Franchise fee is now Rs 6,00,000 (deposit Rs 1,00,000 refundable). Next.js upgraded to 16.4.6 (build no longer shows the security error). Hero video re-encoded (16 MB -> 4.9 MB, 720p, no audio). Checkout now re-geocodes the typed address and rejects a pin more than 2 km from it (fails open if the map lookup is down). ESLint is clean (two React-19 rules turned off on purpose, see `eslint.config.mjs`).

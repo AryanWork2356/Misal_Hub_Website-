@@ -1,0 +1,174 @@
+/* Main menu page. The brand palette, hero, headings and buttons come from ../jain-menu/jain.module.css;
+   these rules add what only the full menu needs. Selectors start with .mm so they win over shared page styles. */
+.mm span, .mm strong, .mm em { color: inherit; }
+
+/* ---------- hero ---------- */
+.mm.mm h1 { font-size: clamp(2.4rem, 4.5vw, 3.7rem); }
+.mm.mm h1 em { margin-top: 2px; }
+@media (min-width: 861px) { .mm header img[width="674"] { width: 270px; margin-bottom: 20px; } }
+
+/* ---------- hero plate (the shop's own thali) ---------- */
+.mm .heroPlate { position: relative; justify-self: center; width: min(480px, 100%); display: grid; place-items: center; padding: 18px 0 44px; }
+.mm .plateMotif { position: absolute; width: 118%; top: 46%; left: 50%; translate: -50% -50%; color: var(--gold); opacity: .22; animation: spin 120s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.mm .heroPlate > img { position: relative; width: 88%; filter: drop-shadow(0 34px 34px rgba(0, 0, 0, .6)); animation: float 7s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-10px); } }
+.mm .plateTag { position: absolute; right: 0; bottom: 6px; display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 22px; border-radius: 99px; background: var(--white); box-shadow: 0 18px 30px -12px rgba(0, 0, 0, .7); }
+.mm .plateTag span { color: var(--choco); font-family: var(--serif); font-weight: 700; }
+.mm .plateTag strong { font-family: var(--sans); color: var(--white); background: var(--terra); border-radius: 99px; padding: 6px 14px; }
+.mm .seal { left: 0; bottom: auto; top: 6px; }
+.mm .jainButton { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 28px; border-radius: 99px; font-weight: 600; font-size: .95rem; color: var(--white); border: 1.5px solid #5cc466; background: rgba(63, 174, 74, .14); transition: transform .25s, background-color .25s; }
+.mm .jainButton:hover { transform: translateY(-3px); background: rgba(63, 174, 74, .28); }
+
+.mm .direct { background: var(--terra); }
+.mm .direct p { width: min(1120px, 100% - 36px); margin-inline: auto; padding: 13px 0; text-align: center; font-size: .86rem; color: var(--white); line-height: 1.65; }
+.mm .direct b { background: var(--white); color: var(--terra); border-radius: 6px; padding: 1px 8px; }
+
+.mm .tabs div { justify-content: safe center; }
+.mm .tabs a.jainTab { border-color: #5cc466; color: var(--white); background: rgba(63, 174, 74, .18); }
+.mm .tabs a.jainTab:hover { background: #5cc466; color: var(--coffee); }
+.mm [id] { scroll-margin-top: 40px; }
+
+/* ---------- pictures ---------- */
+.mm .cover, .mm .cut, .mm .blank { display: grid; place-items: center; overflow: hidden; }
+.mm .cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s ease; }
+.mm .cut { background: radial-gradient(circle at 50% 55%, #8a4a24 0, var(--cocoa) 42%, var(--coffee) 100%); }
+.mm .cut img { width: 92%; height: 92%; object-fit: contain; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .5)); transition: transform .7s ease; }
+.mm .blank { background: radial-gradient(circle at 50% 50%, var(--cocoa), var(--coffee)); }
+.mm .blank .blankIcon { width: 52%; height: 52%; color: var(--gold); }
+
+/* ---------- dish list ---------- */
+.mm .list { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.mm .listWide { grid-template-columns: repeat(2, 1fr); column-gap: 34px; margin-top: 34px; }
+.mm .list li { min-width: 0; }
+.mm .line { display: flex; align-items: center; gap: 16px; padding: 13px 12px; border-radius: 18px; border-bottom: 1px solid rgba(230, 182, 107, .16); transition: background-color .25s, transform .25s; }
+.mm .line:hover { background: rgba(230, 182, 107, .1); transform: translateX(5px); }
+.mm .line:hover .cover img, .mm .line:hover .cut img { transform: scale(1.1); }
+.mm .dot { flex: none; width: 68px; height: 68px; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(230, 182, 107, .65), 0 0 0 5px rgba(230, 182, 107, .1); }
+.mm .text { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.mm .top { display: flex; align-items: center; gap: 10px; }
+.mm .top span:first-child { color: var(--white); }
+.mm .top span:last-child { color: var(--gold); }
+.mm .note { display: block; font-size: .79rem; line-height: 1.55; font-weight: 300; color: var(--cream); opacity: .82; }
+.mm .top .season { font-family: var(--serif); font-style: italic; font-size: .98rem; }
+
+/* ---------- misal favourites ---------- */
+.mm .stars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.mm .star { min-width: 0; }
+.mm .star > a { display: flex; flex-direction: column; height: 100%; border-radius: 26px; overflow: hidden; background: linear-gradient(170deg, var(--cocoa), var(--coffee)); border: 1px solid rgba(230, 182, 107, .35); box-shadow: 0 30px 46px -30px rgba(0, 0, 0, .9); transition: transform .35s, border-color .35s; }
+.mm .star > a:hover { transform: translateY(-8px); border-color: var(--gold); }
+.mm .star > a:hover .cover img, .mm .star > a:hover .cut img { transform: scale(1.07); }
+.mm .starPhoto { aspect-ratio: 4 / 3; }
+.mm .starBody { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 20px 22px 22px; }
+.mm .starBody h3 { font-size: 1.32rem; }
+.mm .starFoot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 10px; }
+.mm .starFoot strong { font-family: var(--sans); font-weight: 800; font-size: 1.42rem; color: var(--gold); }
+.mm .starFoot em { font-style: normal; font-weight: 600; font-size: .82rem; padding: 9px 22px; border-radius: 99px; background: linear-gradient(135deg, #F0C987, var(--burnt)); color: var(--coffee); }
+
+/* ---------- chulha feast ---------- */
+.mm .chulha { background: radial-gradient(60% 70% at 25% 50%, rgba(217, 120, 53, .28), transparent 70%), var(--cocoa); }
+.mm .feast { display: grid; grid-template-columns: .95fr 1.05fr; gap: clamp(26px, 5vw, 62px); align-items: center; padding: clamp(22px, 4vw, 48px); border-radius: 32px; border: 1.5px solid rgba(230, 182, 107, .5); background: rgba(36, 16, 6, .72); }
+.mm .feastPhoto { position: relative; display: grid; place-items: center; min-height: 300px; border-radius: 24px; overflow: hidden; background: radial-gradient(circle at 50% 50%, var(--white), var(--cream) 55%, var(--gold)); }
+.mm .feastMotif { position: absolute; width: 120%; color: var(--terra); opacity: .25; top: 50%; left: 50%; translate: -50% -50%; }
+.mm .feastPhoto img { position: relative; width: min(430px, 94%); margin: 14px 0; filter: drop-shadow(0 20px 18px rgba(53, 22, 7, .35)); }
+.mm .feastText h2 { font-size: clamp(2.2rem, 4.6vw, 3.4rem); }
+.mm .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 26px; }
+.mm .chips li { padding: 8px 15px; border-radius: 99px; border: 1px solid rgba(230, 182, 107, .45); background: rgba(230, 182, 107, .08); font-size: .84rem; }
+.mm .feastFoot { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; }
+.mm .feastFoot strong { font-family: var(--sans); font-weight: 800; font-size: 2.6rem; color: var(--gold); }
+
+/* ---------- thali ---------- */
+.mm .paper .kicker { color: var(--terra); }
+.mm .thalis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.mm .thali { display: flex; flex-direction: column; border-radius: 24px; overflow: hidden; background: var(--white); border: 1px solid rgba(84, 40, 23, .14); box-shadow: 0 22px 36px -26px rgba(53, 22, 7, .65); transition: transform .35s, opacity .65s; }
+.mm .thali:hover { transform: translateY(-8px); }
+.mm .thali:hover .cover img, .mm .thali:hover .cut img { transform: scale(1.06) rotate(1.5deg); }
+.mm .thaliPhoto { aspect-ratio: 1; }
+.mm .thaliBody { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 22px 20px 24px; }
+.mm .thaliBody h3 { font-size: 1.4rem; }
+.mm .thaliBody p { color: var(--cocoa); font-size: .85rem; line-height: 1.75; }
+.mm .pill { display: inline-flex; align-items: center; justify-content: center; margin-top: auto; padding: 11px 24px; border-radius: 99px; background: var(--choco); color: var(--white); font-weight: 600; font-size: .84rem; transition: background-color .2s, transform .2s; }
+.mm .pill:hover { background: var(--terra); transform: translateY(-2px); }
+
+/* ---------- combos ---------- */
+.mm .combos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+.mm .combo { display: flex; flex-direction: column; gap: 16px; padding: 26px; border-radius: 22px; background: var(--coffee); border: 1.5px dashed rgba(230, 182, 107, .55); transition: transform .3s, opacity .65s; }
+.mm .combo:hover { transform: translateY(-5px); }
+.mm .combo h3 { font-size: 1.3rem; }
+.mm .combo > ul { display: flex; flex-wrap: wrap; gap: 8px; }
+.mm .combo > ul li { font-size: .82rem; padding: 6px 13px; border-radius: 10px; background: rgba(230, 182, 107, .12); }
+.mm .combo > ul li:not(:last-child)::after { content: '+'; margin-left: 11px; color: var(--burnt); font-weight: 700; }
+.mm .combo > div { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+.mm .combo > div strong { font-family: var(--sans); font-weight: 800; font-size: 1.8rem; color: var(--gold); }
+.mm .combo .pill { margin: 0; background: linear-gradient(135deg, #F0C987, var(--burnt)); color: var(--coffee); }
+
+/* ---------- vada pav + puri ---------- */
+.mm .pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 52px); align-items: start; }
+.mm .panel { min-width: 0; }
+
+/* ---------- beverages + extras ---------- */
+.mm .drinks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+.mm .drink { min-width: 0; }
+.mm .drink a { display: flex; flex-direction: column; align-items: center; gap: 10px; height: 100%; padding: 20px 12px; border-radius: 22px; background: var(--white); border: 1px solid rgba(84, 40, 23, .14); text-align: center; transition: transform .3s, box-shadow .3s; }
+.mm .drink a:hover { transform: translateY(-6px); box-shadow: 0 22px 30px -22px rgba(53, 22, 7, .7); }
+.mm .drinkPhoto { width: 92px; height: 92px; border-radius: 50%; box-shadow: 0 0 0 2px var(--gold); }
+.mm .drink .drinkName { color: var(--choco); font-family: var(--serif); font-weight: 700; font-size: .98rem; line-height: 1.35; }
+.mm .drink .drinkPrice { margin-top: auto; color: var(--terra); font-weight: 700; font-size: 1.08rem; }
+.mm .drink .season { font-family: var(--serif); font-style: italic; }
+.mm .extras { margin-top: 44px; padding: 28px; border-radius: 22px; background: var(--choco); text-align: center; }
+.mm .extras.extras h3 { margin-bottom: 18px; font-size: 1.5rem; color: var(--white); }
+.mm .extras ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.mm .extras a { display: flex; gap: 12px; padding: 10px 18px; border-radius: 99px; border: 1px solid rgba(230, 182, 107, .4); font-size: .9rem; color: var(--cream); transition: background-color .2s; }
+.mm .extras a:hover { background: rgba(230, 182, 107, .16); }
+.mm .extras strong { color: var(--gold); }
+
+/* ---------- jain invitation ---------- */
+.mm .jainSection { background: var(--choco); }
+.mm .jainCard { display: grid; grid-template-columns: .75fr 1.25fr; border-radius: 30px; overflow: hidden; background: var(--cream); box-shadow: 0 34px 60px -36px rgba(0, 0, 0, .9); transition: transform .35s; }
+.mm .jainCard:hover { transform: translateY(-6px); }
+.mm .jainPhoto { position: relative; min-height: 320px; overflow: hidden; }
+.mm .jainPhoto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 66%; transition: transform .9s; }
+.mm .jainCard:hover .jainPhoto img { transform: scale(1.06); }
+.mm .jainText { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 16px; padding: clamp(26px, 5vw, 56px); }
+.mm .jainText > span:first-child { color: var(--choco); border-color: rgba(53, 22, 7, .35); }
+.mm .jainTitle { font-family: var(--serif); font-weight: 800; font-size: clamp(1.9rem, 3.8vw, 2.9rem); line-height: 1.15; color: var(--choco); }
+.mm .jainSub { color: var(--cocoa); line-height: 1.7; max-width: 46ch; }
+
+.mm address { font-style: normal; font-size: .95rem; }
+
+/* ---------- tablet and phone ---------- */
+@media (max-width: 1023px) {
+  .mm .drinks { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 900px) {
+  .mm .stars, .mm .thalis { grid-template-columns: repeat(2, 1fr); }
+  .mm .listWide, .mm .pair, .mm .feast, .mm .combos { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .mm .heroPlate { width: min(420px, 96%); }
+}
+@media (max-width: 700px) {
+  .mm .drinks { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .mm .jainCard { grid-template-columns: 1fr; }
+  .mm .jainPhoto { min-height: 240px; }
+  .mm .tabs div { justify-content: flex-start; }
+  .mm .tabs a.jainTab { order: -1; }
+}
+@media (max-width: 640px) {
+  .mm .stars, .mm .thalis { grid-template-columns: 1fr; gap: 18px; }
+  .mm .line { padding: 12px 2px; gap: 13px; }
+  .mm .line:hover { transform: none; }
+  .mm .dot { width: 58px; height: 58px; }
+  .mm .top { flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+  .mm .top span:first-child { flex: 1 1 0; font-size: 1rem; }
+  .mm .top span:nth-child(2) { display: none; }
+  .mm .jainButton { flex: 1 1 100%; max-width: 320px; }
+  .mm .feastFoot { justify-content: space-between; }
+  .mm .plateTag { right: 50%; translate: 50% 0; white-space: nowrap; }
+}
+@media (max-width: 420px) {
+  .mm .drinks { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm .plateMotif, .mm .heroPlate > img { animation: none; }
+}

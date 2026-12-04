@@ -8,7 +8,7 @@ import { getLenis } from '@/lib/lenis';
 import { cartServerSnapshot, cartSnapshot, parseCart, subscribeCart } from '@/lib/cart';
 import { SHOP } from '@/lib/pricing';
 
-type Active = 'home' | 'about' | 'franchise' | 'menu' | 'orders';
+type Active = 'home' | 'about' | 'franchise' | 'menu' | 'fullmenu' | 'orders';
 
 const DIRECTIONS = `https://www.google.com/maps/dir/?api=1&destination=${SHOP.lat},${SHOP.lng}`;
 
@@ -17,7 +17,8 @@ const DIRECTIONS = `https://www.google.com/maps/dir/?api=1&destination=${SHOP.la
  * Phones get: logo · "Deliver Now" pill · hamburger (far right) which opens a full-screen menu.
  *  - `home`: on the home page the Home link / logo / Contact are in-page anchors.
  *  - `applyAnchor`: on the franchise page "Get Franchise" jumps to the form.
- *  - on the Menu page the pill becomes "Cart · N" and opens the cart drawer.
+ *  - "Menu" opens the browse menu (/our-menu); "Deliver Now" opens ordering (/menu).
+ *  - on the ordering page the pill becomes "Cart · N" and opens the cart drawer.
  */
 export default function Navbar({ active, home = false, applyAnchor = false }: { active?: Active; home?: boolean; applyAnchor?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -78,7 +79,8 @@ export default function Navbar({ active, home = false, applyAnchor = false }: { 
 
   const overlayLinks: { node: React.ReactNode }[] = [
     { node: homeLink(cls('home'), 'Home') },
-    { node: <Link href="/menu" className={cls('menu')} onClick={close}>Menu &amp; Order</Link> },
+    { node: <Link href="/our-menu" className={cls('fullmenu')} onClick={close}>Menu</Link> },
+    { node: <Link href="/menu" className={cls('menu')} onClick={close}>Order Online</Link> },
     { node: <Link href="/about" className={cls('about')} onClick={close}>About Us</Link> },
     { node: <Link href="/franchise" className={cls('franchise')} onClick={close}>Franchise</Link> },
     { node: contactLink(undefined, 'Contact') },
@@ -98,7 +100,7 @@ export default function Navbar({ active, home = false, applyAnchor = false }: { 
           <Link href="/" className="nav-logo" onClick={close}><img src="/images/logo.png" alt="Misal Hub Logo" /></Link>
         )}
         <ul className="nav-links nav-right">
-          <li><Link href="/menu" className={cls('menu')}>Menu &amp; Order</Link></li>
+          <li><Link href="/our-menu" className={cls('fullmenu') ?? cls('menu')}>Menu</Link></li>
           <li>{contactLink()}</li>
           <li>{franchiseCta('btn-franchise')}</li>
           {/* far-right call to action (laptops/desktops). On the Menu page it becomes the cart button once there is something in it. */}
@@ -148,7 +150,7 @@ export default function Navbar({ active, home = false, applyAnchor = false }: { 
             <li key={i} style={{ '--i': i } as React.CSSProperties}><em>{String(i + 1).padStart(2, '0')}</em>{l.node}</li>
           ))}
         </ul>
-        <div className="mnav-foot" style={{ '--i': 5 } as React.CSSProperties}>
+        <div className="mnav-foot" style={{ '--i': 6 } as React.CSSProperties}>
           <Link href="/menu" className="mnav-cta" onClick={close}>Deliver Now <span>→</span></Link>
           <div className="mnav-actions">
             <a href={`tel:+${SHOP.whatsapp}`}>Call</a>

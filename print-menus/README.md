@@ -1,0 +1,32 @@
+# Misal Hub printed menus
+
+| File | What it is |
+| --- | --- |
+| `Misal-Hub-Regular-Menu.pdf` | Regular menu, 8 pages, A4. View, share, office printer. |
+| `Misal-Hub-Jain-Menu.pdf` | Jain menu, 4 pages, A4. |
+| `for-print-shop/Misal-Hub-Regular-Menu-bleed.pdf` | Same menu for the press: 216 × 303 mm, 3 mm bleed. |
+| `for-print-shop/Misal-Hub-Jain-Menu-bleed.pdf` | Same, Jain. |
+
+## Notes for the printer
+
+- Finished size A4 portrait (210 × 297 mm). Bleed 3 mm on every side; TrimBox and BleedBox are set.
+- Text is at least 12 mm inside the cut line. Fonts are embedded.
+- Booklet: Regular is 8 pages (two A3 sheets, folded and stapled), Jain is 4 pages (one A3 sheet, folded).
+- Colour is sRGB. Please convert to your press CMYK profile and show a printed proof first: the dark browns and the gold are the colours to check.
+- Suggested stock: 250–300 gsm art card with matt lamination.
+
+## Changing a dish or a price
+
+1. Edit `source/menu-data.mjs` (the regular and Jain lists are separate on purpose).
+2. `node source/build.mjs` (needs `puppeteer-core`, Python with PyMuPDF, and Microsoft Edge).
+3. `python source/check.py "<regular source.pdf>" "<jain source.pdf>"` compares the result with the owner's source PDFs.
+
+These files are not published by the website. The QR on the back page opens `https://www.misalhub.com/offer?src=card`.
+
+## Photos
+
+- The cover misal, usal, sabudana khichdi and poha pictures are AI-generated illustrations.
+- Misal pav, fry misal pav, Nikahara misal pav, both thali plates, sabudana vada and Chulha Misal come from Misal Hub's own artwork. They are small originals: new camera photos would print sharper.
+- Vada pav (Deepeshmd, CC BY 3.0), puri bhaji (Ask27, CC BY-SA 4.0) and the grilled sandwich (Quickspicerecipes, CC BY-SA 4.0) are from Wikimedia Commons. The credit line on the back page must stay while they are used.
+
+Fonts: Playfair Display, Poppins and Yatra One, SIL Open Font License (see `source/fonts/`).

@@ -44,7 +44,8 @@ function iconFor(name: string): IconKind {
 function Heading({ marathiName, title, children }: { marathiName: string; title: string; children?: React.ReactNode }) {
   return (
     <div className={`${s.heading} reveal`}>
-      <span className={s.devanagari} lang="mr">{marathiName}</span>
+      {/* joined letters need lang="hi" to shape properly in Yatra One */}
+      <span className={s.devanagari} lang={marathiName.includes('्') ? 'hi' : 'mr'}>{marathiName}</span>
       <h2>{title}</h2>
       <Divider className={s.divider} />
       {children}
@@ -84,7 +85,7 @@ export default function JainMenuPage() {
   return (
     <PageShell page="about">
       <Topbar />
-      <Navbar />
+      <Navbar active="fullmenu" />
 
       <div className={`${s.jain} ${marathi.variable}`}>
         {/* ---------- opening ---------- */}
@@ -227,7 +228,7 @@ export default function JainMenuPage() {
             </div>
             <blockquote className={`${s.closing} reveal`}>
               <p>Come hungry. Leave with the taste of Maharashtra.</p>
-              <cite lang="mr">पुन्हा भेटू!</cite>
+              <cite lang="hi">पुन्हा भेटू!</cite>
             </blockquote>
             <p className={s.small}>Photos are for illustration; your plate may look a little different. <Link href="/credits">Photo credits</Link></p>
           </div>

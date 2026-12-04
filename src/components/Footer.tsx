@@ -13,7 +13,9 @@ const Links = () => (
   <ul>
     <li><Link href="/">Home</Link></li>
     <li><Link href="/about">About Us</Link></li>
-    <li><Link href="/menu">Menu &amp; Order</Link></li>
+    <li><Link href="/our-menu">Menu</Link></li>
+    <li><Link href="/jain-menu">Jain Menu</Link></li>
+    <li><Link href="/menu">Order Online</Link></li>
     <li><Link href="/franchise">Franchise</Link></li>
     <li><Link href="/#contact">Contact</Link></li>
   </ul>
@@ -44,7 +46,9 @@ export default function Footer({ variant }: { variant: Variant }) {
                 <ul>
                   <li><Link href="/">Home</Link></li>
                   <li><Link href="/about">About Us</Link></li>
-                  <li><Link href="/menu">Menu &amp; Order</Link></li>
+                  <li><Link href="/our-menu">Menu</Link></li>
+                  <li><Link href="/jain-menu">Jain Menu</Link></li>
+                  <li><Link href="/menu">Order Online</Link></li>
                   <li><Link href="/franchise">Franchise</Link></li>
                 </ul>
                 <h5 style={{ marginTop: 20 }}>Working Hours</h5>

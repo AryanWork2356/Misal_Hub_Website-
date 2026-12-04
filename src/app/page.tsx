@@ -101,7 +101,7 @@ export default async function HomePage() {
               <h2 className="section-title">The dishes people <span className="gold">come back for</span></h2>
               <p>Our most-loved plates — the heart of every Misal Hub outlet.</p>
             </div>
-            <Link href="/menu" className="btn btn-gold magnetic">See the Whole Menu</Link>
+            <Link href="/our-menu" className="btn btn-gold magnetic">See the Whole Menu</Link>
           </div>
           <div className="hs-track" id="bestTrack">
             {BESTSELLERS.map((id) => {

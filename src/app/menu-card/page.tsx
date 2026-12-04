@@ -28,7 +28,6 @@ export default function MenuCardPage() {
           <p className="ph-sub">Swipe down to see everything. Pinch to zoom.</p>
           <div className="mc-actions">
             <Link href="/menu" className="btn btn-gold">Order online</Link>
-            <Link href="/jain-menu" className="mc-pdf">Jain Menu</Link>
             <a href="/Misal-Hub-Menu.pdf?v=4" className="mc-pdf" download>Download PDF</a>
           </div>
         </div>
