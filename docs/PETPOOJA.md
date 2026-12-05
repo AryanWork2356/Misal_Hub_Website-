@@ -9,7 +9,7 @@ No keys or passwords belong in this file or anywhere in this repository.
 
 - The integration is possible without redesigning the website or checkout. We add a server-side step after payment and a few endpoints for Petpooja to call.
 - **Petpooja needs its own copy of the menu.** `Save Order` identifies dishes by Petpooja item IDs. The documented menu APIs only move the menu from Petpooja to us (push and fetch). None of them sends our menu into Petpooja.
-- **Four gaps in the current system** must be closed first (section 5): order lines are stored only as text, the delivery pin is not stored, there is no failed or refunded payment status, and a failed save after a Razorpay webhook is not retried.
+- **Gaps in the current system** must be closed first (section 5). The main ones: order lines are stored only as text, the delivery pin has no columns of its own, there is no failed or refunded payment status, and a failed save after a Razorpay webhook is not retried.
 - The documentation says nothing about **KOT printing, duplicate orders, retries, or authentication of Petpooja's calls to us**. These need answers from Petpooja (section 11).
 
 ## 2. How the website works today
