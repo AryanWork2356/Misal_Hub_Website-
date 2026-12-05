@@ -386,6 +386,7 @@ function doPost(e) {
     lock.waitLock(20000);
     var data = JSON.parse(e.postData.contents);
     if (!prop_('SECRET') || data.secret !== prop_('SECRET')) return out_({ ok: false, error: 'unauthorized' });
+    if (/^pos_/.test(String(data.action)) && typeof petpoojaPost_ === 'function') return out_(petpoojaPost_(data));   // Petpooja.gs
     if (data.action === 'order_created') return out_(orderCreated_(data));
     if (data.action === 'order_paid') return out_(orderPaid_(data));
     if (data.action === 'promo_check') { var by = promoUsedBy_(data.phone, data.code, data.email, data.device); return out_({ ok: true, used: !!by, by: by }); }
@@ -455,6 +456,7 @@ function orderCreated_(d) {
   sh.appendRow([new Date(), cell_(d.ref), 'Awaiting payment', cell_(d.razorpayOrderId), '', '', cell_(c.name), cell_(c.phone), cell_(c.email),
     cell_(d.type), cell_(d.address), cell_(d.mapLink), d.distanceKm || '', cell_(itemsText_(d.items)), d.subtotal, d.deliveryFee, d.total, cell_(d.notes), cell_(d.promo || ''), d.discount || '', cell_(d.source || '')]);
   if (d.device) sh.getRange(sh.getLastRow(), deviceCol_(sh)).setValue(cell_(d.device));
+  if (typeof petpoojaOnCreated_ === 'function') petpoojaOnCreated_(d);      // Petpooja.gs; does nothing unless switched on
   return { ok: true };
 }
 

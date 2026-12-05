@@ -8,7 +8,8 @@
         "start": "next start",
         "lint": "eslint",
         "test": "vitest run",
-        "test:integration": "node tests/integration.mjs"
+        "test:integration": "node tests/integration.mjs",
+    "test:petpooja": "node tests/petpooja.integration.mjs"
     },
     "dependencies": {
         "@gsap/react": "^2.1.2",

@@ -1,6 +1,6 @@
 # Misal Hub: Petpooja POS integration plan
 
-Status: **plan only. Nothing is built or deployed yet.**
+Status: **order sending, callbacks, duplicate protection, payment statuses and retry are built on the `petpooja` branch, switched off, and tested only against fakes. Nothing is merged or in production.** See section 14.
 Source: Petpooja Online Ordering API v2.1.0 (<https://onlineorderingapisv210.docs.apiary.io/>), read in full on 5 December 2026.
 
 No keys or passwords belong in this file or anywhere in this repository.
@@ -54,16 +54,17 @@ The browser's `verify` call may start steps 4 and 5 sooner, but only after the s
 
 The webhook should answer Razorpay quickly and send to Petpooja after replying.
 
-## 5. Gaps to close in the current system
+## 5. Gaps in the current system, and how the build closes them
 
-| Gap | Why it matters | Change |
-|---|---|---|
-| The Orders tab stores items as text ("2 x Misal Pav - Rs 180") | Petpooja needs item IDs, unit prices and quantities | Add a column with the order lines as structured data |
-| Latitude and longitude are only inside a map link | `Save Order` has separate fields | Add two columns |
-| Statuses are "Awaiting payment" and "Paid" only | The requirement is `PENDING`, `PAID`, `FAILED`, `REFUNDED` | Add a **Payment status** column. Keep the existing Status column unchanged, because tracking and offers read it |
-| Webhook handles only successful payments and does not compare the amount | Required checks | Handle `payment.failed` and refund events; compare payment ID and amount |
-| Webhook replies "OK" even if saving to the Sheet failed | Razorpay will not retry, so a paid order can stay "Awaiting payment" | Reply with an error when the save fails, so Razorpay retries |
-| Order reference is random and not checked for repeats | It becomes Petpooja's unique order ID | Reject a repeated reference when saving |
+The checkout, the Razorpay integration and the website pages are not changed. Everything is added beside them.
+
+| Gap | How it is closed |
+|---|---|
+| The Orders tab stores items as text | `apps-script/Petpooja.gs` keeps the structured lines and delivery pin in its own **Petpooja** tab, from data the checkout already sends |
+| Statuses are "Awaiting payment" and "Paid" only | The Petpooja tab has `PENDING`, `PAID`, `FAILED`, `REFUNDED`. The existing Status column is unchanged |
+| No amount check, no failed or refund events | A second Razorpay webhook, `/api/petpooja/razorpay`, asks Razorpay about the payment and compares the amount |
+| A failed Sheet save is not retried | The second webhook answers with an error so Razorpay redelivers; the order is also retried by the timed job |
+| Order reference is random and unchecked | An order whose reference is used twice is not sent, and staff are warned |
 
 ## 6. Field mapping: Save Order
 
@@ -104,7 +105,7 @@ Endpoint (development, from the documentation): `https://47pfzh5sf2.execute-api.
 | `tax_total` | | Depends on GST setup |
 | `total` | | Our order total: food minus discount plus delivery. Must equal the Razorpay amount |
 | `description` | | Customer notes, plus "Paid online" and the Razorpay payment ID |
-| `callback_url` | | `https://www.misalhub.com/api/petpooja/callback/<per-order secret>` (see section 9) |
+| `callback_url` | | `<PETPOOJA_CALLBACK_BASE>/api/petpooja/callback/<per-order secret>` (see section 9) |
 | `enable_delivery` | | Delivery: `1` (our own rider). Pickup: confirm with Petpooja |
 | `advanced_order` / `urgent_order` | | `N` / `false` |
 | `table_no`, `no_of_persons` | | `""`, `"0"` |
@@ -217,11 +218,13 @@ Also unclear in the documentation: `tax_inclusive` is also written `is_tax_inclu
 - Android alert app: where its code is, and how it receives notifications (it is not in this repository)
 - Decision on cash on delivery. The website is online-payment only today
 
-### Server settings to be added (names only)
+### Server settings (names only)
 
-`PETPOOJA_ENABLED` (off by default), `PETPOOJA_APP_KEY`, `PETPOOJA_APP_SECRET`, `PETPOOJA_ACCESS_TOKEN`, `PETPOOJA_REST_ID`, `PETPOOJA_SAVE_ORDER_URL`, `PETPOOJA_STATUS_URL`, `PETPOOJA_MENU_URL`, `PETPOOJA_CALLBACK_SECRET`.
+`PETPOOJA_ENABLED` (off unless `1`), `PETPOOJA_APP_KEY`, `PETPOOJA_APP_SECRET`, `PETPOOJA_ACCESS_TOKEN`, `PETPOOJA_REST_ID`, `PETPOOJA_SAVE_ORDER_URL`, `PETPOOJA_CALLBACK_BASE`, `PETPOOJA_CALLBACK_SECRET`, `PETPOOJA_CRON_SECRET`, `PETPOOJA_RZP_WEBHOOK_SECRET` (optional), `PETPOOJA_RETRY_UNKNOWN` (leave empty), `PETPOOJA_TIMEOUT_MS` (optional).
 
-Values go only into Vercel (Preview for testing) or Apps Script properties.
+Apps Script properties: `PETPOOJA` = `YES`, `PETPOOJA_RETRY_URL`, `PETPOOJA_CRON_SECRET`.
+
+Values go only into Vercel (test settings for testing) or Apps Script properties.
 
 ### Questions to send Petpooja
 
@@ -249,7 +252,7 @@ Values go only into Vercel (Preview for testing) or Apps Script properties.
 | 5 | Sandbox testing on a test deployment with the test Sheet | All of section 11 | No |
 | 6 | Production: new Apps Script version, production settings, `PETPOOJA_ENABLED` on, one watched real order | All tests passed, owner approval | Yes |
 
-Work happens on the `petpooja` branch. It is merged only after stage 5 passes. If Vercel's preview protection blocks Petpooja's test calls, the test deployment needs a protection exception or its own project.
+Work happens on the `petpooja` branch. It is merged only after stage 5 passes. `vercel.json` on this branch switches off automatic deployments for it; sandbox testing needs a deliberate test deployment (its own Vercel project, or previews switched back on with test settings only). If Vercel's protection blocks Petpooja's test calls, it needs an exception.
 
 ## 13. Test plan
 
@@ -269,3 +272,42 @@ Work happens on the `petpooja` branch. It is merged only after stage 5 passes. I
 | Petpooja down or slow | Paid order kept, retried or handed to staff, alert raised |
 | Fake or wrong callback | Rejected, order unchanged |
 | Wrong amount in a webhook | Order not marked paid; alert raised |
+
+## 14. What is built (on `petpooja`, switched off)
+
+| File | What it does |
+|---|---|
+| `apps-script/Petpooja.gs` | Petpooja tab, payment statuses, one-time claim, retries, callbacks into the Orders tab, e-mail warnings |
+| `apps-script/Code.gs` | Two hook lines; behaves as before without `Petpooja.gs` or without `PETPOOJA = YES` |
+| `src/app/api/petpooja/razorpay` | Second Razorpay webhook: verifies, records payment status, sends the order |
+| `src/app/api/petpooja/callback/[token]` | Receives Petpooja status updates |
+| `src/app/api/petpooja/retry` | Sends what is due; called by the Sheet's timed job |
+| `src/lib/petpooja/`, `src/lib/server/petpooja/` | Order body, response handling, mapping, settings |
+| `src/data/petpooja-map.json` | Dish mapping. **Empty until Petpooja item IDs are known** |
+| `scripts/petpooja-mapping.mjs` | `check` lists unmapped dishes; `draft menu.json` proposes a mapping from a saved Fetch Menu answer |
+| `tests/petpooja.test.ts`, `tests/petpooja.integration.mjs` | `npm test`, and `npm run build && npm run test:petpooja` |
+
+### POS status in the Petpooja tab
+
+`NOT SENT` → `SENDING` → `SENT`. `RETRY`: certainly not delivered, retried after about 1, 5, 10 and 15 minutes (the timed job runs every 5), then `MANUAL`. `FAILED`: refused; fix the cause and set the cell back to `NOT SENT`. `CHECK POS`: unknown whether it arrived; look at the POS first. `SKIPPED`: test item or cancelled order.
+
+### Assumptions to confirm with Petpooja
+
+- `item_discount` and `final_price` are per line (`discountBasis` in the mapping can switch to per unit).
+- Pickup orders send `address` "Pickup at the shop", empty location and `enable_delivery` 1.
+- Only tax already included in the price is supported (`gst` in the mapping); none is sent by default.
+- A refusal is `success: "0"`; anything unclear is treated as unknown and not resent.
+
+### Not built yet
+
+Stock on/off, store status and push menu endpoints; cancelling from the website (`update_order_status`); automatic refunds; alerts to the Android app (warnings go by e-mail); rider information.
+
+### Switching on for sandbox testing
+
+1. Use a **test** Google Sheet. Add `Code.gs` and `Petpooja.gs`, set the script properties, deploy, run `petpoojaInstallTrigger` once.
+2. Fill `petpooja-map.json` (`node scripts/petpooja-mapping.mjs check` must report no missing dishes).
+3. Make a test deployment of the website with Razorpay **test** keys, the test script address and the `PETPOOJA_*` settings.
+4. In Razorpay test mode add a second webhook: `<test address>/api/petpooja/razorpay`, events `payment.captured`, `order.paid`, `payment.failed`, `refund.processed`.
+5. Run the test plan in section 13 with Petpooja's sandbox.
+
+Switch the script on (`PETPOOJA = YES`) **before** the website setting, and add the Razorpay webhook last.
