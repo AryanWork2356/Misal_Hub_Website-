@@ -13,6 +13,8 @@ import { normCode, promoDiscount, PROMOS } from '@/lib/promo';
 import { validMobile } from '@/lib/phone';
 import SignInCard from './SignInCard';
 import { isComplete, refreshAccount, signOut, useAccount } from '@/lib/useAccount';
+import { dishPhoto } from '@/lib/dishPhoto';
+import { Rangoli } from '@/app/jain-menu/art';
 
 type Line = { key: string; it: Item; m: Mode; qty: number; price: number };
 type Step = 'cart' | 'details' | 'success';
@@ -51,22 +53,29 @@ function loadRazorpay(): Promise<boolean> {
   });
 }
 
-/** Dish photo that quietly disappears if the file is missing. */
-function DishImg({ item }: { item: Item }) {
-  const [failed, setFailed] = useState(false);
-  if (!item.img || failed) return null;
+/** Card picture. Dishes without a photo (or whose file is missing) get a branded tile, so the grid stays even. */
+function DishImg({ item, mode }: { item: Item; mode: Mode }) {
+  const photo = dishPhoto(item, mode);
+  const [failed, setFailed] = useState('');
+  if (!photo || failed === photo.src) {
+    return <div className="item-media is-blank" aria-hidden="true"><Rangoli /><span>{item.name.charAt(0)}</span></div>;
+  }
   return (
-    <div className="item-media">
-      <img src={`/images/menu/${item.img}.jpg`} alt={item.name} loading="lazy" onError={() => setFailed(true)} />
+    <div className={`item-media${photo.cut ? ' is-cut' : ''}`}>
+      <picture>
+        {photo.thumb && <source media="(max-width: 640px)" srcSet={photo.thumb} />}
+        <img src={photo.src} alt={item.name} loading="lazy" onError={() => setFailed(photo.src)} />
+      </picture>
     </div>
   );
 }
 
 /** Small round-cornered dish picture for cart rows; a lettered tile when there is no photo. */
-function Thumb({ item, className = 'cl-thumb' }: { item: Item; className?: string }) {
-  const [failed, setFailed] = useState(false);
-  if (item.img && !failed) {
-    return <img className={className} src={`/images/menu/${item.img}.jpg`} alt="" loading="lazy" onError={() => setFailed(true)} />;
+function Thumb({ item, mode = 'regular', className = 'cl-thumb' }: { item: Item; mode?: Mode; className?: string }) {
+  const photo = dishPhoto(item, mode);
+  const [failed, setFailed] = useState('');
+  if (photo && failed !== photo.src) {
+    return <img className={`${className}${photo.cut ? ' is-cut' : ''}`} src={photo.thumb ?? photo.src} alt="" loading="lazy" onError={() => setFailed(photo.src)} />;
   }
   return <span className={`${className} cl-thumb-ph`} aria-hidden="true">{item.name.charAt(0)}</span>;
 }
@@ -204,6 +213,11 @@ export default function MenuApp() {
     const a = wrap?.querySelector<HTMLElement>(`a[data-cat="${activeCat}"]`);
     if (wrap && a) wrap.scrollTo({ left: a.offsetLeft - (wrap.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
   }, [activeCat]);
+
+  /* ---------- /menu?jain=1 (from the Jain menu page) opens in Jain mode ---------- */
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('jain')) setMode('jain');
+  }, []);
 
   /* ---------- deep links (#item-…, #cat-…) ---------- */
   useEffect(() => {
@@ -445,10 +459,20 @@ export default function MenuApp() {
     <>
       {/* ===== HERO ===== */}
       <header className="om-hero">
+        <Rangoli className="om-motif" />
+        <div className="om-plate" aria-hidden="true">
+          <Rangoli />
+          <img src={mode === 'jain' ? '/images/jain/hero-600.webp' : '/images/menu/shop/misal-thali-round.jpg'} alt="" className={mode === 'jain' ? 'is-arch' : 'is-round'} />
+        </div>
         <div className="container om-hero-inner">
-          <div className="mb-breadcrumb"><Link href="/">Home</Link> › <span>Menu &amp; Order</span></div>
-          <h1 className="om-title">Our Menu, <em>Delivered</em></h1>
-          <p className="om-sub">Everything Misal Hub serves — add your favourites, pay securely online and we will have it on its way.</p>
+          <div className="mb-breadcrumb"><Link href="/">Home</Link> › <Link href="/our-menu">Menu</Link> › <span>Order Online</span></div>
+          <p className="om-kicker" lang="mr">गरमागरम, घरपोच</p>
+          <h1 className="om-title">Order <em>Online</em></h1>
+          <p className="om-sub">Add your favourites, pay securely online and we will have it on its way.</p>
+          <p className="om-links">
+            <Link href="/our-menu">See the full menu →</Link>
+            <Link href="/jain-menu" className="is-jain"><span className="veg-mark" aria-hidden="true" /> Explore Jain Menu →</Link>
+          </p>
           <div className="om-controls">
             <div className="mode-switch" role="group" aria-label="Menu type">
               <button type="button" className={mode === 'regular' ? 'on' : undefined} onClick={() => setMode('regular')}>Regular Menu</button>
@@ -480,7 +504,10 @@ export default function MenuApp() {
         <div className="container">
           <div className="cat-scroll" id="catScroll" ref={tabsRef}>
             {cats.map((c) => (
-              <a key={c.id} href={`#cat-${c.id}`} data-cat={c.id} className={activeCat === c.id ? 'on' : undefined} onClick={(e) => goCat(c.id, e)}>{c.name}</a>
+              <a key={c.id} href={`#cat-${c.id}`} data-cat={c.id} className={activeCat === c.id ? 'on' : undefined} onClick={(e) => goCat(c.id, e)}>
+                {(() => { const it = c.items.find((x) => dishPhoto(x, mode)); return it ? <Thumb key={`${it.id}-${mode}`} item={it} mode={mode} className="cat-thumb" /> : null; })()}
+                {c.name}
+              </a>
             ))}
           </div>
         </div>
@@ -490,6 +517,37 @@ export default function MenuApp() {
       <main className="container om-main" id="menuRoot" ref={rootRef}>
         {cats.length === 0 && (
           <p className="no-match">No dishes match “{query}”. <button type="button" className="linkish" onClick={() => setQuery('')}>Clear search</button></p>
+        )}
+        {!query.trim() && (
+          <section className="feat" aria-labelledby="feat-title">
+            <div className="cat-head"><h2 id="feat-title">Best Sellers</h2><p>The plates people come back for.</p></div>
+            <div className="feat-row" data-lenis-prevent-horizontal="">
+              {BESTSELLERS.map((id) => BY_ID[id]).filter((it) => it && hasModePrice(it, mode)).map((it) => {
+                const p = unitPrice(it, mode);
+                const key = keyOf(it, mode);
+                const qty = cart[key] || 0;
+                if (p == null) return null;
+                return (
+                  <article className={`feat-card${qty ? ' in-cart' : ''}`} key={it.id}>
+                    <DishImg item={it} mode={mode} />
+                    <div className="feat-body">
+                      <h3>{it.name}</h3>
+                      <div className="item-foot">
+                        <span className="price">{rupee(p)}</span>
+                        {it.id in ost.soldOut ? (
+                          <span className="out-tag">Out of stock</span>
+                        ) : qty ? (
+                          <Stepper qty={qty} onDec={() => change(key, -1)} onInc={() => change(key, 1)} />
+                        ) : (
+                          <button type="button" className="add" onClick={() => change(key, 1)} aria-label={`Add ${it.name} to order`}>Add +</button>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
         )}
         {cats.map((cat) => (
           <section className="cat" id={`cat-${cat.id}`} key={cat.id}>
@@ -502,9 +560,10 @@ export default function MenuApp() {
                 const qty = cart[key] || 0;
                 const out = it.id in ost.soldOut;
                 return (
-                  <article className={`item spot${out ? ' is-out' : ''}`} id={`item-${it.id}`} key={it.id}>
+                  <article className={`item spot${out ? ' is-out' : ''}${qty ? ' in-cart' : ''}`} id={`item-${it.id}`} key={it.id}>
                     {out && <span className="out-ribbon">Out of stock</span>}
-                    <DishImg item={it} />
+                    {qty > 0 && <span className="in-badge" key={qty}>{qty} in order</span>}
+                    <DishImg item={it} mode={mode} />
                     <div className="item-body">
                       <h3>{it.name}</h3>
                       {note && <p className="note">{note}</p>}
@@ -550,7 +609,7 @@ export default function MenuApp() {
         {ost.delivery && <FreeDeliveryBar sum={sum} className="fd-float" />}
         <button type="button" className="fab" id="openCart" onClick={openDrawer} aria-label={`View your order, ${count} items, ${rupee(sum)}`}>
           <span className="fab-thumbs" aria-hidden="true">
-            {lines.slice(0, 3).map((l) => <Thumb key={l.key} item={l.it} className="fab-thumb" />)}
+            {lines.slice(0, 3).map((l) => <Thumb key={l.key} item={l.it} mode={l.m} className="fab-thumb" />)}
             {lines.length > 3 && <span className="fab-thumb fab-more">+{lines.length - 3}</span>}
           </span>
           <span className="fab-info">
@@ -634,7 +693,7 @@ export default function MenuApp() {
                 <div className="cart-lines">
                   {lines.map((l, i) => (
                     <div className={`cl${l.it.id in ost.soldOut ? ' is-out' : ''}`} key={l.key} style={{ '--i': i } as React.CSSProperties}>
-                      <Thumb item={l.it} />
+                      <Thumb item={l.it} mode={l.m} />
                       <div className="cl-main">
                         <b>{l.it.name}</b>
                         <small>{l.it.id in ost.soldOut ? <span className="out-inline">Out of stock</span> : <>{l.m === 'jain' ? 'Jain · ' : ''}{rupee(l.price)} each</>}</small>

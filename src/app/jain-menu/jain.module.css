@@ -1,0 +1,190 @@
+/* Jain menu: brown brand palette. Selectors start with .jain so they win over the shared page styles. */
+.jain {
+  --choco: #351607; --coffee: #241006; --cocoa: #542817; --terra: #A94F2C; --burnt: #D97835; --gold: #E6B66B; --cream: #F5E8D0; --white: #FFF8ED;
+  --serif: 'Playfair Display', Georgia, serif;
+  --sans: 'Poppins', system-ui, sans-serif;
+  --deva: var(--jm-marathi), 'Nirmala UI', serif;
+  background: var(--choco); color: var(--cream); font-family: var(--sans);
+}
+.jain h1, .jain h2, .jain h3 { font-family: var(--serif); line-height: 1.12; }
+.jain h1, .jain h2, .jain h3 { color: var(--white); }
+.jain p, .jain li, .jain dd, .jain cite { color: var(--cream); }
+.jain a { text-decoration: none; }
+.jain a:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+.jain img { display: block; max-width: 100%; height: auto; }
+.jain ul { list-style: none; }
+.jain .wrap { width: min(1120px, 100% - 36px); margin-inline: auto; position: relative; }
+.jain .section { padding: clamp(64px, 9vw, 120px) 0; position: relative; scroll-margin-top: 40px; }
+
+/* ---------- opening ---------- */
+.jain .hero {
+  position: relative; overflow: hidden; padding: clamp(36px, 6vw, 84px) 0 clamp(56px, 8vw, 96px);
+  background:
+    radial-gradient(70% 60% at 78% 40%, rgba(217, 120, 53, .28), transparent 70%),
+    radial-gradient(90% 80% at 0% 100%, rgba(169, 79, 44, .25), transparent 70%),
+    var(--coffee);
+}
+.jain .heroMotif { position: absolute; width: 620px; left: -310px; top: -230px; color: var(--gold); opacity: .14; animation: turn 140s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+.jain .heroGrid { width: min(1120px, 100% - 36px); margin-inline: auto; display: grid; grid-template-columns: 1.08fr .92fr; gap: clamp(28px, 6vw, 80px); align-items: center; position: relative; }
+.jain .logo { width: min(330px, 78%); height: auto; margin-bottom: 28px; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .45)); }
+.jain .badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px; border: 1px solid rgba(230, 182, 107, .5); border-radius: 99px; color: var(--gold); font-weight: 600; font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; }
+.jain .veg { width: 15px; height: 15px; border: 2px solid #3fae4a; border-radius: 2px; position: relative; flex: none; }
+.jain .veg::after { content: ''; position: absolute; inset: 2.5px; border-radius: 50%; background: #3fae4a; }
+.jain h1 { font-size: clamp(2.7rem, 6.6vw, 5.2rem); margin: 22px 0 18px; letter-spacing: -.01em; }
+.jain h1 em { display: block; color: var(--gold); font-style: italic; }
+.jain .lead { font-size: clamp(1.02rem, 1.6vw, 1.2rem); font-weight: 300; max-width: 34ch; }
+.jain .note { margin-top: 10px; font-size: .86rem; color: var(--gold); opacity: .85; }
+.jain .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+.jain .primary, .jain .ghost { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 30px; border-radius: 99px; font-weight: 600; font-size: .95rem; transition: transform .25s, box-shadow .25s, background-color .25s; }
+.jain .primary { background: linear-gradient(135deg, #F0C987, var(--burnt)); color: var(--coffee); box-shadow: 0 12px 28px -10px rgba(217, 120, 53, .75); }
+.jain .ghost { border: 1.5px solid rgba(230, 182, 107, .55); color: var(--white); }
+.jain .primary:hover { transform: translateY(-3px); box-shadow: 0 18px 34px -10px rgba(217, 120, 53, .9); }
+.jain .ghost:hover { transform: translateY(-3px); background: rgba(230, 182, 107, .14); }
+
+.jain .heroPhoto { position: relative; justify-self: center; width: min(460px, 100%); }
+.jain .arch { border-radius: 999px 999px 26px 26px; padding: 12px; border: 1.5px solid rgba(230, 182, 107, .6); box-shadow: 0 40px 70px -30px rgba(0, 0, 0, .8); }
+.jain .arch img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 70%; border-radius: 999px 999px 18px 18px; }
+.jain .seal { position: absolute; left: -22px; bottom: 34px; width: 98px; height: 98px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--terra); border: 2px dashed var(--gold); box-shadow: 0 12px 24px rgba(0, 0, 0, .4); transform: rotate(-8deg); }
+.jain .seal span { font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; color: var(--cream); }
+.jain .seal strong { font-family: var(--sans); font-weight: 700; font-size: 1.35rem; color: var(--white); }
+
+/* ---------- section switcher ---------- */
+.jain .tabs { position: sticky; top: 72px; z-index: 40; background: rgba(36, 16, 6, .96); border-block: 1px solid rgba(230, 182, 107, .25); }
+.jain .tabs div { display: flex; gap: 8px; justify-content: safe center; overflow-x: auto; padding: 10px 18px; scrollbar-width: none; }
+.jain .tabs div::-webkit-scrollbar { display: none; }
+.jain .tabs a { flex: none; padding: 9px 18px; border-radius: 99px; color: var(--cream); font-size: .86rem; font-weight: 500; border: 1px solid rgba(230, 182, 107, .28); transition: background-color .2s, color .2s; }
+.jain .tabs a:hover { background: var(--gold); color: var(--coffee); }
+
+/* ---------- headings ---------- */
+.jain .heading { text-align: center; margin-bottom: clamp(34px, 5vw, 56px); }
+.jain .devanagari { display: block; font-family: var(--deva); font-size: clamp(1.15rem, 2.4vw, 1.5rem); color: var(--burnt); margin-bottom: 4px; }
+.jain h2 { font-size: clamp(2.1rem, 4.8vw, 3.5rem); }
+.jain .divider { width: 220px; margin: 14px auto 0; color: var(--gold); display: block; }
+.jain .kicker { margin-top: 12px; font-size: .74rem; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+
+/* ---------- menu rows ---------- */
+.jain .rows { display: grid; grid-template-columns: 1fr; gap: 4px; }
+.jain .row { display: flex; align-items: center; gap: 12px; padding: 17px 14px; border-radius: 14px; border-bottom: 1px solid rgba(230, 182, 107, .16); transition: opacity .65s, transform .3s, background-color .3s; }
+.jain .row:hover { background: rgba(230, 182, 107, .09); transform: translateX(6px); }
+.jain .icon { width: 30px; height: 30px; flex: none; color: var(--burnt); }
+.jain .name { font-family: var(--serif); font-weight: 700; font-size: clamp(1.04rem, 1.8vw, 1.24rem); color: var(--white); min-width: 0; }
+.jain .leader { flex: 1; min-width: 14px; align-self: flex-end; margin-bottom: 7px; border-bottom: 2px dotted rgba(230, 182, 107, .45); }
+.jain .price { flex: none; font-family: var(--sans); font-weight: 700; font-size: 1.12rem; color: var(--gold); font-variant-numeric: lining-nums tabular-nums; }
+
+/* ---------- misal ---------- */
+.jain .misal { background: radial-gradient(60% 40% at 50% 0%, rgba(217, 120, 53, .17), transparent 70%), var(--choco); }
+.jain .misal .rows { max-width: 1060px; margin: 36px auto 0; }
+@media (min-width: 900px) { .jain .misal .rows { grid-template-columns: 1fr 1fr; column-gap: 40px; } .jain .misal .row:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 20px); justify-self: center; } }
+.jain .signature { display: grid; grid-template-columns: 1fr 1fr; background: linear-gradient(140deg, var(--cocoa), var(--coffee)); border: 1px solid rgba(230, 182, 107, .4); border-radius: 28px; overflow: hidden; box-shadow: 0 34px 60px -34px rgba(0, 0, 0, .85); }
+.jain .signaturePhoto { overflow: hidden; min-height: 340px; position: relative; }
+.jain .signaturePhoto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; transition: transform .9s ease; }
+.jain .signature:hover .signaturePhoto img { transform: scale(1.05); }
+.jain .signatureText { padding: clamp(28px, 4.5vw, 58px); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px; }
+.jain .signatureText h3 { font-size: clamp(2rem, 3.8vw, 3rem); }
+.jain .signatureText p { font-weight: 300; }
+.jain .signatureText .kicker { margin: 0; font-weight: 600; }
+.jain .signatureText .medallion { font-family: var(--sans); font-weight: 800; font-size: 1.9rem; color: var(--coffee); background: var(--gold); width: 118px; height: 118px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 6px rgba(36, 16, 6, 1), 0 0 0 7.5px var(--gold); margin: 12px 8px; }
+
+/* ---------- usal / sandwiches split ---------- */
+.jain .usal { background: repeating-linear-gradient(135deg, rgba(230, 182, 107, .035) 0 2px, transparent 2px 14px), var(--coffee); }
+.jain .split { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(30px, 6vw, 76px); align-items: center; }
+.jain .split .heading { margin-bottom: 26px; }
+.jain .frame { position: relative; padding: 10px; border: 1.5px solid rgba(230, 182, 107, .55); border-radius: 26px; }
+.jain .frame img { width: 100%; height: auto; border-radius: 18px; }
+.jain .sandwiches { background: radial-gradient(60% 60% at 85% 50%, rgba(217, 120, 53, .18), transparent 70%), var(--cocoa); }
+.jain .splitFlip { grid-template-columns: 1.15fr .85fr; }
+.jain .sandwiches .devanagari { color: var(--gold); }
+.jain .sandwichArt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px; color: var(--gold); padding: 40px 10px; }
+.jain .sandwichArt > svg:not(.artMotif) { width: min(340px, 90%); position: relative; overflow: visible; }
+.jain .artMotif { position: absolute; width: min(420px, 100%); top: 50%; left: 50%; translate: -50% -50%; opacity: .14; }
+.jain .sandwichArt p { font-family: var(--deva); font-size: 1.5rem; color: var(--gold); position: relative; }
+
+/* ---------- snacks on cream paper ---------- */
+.jain .snacks { background: radial-gradient(rgba(84, 40, 23, .09) 1px, transparent 1.5px) 0 0 / 18px 18px, var(--cream); }
+.jain .snacks::before, .jain .snacks::after { content: ''; position: absolute; left: 0; right: 0; height: 16px; background: linear-gradient(45deg, var(--terra) 25%, transparent 25.5%) 0 0 / 24px 16px repeat-x, linear-gradient(-45deg, var(--terra) 25%, transparent 25.5%) 0 0 / 24px 16px repeat-x; }
+.jain .snacks::before { top: 0; transform: scaleY(-1); }
+.jain .snacks::after { bottom: 0; }
+.jain .snacks h2, .jain .snacks h3 { color: var(--choco); }
+.jain .snacks .devanagari { color: var(--terra); }
+.jain .snacks .divider { color: var(--terra); }
+.jain .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.jain .card { background: var(--white); border-radius: 22px; overflow: hidden; border: 1px solid rgba(84, 40, 23, .14); box-shadow: 0 20px 36px -26px rgba(53, 22, 7, .65); display: flex; flex-direction: column; transition: opacity .65s, transform .35s, box-shadow .35s; }
+.jain .card:hover { transform: translateY(-8px); box-shadow: 0 32px 46px -26px rgba(53, 22, 7, .7); }
+.jain .cardPhoto, .jain .cardArt { aspect-ratio: 4 / 3; overflow: hidden; }
+.jain .cardPhoto img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s ease; }
+.jain .card:hover .cardPhoto img { transform: scale(1.07); }
+.jain .cardArt { display: grid; place-items: center; color: var(--gold); background: radial-gradient(circle at 50% 55%, var(--cocoa), var(--coffee)); }
+.jain .cardArt svg { width: 74%; }
+.jain .cardFoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 18px 20px; flex: 1; }
+.jain .cardFoot h3 { font-size: 1.16rem; }
+.jain .tag { flex: none; font-family: var(--sans); font-weight: 700; font-size: 1.02rem; color: var(--white); background: var(--terra); padding: 7px 14px 7px 20px; clip-path: polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 50%); }
+.jain .seasonal { position: relative; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 34px 20px; background: linear-gradient(150deg, #E9A23B, var(--terra)); border-color: transparent; }
+.jain .seasonalMotif { position: absolute; width: 130%; color: var(--white); opacity: .16; top: 50%; left: 50%; translate: -50% -50%; }
+.jain .seasonal > :not(.seasonalMotif) { position: relative; }
+.jain .seasonal h3 { color: var(--coffee); font-size: 1.9rem; }
+.jain .seasonal .ribbon { background: var(--coffee); color: var(--gold); padding: 6px 16px; border-radius: 99px; font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; font-weight: 600; }
+.jain .seasonal .seasonPrice { font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 1.25rem; color: var(--coffee); }
+.jain .seasonal a { color: var(--white); background: var(--coffee); padding: 10px 22px; border-radius: 99px; font-weight: 600; font-size: .85rem; }
+.jain .ticket { display: flex; align-items: center; gap: 14px; max-width: 520px; margin: 34px auto 0; padding: 18px 26px; background: var(--white); border: 2px dashed rgba(169, 79, 44, .6); border-radius: 16px; }
+.jain .ticket span:first-child, .jain .ticket strong { font-family: var(--serif); font-weight: 800; font-size: 1.2rem; color: var(--choco); }
+.jain .ticket strong { color: var(--terra); font-family: var(--sans); font-weight: 700; }
+.jain .ticket .leader { border-color: rgba(84, 40, 23, .35); }
+
+/* ---------- visit ---------- */
+.jain .visit { background: radial-gradient(70% 50% at 50% 100%, rgba(217, 120, 53, .22), transparent 70%), var(--coffee); text-align: center; }
+.jain .info { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid rgba(230, 182, 107, .35); border-radius: 22px; overflow: hidden; background: rgba(230, 182, 107, .35); gap: 1px; }
+.jain .info div { background: var(--choco); padding: 28px 18px; }
+.jain .info dt { font-size: .68rem; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-bottom: 10px; }
+.jain .info dd { font-family: var(--sans); font-weight: 600; font-size: 1.08rem; line-height: 1.5; }
+.jain .info dd a { color: var(--white); border-bottom: 1.5px solid var(--burnt); display: inline-block; padding: 2px 0; }
+.jain .info address { font-style: normal; font-size: .98rem; }
+.jain .info address span { display: block; }
+.jain .centered { justify-content: center; }
+.jain .closing { margin: 62px auto 0; max-width: 720px; }
+.jain .closing p { font-family: var(--serif); font-style: italic; font-size: clamp(1.5rem, 3.4vw, 2.35rem); line-height: 1.35; color: var(--white); }
+.jain .closing cite { display: block; margin-top: 14px; font-style: normal; font-family: var(--deva); font-size: 1.5rem; color: var(--gold); }
+.jain .small { margin-top: 38px; font-size: .76rem; opacity: .7; }
+.jain .small a { color: var(--gold); text-decoration: underline; }
+
+/* ---------- tablet and phone ---------- */
+@media (max-width: 980px) {
+  .jain .cards { grid-template-columns: repeat(2, 1fr); }
+  .jain .info { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 1023px) {
+  .jain .tabs { top: 64px; }
+}
+@media (max-width: 480px) {
+  .jain .tabs div { gap: 6px; padding-inline: 10px; }
+  .jain .tabs a { padding: 8px 12px; font-size: .78rem; }
+}
+@media (max-width: 860px) {
+  .jain .heroGrid, .jain .split { grid-template-columns: 1fr; }
+  .jain .heroText { text-align: center; }
+  .jain .logo { margin-inline: auto; margin-bottom: 20px; }
+  .jain .lead { margin-inline: auto; }
+  .jain .actions { justify-content: center; }
+  .jain .heroPhoto { width: min(380px, 92%); }
+  .jain .seal { left: -8px; width: 82px; height: 82px; }
+  .jain .seal strong { font-size: 1.2rem; }
+  .jain .splitFlip .sandwichArt { order: -1; padding: 6px 10px; }
+}
+@media (max-width: 760px) {
+  .jain .signature { grid-template-columns: 1fr; }
+  .jain .signaturePhoto { min-height: 0; aspect-ratio: 1; }
+  .jain .signatureText { align-items: center; text-align: center; }
+}
+@media (max-width: 640px) {
+  .jain .cards { grid-template-columns: 1fr; gap: 20px; }
+  .jain .info { grid-template-columns: 1fr; }
+  .jain .row { padding: 15px 4px; gap: 10px; }
+  .jain .row:hover { transform: none; }
+  .jain .icon { width: 24px; height: 24px; }
+  .jain .primary, .jain .ghost { flex: 1 1 100%; max-width: 320px; }
+  .jain .signatureText .primary { flex: none; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jain .heroMotif { animation: none; }
+  .jain .row, .jain .card, .jain .primary, .jain .ghost, .jain .signaturePhoto img, .jain .cardPhoto img { transition: none; }
+}

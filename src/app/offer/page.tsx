@@ -70,9 +70,9 @@ export default function OfferPage() {
 
           <div className="of-visual" aria-hidden="true">
             <div className="of-plate" />
-            <div className="of-photo ph1"><img src="/images/menu/misal-pav.jpg" alt="" /><span>Misal Pav</span></div>
-            <div className="of-photo ph2"><img src="/images/menu/fry-misal-pav.jpg" alt="" /><span>Fry Misal</span></div>
-            <div className="of-photo ph3"><img src="/images/menu/vada-misal-pav.jpg" alt="" /><span>Vada Misal</span></div>
+            <div className="of-photo ph1"><img src="/images/menu/shop/misal-pav.jpg" alt="" /><span>Misal Pav</span></div>
+            <div className="of-photo ph2"><img src="/images/menu/shop/fry-misal-pav.jpg" alt="" /><span>Fry Misal</span></div>
+            <div className="of-photo ph3"><img src="/images/menu/shop/vada-misal-pav.jpg" alt="" /><span>Vada Misal</span></div>
             <div className="of-seal">
               <svg viewBox="0 0 100 100"><polygon points={SEAL} /></svg>
               <div><b>{P.percent}%</b><small>OFF</small></div>

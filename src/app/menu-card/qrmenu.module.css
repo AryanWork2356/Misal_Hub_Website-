@@ -1,0 +1,78 @@
+/* The QR menu (/menu-card): a printed-card style list, built so a phone shows many dishes at once.
+   Selectors start with .menu so they win over the shared page styles. */
+.root { min-height: 100vh; min-height: 100dvh; background: #241006; }
+.root, .root *, .root *::before, .root *::after { box-sizing: border-box; }
+.menu { --coffee: #241006; --choco: #351607; --cocoa: #542817; --terra: #A94F2C; --burnt: #D97835; --gold: #E6B66B; --cream: #F5E8D0; --white: #FFF8ED;
+  background: radial-gradient(70% 320px at 50% 0, rgba(217, 120, 53, .22), transparent 75%), var(--coffee); color: var(--white); font-family: 'Poppins', sans-serif; line-height: 1.7; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+.menu :is(span, em, strong) { color: inherit; }
+.menu :is(h1, h2, p, ul) { margin: 0; padding: 0; }
+.menu ul { list-style: none; }
+
+/* ---------- title (the logo is a picture only, not a link) ---------- */
+.menu .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; width: min(1180px, 100% - 24px); margin-inline: auto; padding: 14px 0 12px; }
+.menu .brand { display: flex; justify-content: center; width: 100%; }
+.menu .brand img { display: block; height: 48px; width: auto; border-radius: 11px; border: 1.5px solid rgba(230, 182, 107, .55); }
+.menu .head h1 { font-family: 'Playfair Display', serif; font-weight: 800; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.1; color: var(--white); }
+.menu .head h1 em { color: var(--gold); }
+.menu .head p { display: flex; align-items: center; gap: 7px; margin-top: 2px; font-size: .74rem; color: var(--cream); }
+.veg { flex: none; display: inline-grid; place-items: center; width: 13px; height: 13px; border: 1.5px solid #5cc466; border-radius: 3px; }
+.veg::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #5cc466; }
+.menu .toggle { display: flex; gap: 4px; padding: 4px; border-radius: 99px; border: 1px solid rgba(230, 182, 107, .45); background: rgba(0, 0, 0, .25); }
+.menu .toggle button { min-height: 36px; padding: 0 16px; border: 0; border-radius: 99px; background: none; color: var(--cream); font: 600 .82rem 'Poppins', sans-serif; cursor: pointer; }
+.menu .toggle button[aria-pressed='true'] { background: linear-gradient(135deg, #F0C987, var(--burnt)); color: var(--coffee); }
+
+/* ---------- section chips (stay at the top while scrolling) ---------- */
+.menu .bar { position: sticky; top: 0; z-index: 40; background: rgba(36, 16, 6, .97); border-block: 1px solid rgba(230, 182, 107, .25); }
+.menu .bar > div { display: flex; justify-content: safe center; gap: 6px; overflow-x: auto; padding: 8px 12px; scrollbar-width: none; }
+.menu .bar > div::-webkit-scrollbar { display: none; }
+.menu .bar button { flex: none; min-height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid rgba(230, 182, 107, .3); background: none; color: var(--cream); font: 500 .8rem 'Poppins', sans-serif; cursor: pointer; }
+.menu .bar button[aria-current] { background: var(--gold); border-color: var(--gold); color: var(--coffee); font-weight: 700; }
+.menu .bar button.swap { border-color: #5cc466; background: rgba(63, 174, 74, .18); color: var(--white); font-weight: 600; }
+
+/* ---------- the list ---------- */
+.menu .list { width: min(1180px, 100% - 16px); margin-inline: auto; padding-top: 10px; }
+.menu .jainFlag { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px; padding: 8px; border-radius: 10px; border: 1px solid #5cc466; background: rgba(63, 174, 74, .16); font-weight: 600; font-size: .82rem; }
+.menu .columns { columns: 1; column-gap: 14px; }
+.menu .card { break-inside: avoid; margin-bottom: 10px; border-radius: 14px; overflow: hidden; background: var(--white); color: var(--coffee); }
+.menu .card h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 14px; background: linear-gradient(120deg, var(--cocoa), var(--terra)); color: var(--white); font: 800 1.08rem/1.35 'Playfair Display', serif; text-align: left; }
+.menu .card h2 .marathi { font: 400 .98rem/1.5 var(--qm-marathi), serif; color: #FFE2AE; white-space: nowrap; }
+.menu .card ul { padding: 2px 14px 4px; }
+.menu .row { display: flex; align-items: center; gap: 11px; padding: 6px 0; border-bottom: 1px solid rgba(84, 40, 23, .1); }
+.menu .text { flex: 1; min-width: 0; padding-block: 1px; }
+.menu .thumb { flex: none; width: 50px; height: 50px; border-radius: 11px; object-fit: cover; background: var(--cocoa); }
+.menu .cutThumb { object-fit: contain; padding: 2px; }
+.menu .noThumb { display: grid; place-items: center; font: italic 700 1.2rem 'Playfair Display', serif; color: var(--gold); }
+.menu .row:last-child { border-bottom: 0; }
+.menu .line { display: flex; align-items: baseline; gap: 6px; }
+.menu .name { min-width: 0; font-weight: 500; font-size: .93rem; line-height: 1.35; color: var(--coffee); }
+.menu .dots { flex: 1 1 14px; min-width: 14px; border-bottom: 2px dotted rgba(84, 40, 23, .28); translate: 0 -3px; }
+.menu .price, .menu .season { flex: none; font-weight: 700; font-size: .98rem; color: var(--terra); font-variant-numeric: tabular-nums; }
+.menu .season { font: italic 700 .88rem 'Playfair Display', serif; }
+.menu .note { display: block; margin-top: 2px; font-size: .74rem; line-height: 1.5; color: #6d4430; }
+.menu .card ul.pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
+.menu .pairs .row:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+.menu .pairs .name { font-size: .86rem; }
+
+/* ---------- below the list ---------- */
+.menu .after { padding: 8px 6px 0; text-align: center; }
+.menu .after > p { font-size: .78rem; line-height: 1.7; color: var(--cream); }
+.menu .pictures { margin-top: 18px; }
+.menu .pictures summary { display: inline-block; padding: 11px 20px; border-radius: 99px; border: 1px solid rgba(230, 182, 107, .45); font-size: .84rem; font-weight: 600; color: var(--cream); cursor: pointer; list-style: none; }
+.menu .pictures summary::-webkit-details-marker { display: none; }
+.menu .pictures > div { display: grid; gap: 14px; max-width: 720px; margin: 16px auto 0; }
+.menu .pictures img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 14px; background: var(--cream); }
+
+@media (min-width: 760px) { .menu .columns { columns: 2; } }
+@media (min-width: 1100px) { .menu .columns { columns: 3; } }
+@media (max-width: 760px) { .menu .bar > div { justify-content: flex-start; } }
+@media (max-width: 360px) {
+  .menu .head { gap: 10px 6px; width: calc(100% - 18px); }
+  .menu .head h1 { font-size: 1.45rem; }
+  .menu .head p { gap: 5px; font-size: .66rem; }
+  .menu .toggle button { padding: 0 11px; }
+  .menu .name { font-size: .87rem; }
+  .menu .card ul { padding-inline: 11px; }
+  .menu .row { gap: 8px; }
+  .menu .thumb { width: 42px; height: 42px; }
+  .menu .card ul.pairs { column-gap: 12px; }
+}

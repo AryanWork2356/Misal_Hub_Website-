@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { createHmac } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { dishPhoto } from '@/lib/dishPhoto';
 import { DELIVERY, deliveryQuote, freeDelivery, isOpenNow, priceCart } from '@/lib/pricing';
 import { addressQueries } from '@/lib/addressQueries';
 import { verifyPaymentSignature, verifyWebhookSignature } from '@/lib/server/razorpay';
 import { MENU } from '@/data/menu';
+import { JAIN_MISAL, JAIN_SANDWICHES, JAIN_SNACKS, JAIN_USAL } from '@/data/jainMenu';
 import { normCode, promoDiscount } from '@/lib/promo';
 import { validMobile } from '@/lib/phone';
 import { earliestDate, validateBulk } from '@/lib/bulk';
@@ -280,5 +283,27 @@ describe('order tracking countdown — drops by itself, follows a new ETA', () =
     expect(stepIndex('Ready for pickup')).toBe(2);
     expect(stepIndex('Delivered')).toBe(3);
     expect(isFinished('Delivered')).toBe(true); expect(isFinished('Cancelled')).toBe(true); expect(isFinished('Preparing')).toBe(false);
+  });
+});
+
+describe('Jain menu page matches the printed Jain menu', () => {
+  it('lists every dish, in order, at the printed price', () => {
+    const rows = [...JAIN_MISAL, ...JAIN_USAL, ...JAIN_SNACKS, ...JAIN_SANDWICHES].map((d) => [d.name, d.price]);
+    expect(rows).toEqual([
+      ['Misal Pav', 115], ['Only Misal', 110], ['Dahi Misal Pav', 130], ['Cheese Misal Pav', 165], ['Fry Misal Pav', 155], ['Only Fry Misal', 150], ['Cheese Fry Misal Pav', 195], ['Nikahara Misal Pav', 150],
+      ['Usal Pav', 110], ['Only Usal', 105],
+      ['Sabudana Khichdi', 110], ['Poha', 90], ['Upma', 90], ['Moong Dal Bhaji', 110], ['Chole Puri', 130], ['Puri (5 pcs)', 45], ['Aamras Puri', null],
+      ['Sada Sandwich', 80], ['Veg Grill Sandwich', 130], ['Veg Cheese Grill Sandwich', 170], ['Cheese Chilly Grill Sandwich', 190],
+    ]);
+  });
+});
+
+describe('dish pictures', () => {
+  it('every picture a menu can show exists, with its small copy', () => {
+    const missing = MENU.flatMap((c) => c.items).flatMap((i) => (['regular', 'jain'] as const).flatMap((mode) => {
+      const p = dishPhoto(i, mode);
+      return p ? [p.src, p.thumb].filter((f): f is string => !!f && !existsSync(`public${f}`)) : [];
+    }));
+    expect([...new Set(missing)]).toEqual([]);
   });
 });

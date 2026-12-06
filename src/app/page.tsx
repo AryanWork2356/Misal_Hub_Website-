@@ -101,7 +101,7 @@ export default async function HomePage() {
               <h2 className="section-title">The dishes people <span className="gold">come back for</span></h2>
               <p>Our most-loved plates — the heart of every Misal Hub outlet.</p>
             </div>
-            <Link href="/menu" className="btn btn-gold magnetic">See the Whole Menu</Link>
+            <Link href="/our-menu" className="btn btn-gold magnetic">See the Whole Menu</Link>
           </div>
           <div className="hs-track" id="bestTrack">
             {BESTSELLERS.map((id) => {
@@ -148,9 +148,9 @@ export default async function HomePage() {
       <section className="story" id="about">
         <div className="container story-grid">
           <div className="story-photos">
-            <img className="sp1" data-parallax="-0.12" src="/images/menu/misal-pav.jpg" alt="Misal Pav" loading="lazy" />
-            <img className="sp2" data-parallax="0.1" src="/images/menu/nikahara-misal-pav.jpg" alt="Nikahara Misal Pav in a clay pot" loading="lazy" />
-            <img className="sp3" data-parallax="-0.06" src="/images/menu/vada-misal-pav.jpg" alt="Vada Misal Pav" loading="lazy" />
+            <img className="sp1" data-parallax="-0.12" src="/images/menu/shop/misal-pav.jpg" alt="Misal Pav" loading="lazy" />
+            <img className="sp2" data-parallax="0.1" src="/images/menu/shop/nikahara-misal-pav.jpg" alt="Nikahara Misal Pav in a clay pot" loading="lazy" />
+            <img className="sp3" data-parallax="-0.06" src="/images/menu/shop/vada-misal-pav.jpg" alt="Vada Misal Pav" loading="lazy" />
           </div>
           <div className="story-copy">
             <div className="pill-tag">Our Story</div>
