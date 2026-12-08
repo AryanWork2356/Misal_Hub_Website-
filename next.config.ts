@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/:path*', headers: securityHeaders },
       /* Cloudflare's temporary *.workers.dev address must not show up in Google as a copy of the site */
-      { source: '/:path*', has: [{ type: 'host', value: '.*\.workers\.dev' }], headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/:path*', has: [{ type: 'host', value: '.*\\.workers\\.dev' }], headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ];
   },
   /* one address for search engines: the old *.vercel.app address forwards to the real domain (no duplicate site in Google) */
