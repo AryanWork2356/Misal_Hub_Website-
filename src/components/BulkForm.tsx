@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Turnstile, { resetTurnstile } from './Turnstile';
 import { BULK, CUTLERY, OCCASIONS, PEOPLE, earliestDate } from '@/lib/bulk';
 
 type State = 'idle' | 'sending' | 'sent';
@@ -20,8 +21,8 @@ export default function BulkForm() {
     try {
       const res = await fetch('/api/bulk', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, type }) });
       const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.ok) { setError(j.error || 'Something went wrong. Please try again or call us on +91 90041 67448.'); setState('idle'); return; }
-      form.reset(); setState('sent');
+      if (!res.ok || !j.ok) { setError(j.error || 'Something went wrong. Please try again or call us on +91 90041 67448.'); setState('idle'); resetTurnstile(); return; }
+      form.reset(); resetTurnstile(); setState('sent');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
       setError('Could not reach the server. Please check your internet and try again.'); setState('idle');
@@ -110,6 +111,7 @@ export default function BulkForm() {
       </fieldset>
 
       {error && <p className="bk-error" role="alert">{error}</p>}
+      <Turnstile />
       <button type="submit" className="btn btn-gold bk-submit" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Request a quote'}</button>
       <p className="bk-fine">We will call you back with a quote. Sending this form does not charge you anything.</p>
     </form>

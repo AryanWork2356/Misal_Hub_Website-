@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import Turnstile, { resetTurnstile } from './Turnstile';
 
 type State = 'idle' | 'sending' | 'sent';
 
@@ -24,10 +25,12 @@ export default function ApplyForm() {
       if (!res.ok || !j.ok) {
         setError(j.error || 'Something went wrong. Please try again or call us on +91 90041 67448.');
         setState('idle');
+        resetTurnstile();
         return;
       }
       form.reset();
       setState('sent');
+      resetTurnstile();
     } catch {
       setError('Could not reach the server. Please check your internet and try again.');
       setState('idle');
@@ -73,6 +76,7 @@ export default function ApplyForm() {
         <textarea name="message" rows={3} placeholder="Which area or location do you have in mind? Any questions for us?" />
       </div>
       {error && <p className="form-note" role="alert" style={{ color: '#fca5a5' }}>{error}</p>}
+      <Turnstile />
       <button type="submit" className="btn btn-gold full-w submit-btn" disabled={state === 'sending'}>
         {state === 'sending' ? 'Sending…' : 'Submit Application'}
       </button>
