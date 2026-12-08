@@ -119,7 +119,7 @@ npx tsc --noEmit
 
 ## Environment variables (names only; values live in Vercel, never in the repo)
 
-`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `APPS_SCRIPT_URL`, `APPS_SCRIPT_SECRET`, `GOOGLE_MAPS_API_KEY`, `GOOGLE_PLACE_ID`, `SHOP_LATLNG`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `NEXT_PUBLIC_SITE_URL`, `SESSION_SECRET`, and test-only flags `ORDERS_IGNORE_HOURS`, `ORDERS_TEST_MODE`, `ORDERS_DELIVERY_PAUSED`, `ORDERS_PICKUP_PAUSED`. Production must leave the test flags empty.
+`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `APPS_SCRIPT_URL`, `APPS_SCRIPT_SECRET`, `GOOGLE_MAPS_API_KEY`, `GOOGLE_PLACE_ID`, `SHOP_LATLNG`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `NEXT_PUBLIC_SITE_URL`, `SESSION_SECRET`, and test-only flags `ORDERS_IGNORE_HOURS`, `ORDERS_TEST_MODE`, `ORDERS_DELIVERY_PAUSED`, `ORDERS_PICKUP_PAUSED`. Production must leave the test flags empty. Optional bot check on the franchise and bulk forms: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (build time) and `TURNSTILE_SECRET_KEY` (server); both unset = check is off. Browser-protection headers are in `next.config.ts` (no CSP on purpose: Razorpay and Google load their own scripts).
 
 ## Still open (waiting on the owner, not on code)
 

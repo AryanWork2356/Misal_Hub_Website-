@@ -89,6 +89,13 @@ function startServer(port, env) {
   p.stderr.on('data', () => {}); p.stdout.on('data', () => {});
   return p;
 }
+/* stand-in for Cloudflare's Turnstile check: only this one token counts as a real person */
+const GOOD_TOKEN = 'good-token-1234567890';
+const turnstileStub = await mk(async (req, res) => {
+  const p = new URLSearchParams(await readBody(req));
+  res.writeHead(200, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ success: p.get('secret') === 'ts_secret' && p.get('response') === GOOD_TOKEN }));
+}, 4013);
 async function waitFor(port) { for (let i = 0; i < 60; i++) { try { await fetch(`http://127.0.0.1:${port}/api/franchise`, { method: 'POST', body: '{}' }); return; } catch { await sleep(500); } } throw new Error('server did not start'); }
 
 const FULL = {
@@ -105,8 +112,9 @@ const F = startServer(3205, { ...FULL, ORDERS_DELIVERY_PAUSED: '1' });          
 const H = startServer(3207, FULL);                                                     // promo-code tests (own server: separate rate limit)
 const J = startServer(3209, FULL);                                                     // free delivery + one-offer-per-device (own rate limit)
 const I = startServer(3208, FULL);                                                     // sign-in / account tests (own rate limit)
+const K = startServer(3212, { ...FULL, TURNSTILE_SECRET_KEY: 'ts_secret', TURNSTILE_VERIFY_URL: 'http://127.0.0.1:4013/' }); // bot check switched on
 const G = startServer(3206, { ...FULL, APPS_SCRIPT_URL: 'http://127.0.0.1:4012/exec' }); // owner paused pickup via the Sheet's Settings tab
-await Promise.all([waitFor(3209), waitFor(3200), waitFor(3201), waitFor(3202), waitFor(3203), waitFor(3204), waitFor(3205), waitFor(3206), waitFor(3207), waitFor(3208)]);
+await Promise.all([waitFor(3209), waitFor(3200), waitFor(3201), waitFor(3202), waitFor(3203), waitFor(3204), waitFor(3205), waitFor(3206), waitFor(3207), waitFor(3208), waitFor(3212)]);
 
 const jars = new Map();
 const cookieOf = (r, old = '') => { const sc = r.headers.getSetCookie?.() || []; const m = sc.map((c) => c.split(';')[0]).find((c) => c.startsWith('mh_session=')); return m ?? old; };
@@ -217,6 +225,24 @@ try {
   ok('franchise: spam-trap (honeypot) filled -> silently dropped', r.json.ok && sheetEvents.length === 0);
   ok('franchise: bad phone rejected', (await post(3200, '/api/franchise', { ...app, phone: '123' })).status === 400);
   ok('franchise: bad email rejected', (await post(3200, '/api/franchise', { ...app, email: 'nope' })).status === 400);
+
+  /* ----- browser-protection headers ----- */
+  const hd = (await fetch('http://127.0.0.1:3200/')).headers;
+  ok('headers: nosniff, no framing by other sites, referrer and HSTS set', hd.get('x-content-type-options') === 'nosniff' && hd.get('x-frame-options') === 'SAMEORIGIN' && !!hd.get('referrer-policy') && /max-age=/.test(hd.get('strict-transport-security') || ''));
+  ok('headers: camera and microphone off, location still allowed for "use my location"', /camera=\(\)/.test(hd.get('permissions-policy') || '') && /geolocation=\(self\)/.test(hd.get('permissions-policy') || ''));
+
+  /* ----- bot check (Cloudflare Turnstile) ----- */
+  sheetEvents.length = 0;
+  r = await post(3212, '/api/franchise', app);
+  ok('bot check on: franchise form without a token is refused, nothing saved', r.status === 400 && sheetEvents.length === 0);
+  r = await post(3212, '/api/franchise', { ...app, 'cf-turnstile-response': 'forged-token-abcdefghij' });
+  ok('bot check on: a forged token is refused, nothing saved', r.status === 400 && sheetEvents.length === 0);
+  r = await post(3212, '/api/franchise', { ...app, 'cf-turnstile-response': GOOD_TOKEN });
+  ok('bot check on: a genuine token lets the application through', r.json.ok && sheetEvents.some((e) => e.action === 'franchise'));
+  r = await post(3212, '/api/bulk', { name: 'Asha Test', phone: '9820145678' });
+  ok('bot check on: bulk form without a token is refused', r.status === 400 && /human/i.test(r.json.error || ''));
+  r = await post(3207, '/api/franchise', app);   // own server: the main one has used up its franchise rate limit by now
+  ok('bot check off (no key set): forms work exactly as before', r.json.ok === true);
 
   /* ----- not configured yet / closed ----- */
   r = await post(3201, '/api/checkout/create', { items: [{ id: 'chaas', mode: 'regular', qty: 1 }], customer, type: 'Pickup' });
@@ -439,8 +465,8 @@ try {
   for (let i = 0; i < 8; i++) { const x = await post(3200, '/api/franchise', { ...app, phone: '123' }); if (x.status === 429) limited++; }
   ok('franchise endpoint is rate limited against abuse', limited > 0, `${limited} of 8 blocked`);
 } finally {
-  [A, B, C, D, E, F, G, H, I, J].forEach((p) => p.kill());
-  rzp.close(); script.close(); scriptPaused.close();
+  [A, B, C, D, E, F, G, H, I, J, K].forEach((p) => p.kill());
+  rzp.close(); script.close(); scriptPaused.close(); turnstileStub.close();
 }
 console.log(`\n${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

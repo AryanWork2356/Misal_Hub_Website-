@@ -1,6 +1,7 @@
 import { cleanPhone, cleanText, clientIp, isEmail, json, rateLimit } from '@/lib/server/guard';
 import { env } from '@/lib/server/env';
 import { notifySheet } from '@/lib/server/sheet';
+import { verifyTurnstile } from '@/lib/server/turnstile';
 
 /** POST franchise application -> Google Sheet row + e-mail to the shop + confirmation e-mail to the applicant. */
 export async function POST(req: Request) {
@@ -9,6 +10,8 @@ export async function POST(req: Request) {
   try { b = await req.json(); } catch { return json({ ok: false, error: 'Bad request.' }, 400); }
 
   if (b.website) return json({ ok: true }); // honeypot field: real people leave it empty, bots fill it
+
+  if (!(await verifyTurnstile(b['cf-turnstile-response'], clientIp(req)))) return json({ ok: false, error: 'Please tick the "I am human" check and try again.' }, 400);
 
   const name = cleanText(b.name, 80);
   const phone = cleanPhone(b.phone);

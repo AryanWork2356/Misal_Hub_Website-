@@ -2,6 +2,7 @@ import { clientIp, json, rateLimit } from '@/lib/server/guard';
 import { env } from '@/lib/server/env';
 import { notifySheet } from '@/lib/server/sheet';
 import { validateBulk } from '@/lib/bulk';
+import { verifyTurnstile } from '@/lib/server/turnstile';
 
 /** POST bulk / party order enquiry -> "Bulk Orders" tab in the Sheet + e-mail to the shop + confirmation to the customer. */
 export async function POST(req: Request) {
@@ -9,6 +10,8 @@ export async function POST(req: Request) {
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return json({ ok: false, error: 'Bad request.' }, 400); }
   if (b.website) return json({ ok: true });                    // honeypot
+
+  if (!(await verifyTurnstile(b['cf-turnstile-response'], clientIp(req)))) return json({ ok: false, error: 'Please tick the "I am human" check and try again.' }, 400);
 
   const v = validateBulk(b);
   if (!v.ok) return json({ ok: false, error: v.error }, 400);
