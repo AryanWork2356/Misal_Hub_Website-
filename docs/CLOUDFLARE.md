@@ -8,6 +8,11 @@ Status (8 December 2026): up to date with `main` (security headers + optional Tu
 - Visitor IP for rate limits comes from `cf-connecting-ip` on Cloudflare (`src/lib/server/guard.ts`).
 - `*.workers.dev` addresses are sent `noindex` (`next.config.ts`).
 
+## Trial deployed (8 December 2026)
+Deployed from a PC with `opennextjs-cloudflare deploy` (Node 22): https://misal-hub-website.misalhub1204.workers.dev (Worker `misal-hub-website`, KV namespace `misalhub-cache` id in `wrangler.jsonc`).
+Checked live: 14 pages and assets 200; security headers present; `x-robots-tag: noindex` on workers.dev; 40 page loads and 30 API calls without a single 5xx; checkout and franchise correctly answer "being set up" (no secrets set on this copy, so nothing reaches the real Sheet).
+**Found:** the in-memory rate limit does NOT hold on Cloudflare (7 bad franchise posts in a row, none got 429: requests land on different instances). Use a Cloudflare rate-limiting rule on the domain (dashboard, needs the domain on Cloudflare) and the Turnstile bot check; see below.
+
 ## Known limits
 - The adapter warns "Cache Components are not fully supported on Cloudflare yet". Pages worked locally; **timed refresh of cached data (Google reviews) is not verified** until deployed.
 - Local runs cannot enforce the free plan's 10 ms CPU limit. If the deployed trial shows "Error 1102 / exceeded resource limits", use the Workers Paid plan.
