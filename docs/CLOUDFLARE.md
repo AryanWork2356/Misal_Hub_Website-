@@ -1,6 +1,6 @@
 # Moving the website to Cloudflare Workers (branch `cloudflare`)
 
-Status (3 December 2026): builds and runs locally; 31 page/order checks passed against stand-ins for the Google Sheet and Razorpay.
+Status (8 December 2026): up to date with `main` (security headers + optional Turnstile bot check merged in); `npx opennextjs-cloudflare build` succeeds locally; 114 page/order checks passed on the Vercel build against stand-ins for the Google Sheet and Razorpay.
 **Not yet deployed to Cloudflare.** `main` (Vercel) is untouched and stays the live site until the domain is switched.
 
 ## What changed on this branch
@@ -18,7 +18,7 @@ Status (3 December 2026): builds and runs locally; 31 page/order checks passed a
 1. Cloudflare dashboard -> Storage & Databases -> KV -> create a namespace `misalhub-cache`. Put its ID (not a secret) in `wrangler.jsonc`: `{ "binding": "NEXT_INC_CACHE_KV", "id": "..." }`.
 2. Workers & Pages -> Create -> import the GitHub repository, branch `cloudflare`.
    Build command `npx opennextjs-cloudflare build`, deploy command `npx opennextjs-cloudflare deploy`.
-3. **Build** variables: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (baked in at build time), `GOOGLE_MAPS_API_KEY`, `GOOGLE_PLACE_ID`.
+3. **Build** variables: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (baked in at build time), `GOOGLE_MAPS_API_KEY`, `GOOGLE_PLACE_ID`, and optionally `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (the bot check on the franchise and bulk forms; also set the secret `TURNSTILE_SECRET_KEY` at runtime; both unset = off).
 4. **Runtime** variables and secrets (Worker -> Settings): every name in `.env.example` that is set in Vercel. For the trial use Razorpay **test** keys.
 5. Test on the `*.workers.dev` address. Google sign-in works there only after adding that address to the OAuth client; e-mail sign-in works at once.
 
