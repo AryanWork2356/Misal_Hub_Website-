@@ -1,12 +1,12 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
-  "name": "misalhub-web",
+  "name": "misal-hub-website",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   // the worker calls itself to refresh cached pages (https://opennext.js.org/cloudflare/caching)
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "misalhub-web" }],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "misal-hub-website" }],
   // cache for pages and the Google reviews; KV works on the free plan without a payment card
   "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV" }],
   // queue that re-builds cached data when its time is up
