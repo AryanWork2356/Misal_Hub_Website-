@@ -8,7 +8,7 @@
   // the worker calls itself to refresh cached pages (https://opennext.js.org/cloudflare/caching)
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "misal-hub-website" }],
   // cache for pages and the Google reviews; KV works on the free plan without a payment card
-  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV" }],
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "13f02aa2bc9a4df5be7d66273588ee74" }],
   // queue that re-builds cached data when its time is up
   "durable_objects": { "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
