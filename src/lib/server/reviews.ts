@@ -29,7 +29,10 @@ type PlacesReview = {
  */
 export async function getReviewsData(): Promise<ReviewsData> {
   'use cache';
-  cacheLife('hours');
+  /* CLOUDFLARE: Next.js Cache Components cannot re-render a page on a Cloudflare Worker (the request hangs, error 1101),
+     so the home page must never expire between deploys. Reviews are therefore fetched when the site is built/deployed
+     (stale after 30 days, expiry after a year). Redeploy to refresh them. On Vercel this was 'hours'. */
+  cacheLife({ stale: 300, revalidate: 60 * 60 * 24 * 30, expire: 60 * 60 * 24 * 365 });
 
   const useSample = REVIEWS.length === 0 && SHOW_SAMPLE_REVIEWS;
   const manual: ReviewsData = {
