@@ -36,3 +36,5 @@ Fix: `src/lib/server/reviews.ts` now uses a 30-day / 1-year cache, so the page n
 2. Worker -> Settings -> Domains: add `www.misalhub.com`; add a redirect rule from `misalhub.com` to `https://www.misalhub.com`.
 3. Put the live Razorpay keys in. The webhook address does not change.
 4. Keep the Vercel project for two weeks as a fallback.
+
+_Nameservers moved to Cloudflare on 12 December 2026 (GoDaddy now points to itzel/mike.ns.cloudflare.com). Build settings saved by the owner; this line is a test push to start an automatic build._
