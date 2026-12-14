@@ -27,6 +27,7 @@
  *   (The tab is created by selfTest; after pasting a new version of this script: Deploy -> Manage deployments -> pencil -> Version: New version -> Deploy.)
  *
  * Events handled (JSON body, always includes "secret"):
+ *   order_progress -> the CRM updates Progress / ETA / message of a paid order so the customer tracker stays right (after changing this script: Deploy -> New version)
  *   order_created  -> new row, status "Awaiting payment"            (no e-mail yet)
  *   order_paid     -> row becomes "Paid", e-mail to the shop + receipt to the customer (only the first time)
  *   franchise      -> new row in "Franchise Applications", e-mail to the shop + confirmation to the applicant
@@ -388,6 +389,7 @@ function doPost(e) {
     if (!prop_('SECRET') || data.secret !== prop_('SECRET')) return out_({ ok: false, error: 'unauthorized' });
     if (data.action === 'order_created') return out_(orderCreated_(data));
     if (data.action === 'order_paid') return out_(orderPaid_(data));
+    if (data.action === 'order_progress') return out_(orderProgress_(data));
     if (data.action === 'promo_check') { var by = promoUsedBy_(data.phone, data.code, data.email, data.device); return out_({ ok: true, used: !!by, by: by }); }
     if (data.action === 'franchise') return out_(franchise_(data));
     if (data.action === 'bulk') return out_(bulk_(data));
@@ -400,6 +402,34 @@ function doPost(e) {
   } finally {
     try { lock.releaseLock(); } catch (x) { /* not held */ }
   }
+}
+
+/**
+ * The CRM (Misal Hub OS) tells the Sheet where an order is, so the customer's tracker keeps working while staff use the CRM.
+ * Finds the order by its Razorpay order id. Progress and "Finished at" follow the CRM; the ETA and message are only filled in
+ * when they are still empty, so a time you typed yourself is never overwritten and the countdown never restarts.
+ */
+function orderProgress_(d) {
+  var id = String(d.razorpayOrderId || '').trim();
+  if (!id) return { ok: false, error: 'no order id' };
+  var sh = sheet_(ORDERS, ORDER_HEADERS);
+  if (sh.getLastRow() < 2) return { ok: false, error: 'not found' };
+  var hit = sh.getRange(2, 4, sh.getLastRow() - 1, 1).createTextFinder(id).matchEntireCell(true).findNext();
+  if (!hit) return { ok: false, error: 'not found' };
+  var row = hit.getRow();
+  var next = normProgress_(d.progress);
+  if (normProgress_(sh.getRange(row, 22).getValue()) !== next) {
+    sh.getRange(row, 22).setValue(next);
+    sh.getRange(row, 26).setValue(next === 'Delivered' || next === 'Cancelled' ? new Date() : '');
+  }
+  var mins = Number(d.etaMin);
+  if (mins > 0 && !sh.getRange(row, 23).getValue()) {
+    sh.getRange(row, 23).setValue(mins).setBackground(null).clearNote();
+    sh.getRange(row, 24).setValue(new Date());
+  }
+  var msg = String(d.message || '').slice(0, 200);
+  if (msg && !sh.getRange(row, 25).getValue()) sh.getRange(row, 25).setValue(cell_(msg));
+  return { ok: true };
 }
 
 function itemsText_(items) {
