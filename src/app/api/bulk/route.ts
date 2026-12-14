@@ -1,6 +1,7 @@
 import { clientIp, json, rateLimit } from '@/lib/server/guard';
 import { env } from '@/lib/server/env';
 import { notifySheet } from '@/lib/server/sheet';
+import { sendToCrm } from '@/lib/server/crm';
 import { validateBulk } from '@/lib/bulk';
 import { verifyTurnstile } from '@/lib/server/turnstile';
 
@@ -18,6 +19,10 @@ export async function POST(req: Request) {
   if (!env.appsScriptUrl()) return json({ ok: false, error: 'Bulk requests are temporarily unavailable. Please call us on +91 90041 67448.' }, 503);
 
   const ok = await notifySheet({ action: 'bulk', ...v.data });
+  if (ok) {
+    const d = v.data;
+    await sendToCrm('/api/integration/lead', { kind: 'bulk', name: d.name, phone: d.phone, email: d.email, occasion: d.occasion, dateNeeded: d.date, timeNeeded: d.time, people: d.people, details: d.details, special: d.special, plates: d.cutlery, budget: d.budget, deliveryType: d.type, address: d.address, notes: d.notes });
+  }
   if (!ok) return json({ ok: false, error: 'We could not save your request. Please try again or call us on +91 90041 67448.' }, 502);
   return json({ ok: true });
 }

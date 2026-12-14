@@ -81,6 +81,15 @@ const scriptPaused = await mk(async (req, res) => {   // a Sheet whose Settings 
   res.end(JSON.stringify(req.url.includes(`secret=${SCRIPT_SECRET}`) ? { ok: true, delivery: 'YES', pickup: 'NO', message: 'Closed today', soldOut: [{ id: 'chaas', note: 'Back at 4 PM' }, { id: 'misal-thali', note: '' }] } : { ok: false, error: 'unauthorized' }));
 }, 4012);
 
+/* stand-in for the CRM's private website link: records what it is sent, can be switched to "down" */
+const crmCalls = []; let crmDown = false;
+const crmStub = await mk(async (req, res) => {
+  const body = JSON.parse(await readBody(req) || '{}');
+  crmCalls.push({ url: req.url, auth: req.headers.authorization || '', body });
+  res.writeHead(crmDown ? 500 : 200, { 'Content-Type': 'application/json' }); res.end(crmDown ? '{"error":"down"}' : '{"ok":true}');
+}, 4014);
+const CRM_SECRET = 'c'.repeat(32);
+
 /* ---------- real server ---------- */
 function startServer(port, env) {
   const p = spawn(process.execPath, [path.join(root, 'node_modules/next/dist/bin/next'), 'start', '-p', String(port)], {
@@ -113,8 +122,9 @@ const H = startServer(3207, FULL);                                              
 const J = startServer(3209, FULL);                                                     // free delivery + one-offer-per-device (own rate limit)
 const I = startServer(3208, FULL);                                                     // sign-in / account tests (own rate limit)
 const K = startServer(3212, { ...FULL, TURNSTILE_SECRET_KEY: 'ts_secret', TURNSTILE_VERIFY_URL: 'http://127.0.0.1:4013/' }); // bot check switched on
+const L = startServer(3213, { ...FULL, CRM_URL: 'http://127.0.0.1:4014', CRM_SYNC_SECRET: CRM_SECRET }); // CRM link switched on
 const G = startServer(3206, { ...FULL, APPS_SCRIPT_URL: 'http://127.0.0.1:4012/exec' }); // owner paused pickup via the Sheet's Settings tab
-await Promise.all([waitFor(3209), waitFor(3200), waitFor(3201), waitFor(3202), waitFor(3203), waitFor(3204), waitFor(3205), waitFor(3206), waitFor(3207), waitFor(3208), waitFor(3212)]);
+await Promise.all([waitFor(3209), waitFor(3200), waitFor(3201), waitFor(3202), waitFor(3203), waitFor(3204), waitFor(3205), waitFor(3206), waitFor(3207), waitFor(3208), waitFor(3212), waitFor(3213)]);
 
 const jars = new Map();
 const cookieOf = (r, old = '') => { const sc = r.headers.getSetCookie?.() || []; const m = sc.map((c) => c.split(';')[0]).find((c) => c.startsWith('mh_session=')); return m ?? old; };
@@ -460,13 +470,42 @@ try {
   r = await post(3205, '/api/checkout/create', { items: [{ id: 'misal-pav', mode: 'regular', qty: 1 }], customer: { ...customer, name: 'Sheet Down' }, type: 'Pickup' });
   ok('order the Sheet could not record: refused with 502, no payment popup data, customer told they were not charged', r.status === 502 && !r.json.razorpay && /not been charged/i.test(r.json.error || ''), JSON.stringify(r.json).slice(0, 160));
 
+  /* ----- the CRM link (optional): everything is also sent to the CRM, and a CRM outage never stops a customer ----- */
+  crmCalls.length = 0;
+  let cr = await post(3213, '/api/checkout/create', { items: [{ id: 'misal-pav', mode: 'regular', qty: 2 }], customer, type: 'Pickup' });
+  const crmCreated = crmCalls.find((c) => c.body.event === 'created');
+  ok('CRM link: checkout details are sent with the secret and the real Razorpay order id', cr.json.ok && !!crmCreated && crmCreated.auth === `Bearer ${CRM_SECRET}` && crmCreated.url === '/api/integration/web-order' && crmCreated.body.razorpayOrderId === cr.json.razorpay.orderId && crmCreated.body.items?.[0]?.id === 'misal-pav' && crmCreated.body.total === cr.json.totals.total, JSON.stringify(crmCreated?.body).slice(0, 160));
+  const cOrder = cr.json.razorpay.orderId, cPay = 'pay_CRM1';
+  crmCalls.length = 0;
+  cr = await post(3213, '/api/checkout/verify', { razorpay_order_id: cOrder, razorpay_payment_id: cPay, razorpay_signature: 'f'.repeat(64), ref: 'x' });
+  ok('CRM link: a forged payment is NOT reported to the CRM', cr.status === 400 && crmCalls.length === 0);
+  cr = await post(3213, '/api/checkout/verify', { razorpay_order_id: cOrder, razorpay_payment_id: cPay, razorpay_signature: createHmac('sha256', SECRET).update(`${cOrder}|${cPay}`).digest('hex'), ref: 'x' });
+  ok('CRM link: a verified payment is reported as paid', cr.json.ok && crmCalls.some((c) => c.body.event === 'paid' && c.body.razorpayOrderId === cOrder && c.body.paymentId === cPay));
+  crmCalls.length = 0;
+  const cwb = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_CRMWH', order_id: 'order_CRMWH' } } } });
+  cr = await post(3213, '/api/razorpay/webhook', cwb, { 'x-razorpay-signature': createHmac('sha256', WEBHOOK).update(cwb).digest('hex') });
+  ok('CRM link: the Razorpay webhook also reports to the CRM', cr.json.ok && crmCalls.some((c) => c.body.event === 'paid' && c.body.razorpayOrderId === 'order_CRMWH'));
+  crmCalls.length = 0;
+  cr = await post(3213, '/api/franchise', { ...app, phone: '9820145679' });
+  ok('CRM link: franchise application reaches the CRM as a lead', cr.json.ok && crmCalls.some((c) => c.url === '/api/integration/lead' && c.body.kind === 'franchise' && c.body.city === 'Pune'));
+  crmDown = true;
+  cr = await post(3213, '/api/checkout/create', { items: [{ id: 'misal-pav', mode: 'regular', qty: 1 }], customer, type: 'Pickup' });
+  ok('CRM down: checkout still works (the Sheet is the record)', cr.json.ok === true);
+  const dOrder = cr.json.razorpay.orderId;
+  cr = await post(3213, '/api/checkout/verify', { razorpay_order_id: dOrder, razorpay_payment_id: 'pay_CRM2', razorpay_signature: createHmac('sha256', SECRET).update(`${dOrder}|pay_CRM2`).digest('hex'), ref: 'x' });
+  ok('CRM down: a paid customer is still confirmed', cr.json.ok === true);
+  crmDown = false;
+  crmCalls.length = 0;
+  cr = await post(3209, '/api/franchise', { ...app, phone: '9820145670' });
+  ok('CRM link off (no address set): nothing is sent anywhere', cr.json.ok && crmCalls.length === 0);
+
   /* ----- rate limiting ----- */
   let limited = 0;
   for (let i = 0; i < 8; i++) { const x = await post(3200, '/api/franchise', { ...app, phone: '123' }); if (x.status === 429) limited++; }
   ok('franchise endpoint is rate limited against abuse', limited > 0, `${limited} of 8 blocked`);
 } finally {
-  [A, B, C, D, E, F, G, H, I, J, K].forEach((p) => p.kill());
-  rzp.close(); script.close(); scriptPaused.close(); turnstileStub.close();
+  [A, B, C, D, E, F, G, H, I, J, K, L].forEach((p) => p.kill());
+  rzp.close(); script.close(); scriptPaused.close(); turnstileStub.close(); crmStub.close();
 }
 console.log(`\n${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

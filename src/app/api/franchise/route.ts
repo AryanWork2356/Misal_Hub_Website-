@@ -1,6 +1,7 @@
 import { cleanPhone, cleanText, clientIp, isEmail, json, rateLimit } from '@/lib/server/guard';
 import { env } from '@/lib/server/env';
 import { notifySheet } from '@/lib/server/sheet';
+import { sendToCrm } from '@/lib/server/crm';
 import { verifyTurnstile } from '@/lib/server/turnstile';
 
 /** POST franchise application -> Google Sheet row + e-mail to the shop + confirmation e-mail to the applicant. */
@@ -29,6 +30,7 @@ export async function POST(req: Request) {
     name, phone, email, city,
     message: cleanText(b.message, 1000),
   });
+  if (ok) await sendToCrm('/api/integration/lead', { kind: 'franchise', name, phone, email, city, message: cleanText(b.message, 1000) });
   if (!ok) return json({ ok: false, error: 'We could not save your application. Please try again or call us on +91 90041 67448.' }, 502);
   return json({ ok: true });
 }

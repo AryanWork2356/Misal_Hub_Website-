@@ -4,6 +4,7 @@ import { env, paymentsConfigured } from '@/lib/server/env';
 import { cleanPhone, cleanText, clientIp, json, rateLimit } from '@/lib/server/guard';
 import { createRazorpayOrder } from '@/lib/server/razorpay';
 import { callSheet, notifySheet } from '@/lib/server/sheet';
+import { sendToCrm } from '@/lib/server/crm';
 import { getSession } from '@/lib/server/session';
 import { DEVICE_USED_MESSAGE, normCode, promoDiscount } from '@/lib/promo';
 import { getDevice, saveDevice, type Device } from '@/lib/server/device';
@@ -130,6 +131,13 @@ export async function POST(req: Request) {
     console.error('[checkout] order could not be recorded in the Sheet', ref);
     return json({ ok: false, error: 'We could not record your order just now, and you have not been charged. Please try again in a moment.' }, 502);
   }
+
+  // the CRM gets the checkout details now and turns them into an order only when the payment is confirmed (best effort, the Sheet above is the record)
+  await sendToCrm('/api/integration/web-order', {
+    event: 'created', razorpayOrderId: rzp.id, ref, type, customer: { name, phone, email }, address,
+    mapLink: lat != null && lng != null ? mapsLink(lat, lng) : '', distanceKm, promo: promoCode, discount, deliveryFee: fee,
+    subtotal: priced.subtotal, total, notes, items: priced.lines,
+  });
 
   /* remember which payment carries the offer: it counts against this device only if it is actually paid */
   const token = device ? await saveDevice({ ...device, pending: [...(device.pending ?? []), rzp.id].slice(-5) }) : undefined;

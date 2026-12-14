@@ -1,6 +1,7 @@
 import { json } from '@/lib/server/guard';
 import { verifyWebhookSignature } from '@/lib/server/razorpay';
 import { notifySheet } from '@/lib/server/sheet';
+import { sendToCrm } from '@/lib/server/crm';
 
 /**
  * Razorpay -> us, server to server. Safety net for customers who pay but close the tab before our verify call.
@@ -17,7 +18,10 @@ export async function POST(req: Request) {
   if (event.event === 'payment.captured' || event.event === 'order.paid') {
     const pay = event.payload?.payment?.entity;
     const orderId = pay?.order_id || event.payload?.order?.entity?.id;
-    if (orderId) await notifySheet({ action: 'order_paid', razorpayOrderId: orderId, paymentId: pay?.id || '' });
+    if (orderId) {
+      await notifySheet({ action: 'order_paid', razorpayOrderId: orderId, paymentId: pay?.id || '' });
+      await sendToCrm('/api/integration/web-order', { event: 'paid', razorpayOrderId: orderId, paymentId: pay?.id || '' });
+    }
   }
   return json({ ok: true });
 }
