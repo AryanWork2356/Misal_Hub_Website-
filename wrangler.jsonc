@@ -2,6 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
   "name": "misal-hub-website",
+  // keep the temporary test address on; the real domains (www.misalhub.com, misalhub.com) are attached in the Cloudflare dashboard
+  "workers_dev": true,
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },

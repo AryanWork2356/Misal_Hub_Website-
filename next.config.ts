@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
   /* one address for search engines: the old *.vercel.app address forwards to the real domain (no duplicate site in Google) */
   async redirects() {
     return [
+      /* one address only: misalhub.com forwards to www.misalhub.com */
+      { source: '/:path*', has: [{ type: 'host', value: 'misalhub.com' }], destination: 'https://www.misalhub.com/:path*', permanent: true },
       { source: '/:path*', has: [{ type: 'host', value: 'misalhubweb.vercel.app' }], destination: 'https://www.misalhub.com/:path*', permanent: true },
     ];
   },
