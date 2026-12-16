@@ -404,8 +404,8 @@ export default function MenuApp() {
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return setError('That email address does not look right.');
     if (type === 'Delivery') {
       if (address.length < 8) return setError('Please enter your full delivery address.');
-      if (!quote || !dq?.deliverable) return setError('Please check your delivery address first.');
-      if (quote.address !== address) return setError('You changed the address — please tap "Check delivery" again.');
+      if (!quote || !dq?.deliverable) return setError('Please tap "Save address" under the address boxes first.');
+      if (quote.address !== address) return setError('You changed the address, please tap "Save address" again.');
     }
     setPaying(true);
     try {
@@ -853,12 +853,12 @@ export default function MenuApp() {
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><circle cx="12" cy="12" r="8" /></svg>
                   {quoting ? 'Checking…' : 'Use my current location'}
                 </button>
-                <button type="button" className="btn btn-sm loc-btn" onClick={() => checkDelivery()} disabled={quoting}>Check delivery</button>
+                <button type="button" className="btn btn-sm loc-btn" onClick={() => checkDelivery()} disabled={quoting}>{quoting ? 'Saving…' : quote ? '✓ Address saved' : 'Save address'}</button>
               </div>
               {quote && dq && dq.deliverable && (
                 <p className="quote-ok" role="status">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
-                  <span>{dq.free ? <>{dq.distanceKm} km — <s>{rupee(dq.baseFee)}</s> free delivery.</> : dq.message}<small>{quote.approx ? `Approximate spot near ${quote.label}. For an exact charge, tap “Use my current location”.` : quote.label}</small></span>
+                  <span>Address saved · {dq.distanceKm < 1 ? `${Math.round(dq.distanceKm * 1000)} m` : `${dq.distanceKm} km`} from our shop<small>{quote.approx ? `Approximate spot near ${quote.label}. For an exact charge, tap “Use my current location”.` : quote.label}</small></span>
                 </p>
               )}
               {quoteError && <p className="form-error" role="alert">{quoteError}</p>}
@@ -889,7 +889,7 @@ export default function MenuApp() {
                 <div className="sum">
                   <div><span>Subtotal</span><b>{rupee(sum)}</b></div>
                   {discount > 0 && <div className="sum-disc"><span>Offer {promo}</span><b>−{rupee(discount)}</b></div>}
-                  <div><span>Delivery</span><b>{type === 'Pickup' ? '—' : dq?.deliverable ? (dq.free ? <><s>{rupee(dq.baseFee)}</s> <em className="fd-free">FREE</em></> : rupee(dq.fee)) : freeUnlocked ? <em className="fd-free">FREE</em> : 'Check address'}</b></div>
+                  <div><span>Delivery</span><b>{type === 'Pickup' ? '—' : dq?.deliverable ? (dq.free ? <><s>{rupee(dq.baseFee)}</s> <em className="fd-free">FREE</em></> : rupee(dq.fee)) : freeUnlocked ? <em className="fd-free">FREE</em> : 'Save address'}</b></div>
                   <div className="sum-total"><span>Total</span><b>{rupee(total)}</b></div>
                 </div>
                 {error && <p className="form-error" role="alert">{error}</p>}

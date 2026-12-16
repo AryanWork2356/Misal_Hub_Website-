@@ -63,7 +63,7 @@ export async function POST(req: Request) {
     lat = typeof b.lat === 'number' ? b.lat : null;
     lng = typeof b.lng === 'number' ? b.lng : null;
     if (address.length < 8) return json({ ok: false, error: 'Please enter your full delivery address.' }, 400);
-    if (lat == null || lng == null || Math.abs(lat) > 90 || Math.abs(lng) > 180) return json({ ok: false, error: 'Please check your delivery address first so we can work out the delivery charge.' }, 400);
+    if (lat == null || lng == null || Math.abs(lat) > 90 || Math.abs(lng) > 180) return json({ ok: false, error: 'Please save your delivery address first so we can work out the delivery charge.' }, 400);
     /* the phone sends the pin; do not take it on trust. If the typed address can be found exactly and lies far
        from the pin, the pin was changed or is wrong -> ask the customer to check the address again.
        (If the map lookup is unavailable or only matches the area, we carry on, as before.) */
