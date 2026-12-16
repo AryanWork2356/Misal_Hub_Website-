@@ -28,11 +28,18 @@ const BY_ID = new Map<string, Item>();
 MENU.forEach((c) => c.items.forEach((i) => BY_ID.set(i.id, i)));
 
 export const unitPrice = (it: Item, mode: Mode): number | null => (mode === 'jain' ? it.j ?? null : it.p);
-/** Regular prices set in the CRM, by website dish id (rupees). Jain prices are not in the CRM and stay as on the website. */
+/** Prices set in the CRM, in rupees: regular dishes by website dish id, Jain dishes as "jain:<id>". */
 export type PriceMap = Record<string, number>;
-/** The price to charge: the CRM's price for the regular menu when there is one, otherwise the website's own price. */
-export const livePrice = (it: Item, mode: Mode, prices?: PriceMap): number | null =>
-  mode === 'regular' && prices && prices[it.id] > 0 ? prices[it.id] : unitPrice(it, mode);
+const priceKey = (id: string, mode: Mode) => (mode === 'jain' ? `jain:${id}` : id);
+/** The price to charge: the CRM's price when there is one, otherwise the website's own price. */
+export const livePrice = (it: Item, mode: Mode, prices?: PriceMap): number | null => {
+  if (unitPrice(it, mode) == null) return null;          // seasonal / not on this menu
+  const crm = prices?.[priceKey(it.id, mode)];
+  return crm && crm > 0 ? crm : unitPrice(it, mode);
+};
+/** Sold out or switched off in the CRM: the dish itself, or (on the Jain menu) its Jain version. */
+export const isOut = (soldOut: Record<string, string>, id: string, mode: Mode) =>
+  id in soldOut || (mode === 'jain' && `jain:${id}` in soldOut);
 export const hasModePrice = (it: Item, mode: Mode) => (mode === 'jain' ? Object.prototype.hasOwnProperty.call(it, 'j') : true);
 
 /** Re-price a cart from the menu data. Rejects unknown, seasonal, wrong-menu or silly quantities. */

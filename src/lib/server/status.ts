@@ -23,7 +23,7 @@ function pricesFrom(v: unknown): Record<string, number> {
   const out: Record<string, number> = {};
   if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
   for (const [k, p] of Object.entries(v as Record<string, unknown>).slice(0, 1000)) {
-    if (/^[a-z0-9-]{1,60}$/i.test(k) && typeof p === 'number' && Number.isFinite(p) && p >= 1 && p <= 50_000) out[k] = Math.round(p);
+    if (/^(jain:)?[a-z0-9-]{1,60}$/i.test(k) && typeof p === 'number' && Number.isFinite(p) && p >= 1 && p <= 50_000) out[k] = Math.round(p);
   }
   return out;
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createHmac } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { dishPhoto } from '@/lib/dishPhoto';
-import { DELIVERY, deliveryQuote, fmtTime, freeDelivery, hoursLabel, isOpenNow, priceCart } from '@/lib/pricing';
+import { DELIVERY, deliveryQuote, fmtTime, freeDelivery, hoursLabel, isOpenNow, isOut, priceCart } from '@/lib/pricing';
 import { addressQueries } from '@/lib/addressQueries';
 import { verifyPaymentSignature, verifyWebhookSignature } from '@/lib/server/razorpay';
 import { MENU } from '@/data/menu';
@@ -346,5 +346,19 @@ describe('prices set in the CRM', () => {
   it('falls back to the website price when the CRM has none', () => {
     const r = priceCart([{ id: misal.id, mode: 'regular', qty: 1 }], {});
     expect(r.ok && r.subtotal).toBe(misal.p);
+  });
+  it('charges the CRM Jain price when the CRM has the Jain menu', () => {
+    const r = priceCart([{ id: misal.id, mode: 'regular', qty: 1 }, { id: misal.id, mode: 'jain', qty: 1 }], { [misal.id]: 100, [`jain:${misal.id}`]: 140 });
+    expect(r.ok && r.lines.find((l) => l.mode === 'jain')!.unit).toBe(140);
+    expect(r.ok && r.subtotal).toBe(240);
+  });
+  it('never sells a non-Jain dish on the Jain menu, even with a CRM price', () => {
+    expect(priceCart([{ id: 'vada-misal-pav', mode: 'jain', qty: 1 }], { 'jain:vada-misal-pav': 50 }).ok).toBe(false);
+  });
+  it('a Jain dish switched off in the CRM is out only on the Jain menu', () => {
+    const off = { [`jain:${misal.id}`]: '' };
+    expect(isOut(off, misal.id, 'jain')).toBe(true);
+    expect(isOut(off, misal.id, 'regular')).toBe(false);
+    expect(isOut({ [misal.id]: '' }, misal.id, 'jain')).toBe(true);
   });
 });

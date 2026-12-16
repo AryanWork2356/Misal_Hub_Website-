@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { BESTSELLERS, MENU, type Item } from '@/data/menu';
 import { getLenis } from '@/lib/lenis';
 import { cartServerSnapshot, cartSnapshot, parseCart, subscribeCart, writeCart, type Cart } from '@/lib/cart';
-import { SHOP, deliveryQuote, fmtTime, freeDelivery, hasModePrice, hoursLabel, isOpenNow, livePrice, rupee, type Mode } from '@/lib/pricing';
+import { SHOP, deliveryQuote, fmtTime, freeDelivery, hasModePrice, hoursLabel, isOpenNow, isOut, livePrice, rupee, type Mode } from '@/lib/pricing';
 import { deviceToken, keepDevice, markOfferUsed, offerUsedHere, useOfferUsed } from '@/lib/deviceStore';
 import FreeDeliveryBar from './FreeDeliveryBar';
 import { DirectStrip } from './DirectPerks';
@@ -166,7 +166,7 @@ export default function MenuApp() {
   const discount = pd?.discount ?? 0;
   const total = sum - discount + fee;
   const typeOn = type === 'Delivery' ? ost.delivery : ost.pickup;
-  const soldLines = lines.filter((l) => l.it.id in ost.soldOut);
+  const soldLines = lines.filter((l) => isOut(ost.soldOut, l.it.id, l.m));
   const canPay = ready && open && typeOn && soldLines.length === 0 && count > 0 && !paying && (type === 'Pickup' || (!!dq && dq.deliverable));
 
   /* what is closed right now (shop hours, or the owner's manual switch) — shown BEFORE the customer fills anything in */
@@ -585,7 +585,7 @@ export default function MenuApp() {
                       <h3>{it.name}</h3>
                       <div className="item-foot">
                         <span className="price">{rupee(p)}</span>
-                        {it.id in ost.soldOut ? (
+                        {isOut(ost.soldOut, it.id, mode) ? (
                           <span className="out-tag">Out of stock</span>
                         ) : qty ? (
                           <Stepper qty={qty} onDec={() => change(key, -1)} onInc={() => change(key, 1)} />
@@ -609,7 +609,7 @@ export default function MenuApp() {
                 const note = mode === 'jain' && it.jn ? it.jn : it.note || '';
                 const key = keyOf(it, mode);
                 const qty = cart[key] || 0;
-                const out = it.id in ost.soldOut;
+                const out = isOut(ost.soldOut, it.id, mode);
                 return (
                   <article className={`item spot${out ? ' is-out' : ''}${qty ? ' in-cart' : ''}`} id={`item-${it.id}`} key={it.id}>
                     {out && <span className="out-ribbon">Out of stock</span>}
@@ -743,11 +743,11 @@ export default function MenuApp() {
                 )}
                 <div className="cart-lines">
                   {lines.map((l, i) => (
-                    <div className={`cl${l.it.id in ost.soldOut ? ' is-out' : ''}`} key={l.key} style={{ '--i': i } as React.CSSProperties}>
+                    <div className={`cl${isOut(ost.soldOut, l.it.id, l.m) ? ' is-out' : ''}`} key={l.key} style={{ '--i': i } as React.CSSProperties}>
                       <Thumb item={l.it} mode={l.m} />
                       <div className="cl-main">
                         <b>{l.it.name}</b>
-                        <small>{l.it.id in ost.soldOut ? <span className="out-inline">Out of stock</span> : <>{l.m === 'jain' ? 'Jain · ' : ''}{rupee(l.price)} each</>}</small>
+                        <small>{isOut(ost.soldOut, l.it.id, l.m) ? <span className="out-inline">Out of stock</span> : <>{l.m === 'jain' ? 'Jain · ' : ''}{rupee(l.price)} each</>}</small>
                         <Stepper qty={l.qty} onDec={() => change(l.key, -1)} onInc={() => change(l.key, 1)} />
                       </div>
                       <span className="cl-total">{rupee(l.qty * l.price)}</span>

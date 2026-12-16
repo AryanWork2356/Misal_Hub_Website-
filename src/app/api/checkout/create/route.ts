@@ -1,4 +1,4 @@
-import { deliveryQuote, hoursLabel, isOpenNow, mapsLink, priceCart } from '@/lib/pricing';
+import { deliveryQuote, hoursLabel, isOpenNow, isOut, mapsLink, priceCart } from '@/lib/pricing';
 import { drivingKm, geocode, haversineKm } from '@/lib/server/geo';
 import { env, paymentsConfigured } from '@/lib/server/env';
 import { cleanPhone, cleanText, clientIp, json, rateLimit } from '@/lib/server/guard';
@@ -44,7 +44,7 @@ export async function POST(req: Request) {
 
   const priced = priceCart(b.items, status.prices);   // the CRM's current prices
   if (!priced.ok) return json({ ok: false, error: priced.error }, 400);
-  const gone = priced.lines.filter((l) => l.id in status.soldOut);
+  const gone = priced.lines.filter((l) => isOut(status.soldOut, l.id, l.mode));
   if (gone.length) return json({ ok: false, code: 'soldout', ids: gone.map((l) => l.id), error: `Sorry, ${gone.map((l) => l.name).join(', ')} ${gone.length > 1 ? 'are' : 'is'} out of stock right now. Please remove ${gone.length > 1 ? 'them' : 'it'} from your order.` }, 409);
 
   const name = cleanText(b.customer?.name, 80);
