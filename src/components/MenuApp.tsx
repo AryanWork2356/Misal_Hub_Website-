@@ -229,16 +229,26 @@ export default function MenuApp() {
     return () => clearTimeout(t);
   }, []);
 
+  /* address boxes (flat / building, street + Google suggestions); the helpers sit with the delivery check below */
+  const [flat, setFlat] = useState('');
+  const [street, setStreet] = useState('');
+  const [sugg, setSugg] = useState<string[]>([]);
+  const [suggOpen, setSuggOpen] = useState(false);
+  const suggToken = useRef('');
+  const suggTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const suggCalls = useRef(0);
+
   /* ---------- remembered customer details ---------- */
   useEffect(() => {
     const f = formRef.current;
     if (!f) return;
     try {
       const saved = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || '{}');
-      (['name', 'phone', 'email', 'address'] as const).forEach((k) => {
+      (['name', 'phone', 'email'] as const).forEach((k) => {
         const el = f.elements.namedItem(k) as HTMLInputElement | null;
         if (el && saved[k]) el.value = saved[k];
       });
+      if (typeof saved.address === 'string' && saved.address) { setStreet(saved.address); }   // remembered address shows in the street box
       const q = saved.quote;
       if (q && typeof q.lat === 'number' && typeof q.lng === 'number' && q.address && q.address === saved.address) setQuote(q);   // delivery already checked last time
       if (saved.type === 'Pickup') setType('Pickup');
@@ -290,6 +300,28 @@ export default function MenuApp() {
 
   const field = (name: string) => (formRef.current?.elements.namedItem(name) as HTMLInputElement | null)?.value.trim() || '';
 
+  /* ---------- address: two boxes (flat / building, then street) with Google suggestions on the street ---------- */
+  /** the one string the rest of checkout uses (price check, order, saved details) */
+  const fullAddress = [flat.trim(), street.trim()].filter(Boolean).join(', ');
+  function onStreetInput(v: string) {
+    setStreet(v); if (quote) setQuote(null); setQuoteError('');
+    if (suggTimer.current) clearTimeout(suggTimer.current);
+    if (v.trim().length < 4 || suggCalls.current >= 8) { setSugg([]); return; }   // a handful of lookups per address keeps the Google bill tiny
+    suggTimer.current = setTimeout(async () => {
+      try {
+        if (!suggToken.current) suggToken.current = (crypto.randomUUID?.() ?? String(Math.random()).slice(2) + Date.now()).replace(/[^a-zA-Z0-9-]/g, '');
+        suggCalls.current += 1;
+        const r = await fetch('/api/places/suggest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: v, token: suggToken.current }) });
+        const j = await r.json();
+        setSugg(Array.isArray(j.suggestions) ? j.suggestions : []); setSuggOpen(true);
+      } catch { setSugg([]); }
+    }, 450);
+  }
+  function pickSuggestion(text: string) {
+    setStreet(text); setSugg([]); setSuggOpen(false); if (quote) setQuote(null); setQuoteError('');
+    suggToken.current = ''; suggCalls.current = 0;
+  }
+
   /* ---------- delivery check ---------- */
   async function checkDelivery(coords?: { lat: number; lng: number }) {
     const address = field('address');
@@ -302,9 +334,9 @@ export default function MenuApp() {
       });
       const j = await res.json();
       if (!j.ok) { setQuote(null); setQuoteError(j.error || 'Could not check delivery.'); return; }
-      const addrField = formRef.current?.elements.namedItem('address') as HTMLTextAreaElement | null;
-      if (coords && addrField && !addrField.value.trim() && j.label) addrField.value = j.label;
-      setQuote({ distanceKm: j.distanceKm, lat: j.lat, lng: j.lng, label: j.label, address: addrField?.value.trim() || address, deliverable: j.deliverable, message: j.message, approx: !!j.approx });
+      let shownAddress = address;
+      if (coords && !address && j.label) { setStreet(j.label); shownAddress = j.label; }   // "use my location" fills the street box
+      setQuote({ distanceKm: j.distanceKm, lat: j.lat, lng: j.lng, label: j.label, address: shownAddress, deliverable: j.deliverable, message: j.message, approx: !!j.approx });
       if (!j.deliverable) setQuoteError(j.message);
     } catch {
       setQuote(null); setQuoteError('Could not check delivery. Please check your internet and try again.');
@@ -797,10 +829,25 @@ export default function MenuApp() {
             </div>
 
             <div hidden={type !== 'Delivery' || !ost.delivery} className="addr-block">
-              <label>Delivery address
-                <textarea name="address" rows={3} placeholder="Flat / building, street, landmark, area"
-                  onChange={() => { if (quote) setQuote(null); setQuoteError(''); }} />
+              <label>Flat / building / wing
+                <input type="text" name="flat" value={flat} autoComplete="address-line2" maxLength={80} placeholder="e.g. Flat 302, Shanti Heights, B wing"
+                  onChange={(e) => { setFlat(e.target.value); if (quote) setQuote(null); setQuoteError(''); }} />
               </label>
+              <label className="addr-street">Street address
+                <input type="text" name="street" value={street} autoComplete="off" maxLength={160} placeholder="Start typing your street or area"
+                  role="combobox" aria-expanded={suggOpen && sugg.length > 0} aria-controls="street-suggest" aria-autocomplete="list"
+                  onChange={(e) => onStreetInput(e.target.value)}
+                  onFocus={() => { if (sugg.length) setSuggOpen(true); }}
+                  onBlur={() => setTimeout(() => setSuggOpen(false), 180)} />
+                {suggOpen && sugg.length > 0 && (
+                  <ul className="addr-suggest" id="street-suggest" role="listbox">
+                    {sugg.map((t) => (
+                      <li key={t} role="option" aria-selected="false" onMouseDown={(e) => { e.preventDefault(); pickSuggestion(t); }}>{t}</li>
+                    ))}
+                  </ul>
+                )}
+              </label>
+              <input type="hidden" name="address" value={fullAddress} />
               <div className="addr-actions">
                 <button type="button" className="btn btn-sm loc-btn" onClick={useMyLocation} disabled={quoting}>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><circle cx="12" cy="12" r="8" /></svg>

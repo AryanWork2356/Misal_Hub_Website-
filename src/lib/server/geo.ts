@@ -8,7 +8,7 @@ export type Geocoded = LatLng & { label: string };
 /** pprox: only a simplified version of the address matched (flat / building / landmark dropped) — position is the neighbourhood, not the doorstep. */
 export type GeocodedAddress = Geocoded & { approx: boolean; matched: string };
 
-const shopPoint = (): LatLng => env.shopLatLng() ?? { lat: SHOP.lat, lng: SHOP.lng };
+export const shopPoint = (): LatLng => env.shopLatLng() ?? { lat: SHOP.lat, lng: SHOP.lng };
 
 /** A box ~±15 km around the shop, used to bias address search towards Mira Road / Bhayander. */
 const BOX = () => {
