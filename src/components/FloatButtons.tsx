@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { useIsOpen } from './OpenLive';
+import { OpensText, useIsOpen } from './OpenLive';
 import { SHOP } from '@/lib/pricing';
 
 const WA = `https://wa.me/${SHOP.whatsapp}`;
@@ -57,7 +57,7 @@ export default function FloatButtons({ threshold = 400 }: { threshold?: number }
             <span className="wa-avatar"><img src="/images/logo-round.png" alt="" /></span>
             <div>
               <strong>Misal Hub</strong>
-              <small><i className={isOpen ? 'on' : 'off'} /> {isOpen ? 'Open now · replies fast' : 'Closed now · we reply when we open (8 AM)'}</small>
+              <small><i className={isOpen ? 'on' : 'off'} /> {isOpen ? 'Open now · replies fast' : <>Closed now · we reply when we open (<OpensText />)</>}</small>
             </div>
             <button type="button" className="wa-x" aria-label="Close" onClick={() => setPanel(false)}>×</button>
           </div>

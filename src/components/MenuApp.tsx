@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { BESTSELLERS, MENU, type Item } from '@/data/menu';
 import { getLenis } from '@/lib/lenis';
 import { cartServerSnapshot, cartSnapshot, parseCart, subscribeCart, writeCart, type Cart } from '@/lib/cart';
-import { DELIVERY, SHOP, deliveryQuote, freeDelivery, hasModePrice, isOpenNow, rupee, unitPrice, type Mode } from '@/lib/pricing';
+import { SHOP, deliveryQuote, fmtTime, freeDelivery, hasModePrice, hoursLabel, isOpenNow, rupee, unitPrice, type Mode } from '@/lib/pricing';
 import { deviceToken, keepDevice, markOfferUsed, offerUsedHere, useOfferUsed } from '@/lib/deviceStore';
 import FreeDeliveryBar from './FreeDeliveryBar';
 import { DirectStrip } from './DirectPerks';
@@ -95,8 +95,8 @@ export default function MenuApp() {
   const [query, setQuery] = useState('');
   const cartJson = useSyncExternalStore(subscribeCart, cartSnapshot, cartServerSnapshot);
   const cart = useMemo(() => parseCart(cartJson), [cartJson]);
-  const open = useSyncExternalStore(subscribeMinute, () => isOpenNow(), () => true);
-  const ost = useOrderStatus();   // owner's manual delivery / pickup switch
+  const ost = useOrderStatus();   // owner's switches, opening hours and delivery fees (all set in the CRM)
+  const open = useSyncExternalStore(subscribeMinute, () => isOpenNow(new Date(), ost.hours), () => true);
   const acct = useAccount();      // who is signed in (sign-in is required to order)
   const user = acct.user;
   const ready = isComplete(user);  // signed in AND name + mobile saved
@@ -159,9 +159,9 @@ export default function MenuApp() {
   }, [cart]);
 
   /* delivery fee follows the cart total live (distance comes from the one address check) */
-  const dq = type === 'Delivery' && quote ? deliveryQuote(quote.distanceKm, sum) : null;
+  const dq = type === 'Delivery' && quote ? deliveryQuote(quote.distanceKm, sum, ost.fees) : null;
   const fee = dq && dq.deliverable ? dq.fee : 0;
-  const freeUnlocked = freeDelivery(sum).unlocked;
+  const freeUnlocked = freeDelivery(sum, ost.fees).unlocked;
   const pd = promo && !offerUsed ? promoDiscount(promo, sum) : null;
   const discount = pd?.discount ?? 0;
   const total = sum - discount + fee;
@@ -175,7 +175,7 @@ export default function MenuApp() {
   const closedLabel = soldLines.length ? 'Remove sold-out items' : !open ? 'Closed now' : allPaused ? 'Ordering closed' : !typeOn ? (type === 'Delivery' ? 'Delivery closed' : 'Pickup closed') : '';
   const msg = ost.message ? ` ${ost.message}` : '';
   const notice = !open ? (
-    <div className="closed-banner" role="status"><b>We are closed right now</b><span>Online orders are open every day from 8 AM to 8 PM. Your cart is saved, so you can order when we open.</span></div>
+    <div className="closed-banner" role="status"><b>We are closed right now</b><span>Online orders are open every day, {hoursLabel(ost.hours)}. Your cart is saved, so you can order when we open.</span></div>
   ) : allPaused ? (
     <div className="closed-banner" role="status"><b>Ordering is closed today</b><span>Delivery and pickup are both paused.{msg} Your cart is saved, so please come back later.</span></div>
   ) : !ost.delivery ? (
@@ -537,8 +537,8 @@ export default function MenuApp() {
           <p className="om-jain-note" hidden={mode !== 'jain'}>Jain menu: prepared without onion, garlic or root vegetables. Prices differ from the regular menu.</p>
           <DirectStrip />
           <p className="om-delivery-note">
-            <strong>Free delivery on orders of {rupee(DELIVERY.freeFrom)} or more.</strong> Below that, ₹{DELIVERY.nearFee} up to {DELIVERY.nearKm} km and ₹{DELIVERY.farFee} beyond — we deliver up to {DELIVERY.maxKm} km.
-            {!open && <strong> We are closed right now — orders reopen at 8 AM.</strong>}
+            <strong>Free delivery on orders of {rupee(ost.fees.freeFrom)} or more.</strong> Below that, ₹{ost.fees.nearFee} up to {ost.fees.nearKm} km and ₹{ost.fees.farFee} beyond — we deliver up to {ost.fees.maxKm} km.
+            {!open && <strong> We are closed right now — orders reopen at {fmtTime(ost.hours.open)}.</strong>}
             {pd && <strong className="promo-note"> Offer {pd.code} applied: {pd.blurb}.</strong>}
             {open && !ost.delivery && <strong> Delivery is paused right now{ost.message ? ` — ${ost.message}` : ''}.{ost.pickup ? ' Pickup is still available.' : ' Orders are paused.'}</strong>}
             {open && ost.delivery && !ost.pickup && <strong> Pickup is paused right now{ost.message ? ` — ${ost.message}` : ''}.</strong>}
@@ -804,7 +804,7 @@ export default function MenuApp() {
                     </div>
                   </div>
                 ) : offerUsed ? (
-                  <p className="offer-done">You have already used the welcome offer on this device. You still get our shop prices{ost.delivery ? ` and free delivery from ${rupee(DELIVERY.freeFrom)}` : ''}.</p>
+                  <p className="offer-done">You have already used the welcome offer on this device. You still get our shop prices{ost.delivery ? ` and free delivery from ${rupee(ost.fees.freeFrom)}` : ''}.</p>
                 ) : (
                   <>
                     {Object.entries(PROMOS).map(([c, o]) => (

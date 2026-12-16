@@ -1,12 +1,13 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { OpenLive, useIsOpen } from './OpenLive';
+import { HoursText, OpenLive, useIsOpen } from './OpenLive';
 import { useOrderStatus } from '@/lib/useOrderStatus';
 import AccountMenu from './AccountMenu';
 import { getLenis } from '@/lib/lenis';
 import { cartServerSnapshot, cartSnapshot, parseCart, subscribeCart } from '@/lib/cart';
 import { SHOP } from '@/lib/pricing';
+import { hoursLabel } from '@/lib/hours';
 
 type Active = 'home' | 'about' | 'franchise' | 'menu' | 'fullmenu' | 'orders';
 
@@ -112,7 +113,7 @@ export default function Navbar({ active, home = false, applyAnchor = false }: { 
                 </button>
               )
             ) : (
-              <Link href="/menu" className={`deliver-btn ${state}`} title={accepting ? undefined : (isOpen ? `Orders are paused right now${ost.message ? ' — ' + ost.message : ''}` : 'We are closed right now — open 8 AM to 8 PM')}><i /> Deliver Now <span aria-hidden="true">→</span></Link>
+              <Link href="/menu" className={`deliver-btn ${state}`} title={accepting ? undefined : (isOpen ? `Orders are paused right now${ost.message ? ' — ' + ost.message : ''}` : `We are closed right now — open ${hoursLabel(ost.hours)}`)}><i /> Deliver Now <span aria-hidden="true">→</span></Link>
             )}
           </li>
           <li className="nav-account"><AccountMenu /></li>
@@ -157,7 +158,7 @@ export default function Navbar({ active, home = false, applyAnchor = false }: { 
             <a href={`https://wa.me/${SHOP.whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
             <a href={DIRECTIONS} target="_blank" rel="noopener noreferrer">Directions</a>
           </div>
-          <p className="mnav-meta"><OpenLive /> · 8 AM – 8 PM · Mira Road East</p>
+          <p className="mnav-meta"><OpenLive /> · <HoursText /> · Mira Road East</p>
           <div className="mnav-extra">{franchiseCta('mnav-franchise')}</div>
         </div>
       </div>

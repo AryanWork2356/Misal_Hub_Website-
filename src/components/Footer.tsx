@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { HoursText } from './OpenLive';
 
 type Variant = 'home' | 'about' | 'franchise' | 'menu';
 
@@ -107,7 +108,7 @@ export default function Footer({ variant }: { variant: Variant }) {
                 <ul>
                   <li>Shop 2/3, Silver Cassia, Pleasant Park Road, Mira Road East</li>
                   <li>+91 90041 67448</li>
-                  <li>8 AM – 8 PM, all days</li>
+                  <li><HoursText />, all days</li>
                 </ul>
               </div>
             </>

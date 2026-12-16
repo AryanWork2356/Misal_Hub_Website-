@@ -18,21 +18,11 @@ export const SHOP = {
   whatsapp: '919004167448',
 };
 
-/** Delivery rules (set by the owner). */
-export const DELIVERY = {
-  /** up to this distance (inclusive) the "near" fee applies */
-  nearKm: 1,
-  /** fee (₹) up to nearKm */
-  nearFee: 50,
-  /** fee (₹) beyond nearKm, up to maxKm */
-  farFee: 80,
-  /** farther than this -> we do not deliver */
-  maxKm: 5,
-  /** food total (₹, before any offer discount) from which delivery is free */
-  freeFrom: 500,
-} as const;
+export { DELIVERY, type DeliveryRules } from './delivery';
+import { DELIVERY, type DeliveryRules } from './delivery';
 
-export { HOURS, isOpenNow } from './hours';
+
+export { HOURS, isOpenNow, hoursLabel, fmtTime, DEFAULT_HOURS, type ShopHours } from './hours';
 
 const BY_ID = new Map<string, Item>();
 MENU.forEach((c) => c.items.forEach((i) => BY_ID.set(i.id, i)));
@@ -84,7 +74,8 @@ export type DeliveryQuote = {
  *  - otherwise up to 1 km (inclusive) -> ₹50, over 1 km up to 5 km -> ₹80
  *  - beyond 5 km -> not deliverable, whatever the total
  */
-export function deliveryQuote(rawKm: number, subtotal = 0): DeliveryQuote {
+export function deliveryQuote(rawKm: number, subtotal = 0, rules: DeliveryRules = DELIVERY): DeliveryQuote {
+  const DELIVERY = rules;
   const distanceKm = Math.round(rawKm * 10) / 10;
   if (!Number.isFinite(distanceKm) || distanceKm < 0) {
     return { deliverable: false, distanceKm: 0, fee: 0, baseFee: 0, free: false, message: 'We could not work out the distance to your address.' };
@@ -98,7 +89,8 @@ export function deliveryQuote(rawKm: number, subtotal = 0): DeliveryQuote {
 }
 
 /** how close a food total is to free delivery (for the progress bar) */
-export function freeDelivery(subtotal: number) {
+export function freeDelivery(subtotal: number, rules: DeliveryRules = DELIVERY) {
+  const DELIVERY = rules;
   const remaining = Math.max(0, DELIVERY.freeFrom - subtotal);
   return { unlocked: remaining === 0, remaining, percent: Math.min(100, Math.max(0, Math.floor((subtotal / DELIVERY.freeFrom) * 100))) };
 }

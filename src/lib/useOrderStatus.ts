@@ -1,27 +1,45 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
+import { DEFAULT_HOURS, validHhmm, type ShopHours } from './hours';
+import { DELIVERY, type DeliveryRules } from './delivery';
 
-export type OrderStatus = { delivery: boolean; pickup: boolean; message: string; soldOut: Record<string, string> };
-const OPEN: OrderStatus = { delivery: true, pickup: true, message: '', soldOut: {} };
+export type OrderStatus = { delivery: boolean; pickup: boolean; message: string; soldOut: Record<string, string>; hours: ShopHours; fees: DeliveryRules; loaded: boolean };
+const START: OrderStatus = { delivery: true, pickup: true, message: '', soldOut: {}, hours: DEFAULT_HOURS, fees: DELIVERY, loaded: false };
 
-/** Owner's manual delivery / pickup switch. Starts "on", refreshed every 20 seconds and when the tab is shown again. */
-export function useOrderStatus(): OrderStatus {
-  const [s, setS] = useState<OrderStatus>(OPEN);
-  useEffect(() => {
-    let alive = true;
-    const load = async () => {
-      try {
-        const r = await fetch('/api/status', { cache: 'no-store' });
-        if (!r.ok) return;
-        const j = await r.json();
-        if (alive) setS({ delivery: j.delivery !== false, pickup: j.pickup !== false, message: String(j.message || ''), soldOut: j.soldOut && typeof j.soldOut === 'object' ? j.soldOut : {} });
-      } catch { /* keep last value */ }
+const num = (v: unknown, f: number) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : f);
+let state = START;
+const subs = new Set<() => void>();
+let started = false;
+
+async function load() {
+  try {
+    const r = await fetch('/api/status', { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    const h = j.hours ?? {}, f = j.fees ?? {};
+    state = {
+      delivery: j.delivery !== false, pickup: j.pickup !== false, message: String(j.message || ''),
+      soldOut: j.soldOut && typeof j.soldOut === 'object' ? j.soldOut : {},
+      hours: validHhmm(h.open) && validHhmm(h.close) ? { open: h.open, close: h.close } : DEFAULT_HOURS,
+      fees: { ...DELIVERY, nearFee: num(f.nearFee, DELIVERY.nearFee), farFee: num(f.farFee, DELIVERY.farFee), maxKm: num(f.maxKm, DELIVERY.maxKm), nearKm: num(f.nearKm, DELIVERY.nearKm), freeFrom: num(f.freeFrom, DELIVERY.freeFrom) },
+      loaded: true,
     };
-    load();
-    const t = setInterval(load, 20_000);
-    const vis = () => { if (document.visibilityState === 'visible') load(); };
-    document.addEventListener('visibilitychange', vis);
-    return () => { alive = false; clearInterval(t); document.removeEventListener('visibilitychange', vis); };
-  }, []);
-  return s;
+    subs.forEach((cb) => cb());
+  } catch { /* keep last value */ }
+}
+
+function subscribe(cb: () => void) {
+  subs.add(cb);
+  if (!started) {
+    started = true;
+    void load();
+    setInterval(load, 20_000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void load(); });
+  }
+  return () => { subs.delete(cb); };
+}
+
+/** The owner's switches, opening hours and delivery fees (set in the CRM). One shared request, refreshed every 20 s. */
+export function useOrderStatus(): OrderStatus {
+  return useSyncExternalStore(subscribe, () => state, () => START);
 }

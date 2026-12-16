@@ -1,4 +1,4 @@
-import { deliveryQuote, isOpenNow, mapsLink, priceCart } from '@/lib/pricing';
+import { deliveryQuote, hoursLabel, isOpenNow, mapsLink, priceCart } from '@/lib/pricing';
 import { drivingKm, geocode, haversineKm } from '@/lib/server/geo';
 import { env, paymentsConfigured } from '@/lib/server/env';
 import { cleanPhone, cleanText, clientIp, json, rateLimit } from '@/lib/server/guard';
@@ -35,9 +35,9 @@ export async function POST(req: Request) {
   };
   try { b = await req.json(); } catch { return json({ ok: false, error: 'Bad request.' }, 400); }
 
-  if (!demo && !env.ignoreHours() && !isOpenNow()) return json({ ok: false, code: 'closed', error: 'We are closed right now. Orders are open from 8 AM to 8 PM — please come back then.' }, 409);
+  const status = await getOrderStatus();   // switches, opening hours and delivery fees, as set in the CRM
+  if (!demo && !env.ignoreHours() && !isOpenNow(new Date(), status.hours)) return json({ ok: false, code: 'closed', error: `We are closed right now. Orders are open from ${hoursLabel(status.hours)} — please come back then.` }, 409);
 
-  const status = await getOrderStatus();
   const wantsDelivery = b.type !== 'Pickup';
   if (wantsDelivery && !status.delivery) return json({ ok: false, code: 'paused', error: `Delivery is paused right now.${status.message ? ' ' + status.message : ''}${status.pickup ? ' You can still choose Pickup.' : ''}` }, 409);
   if (!wantsDelivery && !status.pickup) return json({ ok: false, code: 'paused', error: `Pickup orders are paused right now.${status.message ? ' ' + status.message : ''}` }, 409);
@@ -73,7 +73,7 @@ export async function POST(req: Request) {
     } catch { /* lookup unavailable: fall through */ }
     try {
       const { km } = await drivingKm({ lat, lng });
-      const q = deliveryQuote(km, priced.subtotal);
+      const q = deliveryQuote(km, priced.subtotal, status.fees);
       if (!q.deliverable) return json({ ok: false, error: q.message }, 422);
       distanceKm = q.distanceKm; fee = q.fee;
     } catch {

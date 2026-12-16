@@ -1,3 +1,4 @@
+import { HoursText } from '@/components/OpenLive';
 import Link from 'next/link';
 import PageShell from '@/components/PageShell';
 import Topbar from '@/components/Topbar';
@@ -88,7 +89,7 @@ export default async function HomePage() {
           <div className="stat-divider" />
           <div className="stat-block"><span className="sn" data-target="4.4" data-decimal="1">0</span><span className="ss">/ 5</span><p>Google Rating</p></div>
           <div className="stat-divider" />
-          <div className="stat-block"><span className="sn">8AM – 8PM</span><p>Working Hours</p></div>
+          <div className="stat-block"><span className="sn"><HoursText /></span><p>Working Hours</p></div>
         </div>
       </div>
 
@@ -231,7 +232,7 @@ export default async function HomePage() {
             <h2 className="section-title">Visit <span className="gold">Misal Hub</span></h2>
             <p className="seo-lead">
               Misal Hub is a Maharashtrian Misal Pav restaurant on Pleasant Park Road, near Gayatri Dham, in Mira Road East (Mira Bhayandar, Thane) —
-              open every day, 8 AM to 8 PM. Dine in, take away, or get hot misal delivered across Mira Road and Bhayandar.
+              open every day, <HoursText />. Dine in, take away, or get hot misal delivered across Mira Road and Bhayandar.
             </p>
           </div>
           <figure className="shop-photo reveal">

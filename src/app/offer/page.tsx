@@ -63,7 +63,7 @@ export default function OfferPage() {
             <ul className="of-points">
               <li><span aria-hidden="true">✓</span> {P.percent}% off your whole food order</li>
               <li><span aria-hidden="true">✓</span> Same price as our shop, no app markup or platform fee</li>
-              <li><span aria-hidden="true">✓</span> Free delivery from ₹{DELIVERY.freeFrom}. Below that ₹{DELIVERY.nearFee} (to {DELIVERY.nearKm} km) · ₹{DELIVERY.farFee} (to {DELIVERY.maxKm} km)</li>
+              <li><span aria-hidden="true">✓</span> Free delivery from ₹{DELIVERY.freeFrom}. Below that, a small fee by distance, shown before you pay</li>
               <li><span aria-hidden="true">✓</span> Pay online · UPI, cards, net banking</li>
             </ul>
           </div>

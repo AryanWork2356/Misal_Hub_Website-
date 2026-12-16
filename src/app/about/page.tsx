@@ -1,3 +1,4 @@
+import { HoursText } from '@/components/OpenLive';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageShell from '@/components/PageShell';
@@ -81,7 +82,7 @@ export default function AboutPage() {
       <section className="cta-strip">
         <div className="container cta-inner">
           <div>
-            <h3>Come visit us — open daily, 8 AM to 8 PM</h3>
+            <h3>Come visit us — open daily, <HoursText /></h3>
             <p>Shop 2/3, Silver Cassia Apartment, Pleasant Park Road, Mira Road East</p>
           </div>
           <div className="cta-btns">

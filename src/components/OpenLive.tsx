@@ -1,18 +1,32 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { isOpenNow } from '@/lib/hours';
+import { fmtTime, hoursLabel, isOpenNow } from '@/lib/hours';
+import { useOrderStatus } from '@/lib/useOrderStatus';
 
-/** Shop is open 8 AM – 8 PM India time. Starts as "open" on the server, corrected on the client every 30 s. */
+/** Open now, using the opening hours set in the CRM. Starts as "open" on the server, corrected on the client every 30 s. */
 export function useIsOpen() {
+  const { hours } = useOrderStatus();
   const [open, setOpen] = useState(true);
   useEffect(() => {
-    const tick = () => setOpen(isOpenNow());
+    const tick = () => setOpen(isOpenNow(new Date(), hours));
     tick();
     const t = setInterval(tick, 30_000);
     return () => clearInterval(t);
-  }, []);
+  }, [hours]);
   return open;
 }
+
+/** "8 AM – 8 PM", following the CRM's Opens / Closes setting */
+export function HoursText() {
+  const { hours } = useOrderStatus();
+  return <>{hoursLabel(hours)}</>;
+}
+/** "8 AM", the CRM's opening time */
+export function OpensText() {
+  const { hours } = useOrderStatus();
+  return <>{fmtTime(hours.open)}</>;
+}
+
 export function OpenLive() {
   const open = useIsOpen();
   return (

@@ -1,13 +1,27 @@
 import 'server-only';
 import { env } from './env';
 import { crmConfigured } from './crm';
+import { DEFAULT_HOURS, validHhmm, type ShopHours } from '../hours';
+import { DELIVERY, type DeliveryRules } from '../delivery';
 
 /**
  * The owner's manual switch ("Settings" tab in the Google Sheet: Delivery = YES/NO, Pickup = YES/NO, Message).
  * Anything that goes wrong reading it keeps the shop OPEN (a Google hiccup must never block orders).
  * Emergency override without the Sheet: set ORDERS_DELIVERY_PAUSED=1 / ORDERS_PICKUP_PAUSED=1 in Vercel.
  */
-export type OrderStatus = { delivery: boolean; pickup: boolean; message: string; soldOut: Record<string, string> };
+export type OrderStatus = { delivery: boolean; pickup: boolean; message: string; soldOut: Record<string, string>; hours: ShopHours; fees: DeliveryRules };
+
+const fee = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 2000 ? Math.round(v) : fallback);
+
+/** Opening hours and delivery fees as set in the CRM (Settings). Anything missing or odd keeps the built-in value. */
+function rulesFrom(o: { hours?: { open?: unknown; close?: unknown }; deliveryRules?: { maxKm?: unknown; nearFee?: unknown; farFee?: unknown } }) {
+  const h = o.hours ?? {};
+  const hours: ShopHours = validHhmm(h.open) && validHhmm(h.close) ? { open: h.open, close: h.close } : DEFAULT_HOURS;
+  const d = o.deliveryRules ?? {};
+  const maxKm = typeof d.maxKm === 'number' && d.maxKm >= 1 && d.maxKm <= 50 ? d.maxKm : DELIVERY.maxKm;
+  const fees: DeliveryRules = { ...DELIVERY, maxKm, nearFee: fee(d.nearFee, DELIVERY.nearFee), farFee: fee(d.farFee, DELIVERY.farFee) };
+  return { hours, fees };
+}
 
 /** Open/closed switches, message and sold-out dishes as set in the CRM. null = could not reach it right now. */
 async function readCrmOnce(): Promise<OrderStatus | null> {
@@ -16,11 +30,11 @@ async function readCrmOnce(): Promise<OrderStatus | null> {
       headers: { Authorization: `Bearer ${process.env.CRM_SYNC_SECRET}` }, cache: 'no-store', signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) return null;
-    const o = (await res.json()) as { delivery?: boolean; pickup?: boolean; message?: string; soldOut?: string[] };
+    const o = (await res.json()) as { delivery?: boolean; pickup?: boolean; message?: string; soldOut?: string[]; hours?: { open?: unknown; close?: unknown }; deliveryRules?: { maxKm?: unknown; nearFee?: unknown; farFee?: unknown } };
     if (typeof o.delivery !== 'boolean' || typeof o.pickup !== 'boolean') return null;
     const soldOut: Record<string, string> = {};
     for (const id of Array.isArray(o.soldOut) ? o.soldOut : []) soldOut[String(id)] = '';
-    return { delivery: o.delivery, pickup: o.pickup, message: String(o.message || '').slice(0, 160), soldOut };
+    return { delivery: o.delivery, pickup: o.pickup, message: String(o.message || '').slice(0, 160), soldOut, ...rulesFrom(o) };
   } catch { return null; }
 }
 
@@ -40,7 +54,7 @@ export async function getOrderStatus(): Promise<OrderStatus> {
   const forcedDelivery = process.env.ORDERS_DELIVERY_PAUSED !== '1';
   const forcedPickup = process.env.ORDERS_PICKUP_PAUSED !== '1';
   if (!cache || Date.now() - cache.at > TTL) {
-    let v: OrderStatus = { delivery: true, pickup: true, message: '', soldOut: {} };
+    let v: OrderStatus = { delivery: true, pickup: true, message: '', soldOut: {}, hours: DEFAULT_HOURS, fees: DELIVERY };
     const url = env.appsScriptUrl();
     if (crmConfigured()) {
       // The CRM is the control panel once it is linked. The Sheet is NOT asked for open/closed any more: its old "Settings" tab
@@ -58,11 +72,11 @@ export async function getOrderStatus(): Promise<OrderStatus> {
         if (o.ok) {
           const soldOut: Record<string, string> = {};
           for (const x of Array.isArray(o.soldOut) ? o.soldOut : []) if (x?.id) soldOut[String(x.id)] = String(x.note || '').slice(0, 80);
-          v = { delivery: String(o.delivery).toUpperCase() !== 'NO', pickup: String(o.pickup).toUpperCase() !== 'NO', message: String(o.message || '').slice(0, 160), soldOut };
+          v = { delivery: String(o.delivery).toUpperCase() !== 'NO', pickup: String(o.pickup).toUpperCase() !== 'NO', message: String(o.message || '').slice(0, 160), soldOut, hours: DEFAULT_HOURS, fees: DELIVERY };
         }
       } catch { /* keep open */ }
     }
     cache = { at: Date.now(), v };
   }
-  return { delivery: cache.v.delivery && forcedDelivery, pickup: cache.v.pickup && forcedPickup, message: cache.v.message, soldOut: cache.v.soldOut };
+  return { ...cache.v, delivery: cache.v.delivery && forcedDelivery, pickup: cache.v.pickup && forcedPickup };
 }

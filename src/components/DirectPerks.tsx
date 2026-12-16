@@ -21,7 +21,7 @@ const PERKS = [
   {
     short: `Free delivery ${rupee(DELIVERY.freeFrom)}+`,
     title: `Free delivery on ${rupee(DELIVERY.freeFrom)}+`,
-    text: `Free within ${DELIVERY.maxKm} km on food orders of ${rupee(DELIVERY.freeFrom)} or more. Below that it is ${rupee(DELIVERY.nearFee)} or ${rupee(DELIVERY.farFee)}, shown before you pay.`,
+    text: `Free on food orders of ${rupee(DELIVERY.freeFrom)} or more. Below that, a small fee by distance, shown before you pay.`,
     icon: <><circle cx="6" cy="17" r="2.5" /><circle cx="18" cy="17" r="2.5" /><path d="M8.5 17h7M15.5 17l-2-9H11M13.5 8H17l2 6M4 13h6v-3H5z" /></>,
   },
 ];

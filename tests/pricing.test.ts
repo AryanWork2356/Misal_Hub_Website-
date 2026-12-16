@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createHmac } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { dishPhoto } from '@/lib/dishPhoto';
-import { DELIVERY, deliveryQuote, freeDelivery, isOpenNow, priceCart } from '@/lib/pricing';
+import { DELIVERY, deliveryQuote, fmtTime, freeDelivery, hoursLabel, isOpenNow, priceCart } from '@/lib/pricing';
 import { addressQueries } from '@/lib/addressQueries';
 import { verifyPaymentSignature, verifyWebhookSignature } from '@/lib/server/razorpay';
 import { MENU } from '@/data/menu';
@@ -305,5 +305,32 @@ describe('dish pictures', () => {
       return p ? [p.src, p.thumb].filter((f): f is string => !!f && !existsSync(`public${f}`)) : [];
     }));
     expect([...new Set(missing)]).toEqual([]);
+  });
+});
+
+describe('hours and fees set in the CRM', () => {
+  // 21:00 India time = 15:30 UTC
+  const nine_pm = new Date('2026-12-16T15:30:00Z');
+  it('uses the CRM closing time', () => {
+    expect(isOpenNow(nine_pm)).toBe(false);                                   // built-in 8 AM - 8 PM
+    expect(isOpenNow(nine_pm, { open: '08:00', close: '22:00' })).toBe(true);  // CRM says 10 PM
+    expect(isOpenNow(nine_pm, { open: '08:00', close: '21:00' })).toBe(false); // closes exactly at 9 PM
+  });
+  it('handles hours past midnight', () => {
+    expect(isOpenNow(nine_pm, { open: '18:00', close: '02:00' })).toBe(true);
+    expect(isOpenNow(new Date('2026-12-16T06:30:00Z'), { open: '18:00', close: '02:00' })).toBe(false); // noon
+  });
+  it('formats times', () => {
+    expect(hoursLabel({ open: '08:00', close: '22:30' })).toBe('8 AM – 10:30 PM');
+    expect(fmtTime('12:00')).toBe('12 PM');
+    expect(fmtTime('00:15')).toBe('12:15 AM');
+  });
+  it('uses the CRM delivery fees and range', () => {
+    const rules = { ...DELIVERY, nearFee: 1, farFee: 80, maxKm: 5 };
+    expect(deliveryQuote(0.8, 100, rules).fee).toBe(1);
+    expect(deliveryQuote(2, 100, rules).fee).toBe(80);
+    expect(deliveryQuote(6, 100, { ...rules, maxKm: 7 }).deliverable).toBe(true);
+    expect(deliveryQuote(6, 100, rules).deliverable).toBe(false);
+    expect(deliveryQuote(0.8, 600, rules).fee).toBe(0);
   });
 });
