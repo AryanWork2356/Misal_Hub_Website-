@@ -106,7 +106,8 @@ export async function drivingKm(to: LatLng): Promise<{ km: number; source: 'goog
       });
       const m = j.routes?.[0]?.distanceMeters;
       if (typeof m === 'number') return { km: m / 1000, source: 'google' };
-    } catch { /* fall through */ }
+      console.error('[routes] Google answered without a distance, using the fallback');
+    } catch (e) { console.error('[routes] Google Routes failed, using the fallback:', (e as Error).message); }
   }
   try {
     const j = await getJson(`https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=false`, { headers: OSM_HEADERS });
