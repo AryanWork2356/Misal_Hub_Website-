@@ -442,7 +442,11 @@ function orderProgress_(d) {
     sh.getRange(row, 26).setValue(next === 'Delivered' || next === 'Cancelled' ? new Date() : '');
   }
   var mins = Number(d.etaMin);
-  if (mins > 0 && !sh.getRange(row, 23).getValue()) {
+  var setMins = Number(d.etaSetMin); // staff changed the time in the CRM on purpose ("ready in 15 min", "+5 min"): restart the countdown
+  if (setMins > 0) {
+    sh.getRange(row, 23).setValue(setMins).setBackground(null).clearNote();
+    sh.getRange(row, 24).setValue(new Date());
+  } else if (mins > 0 && !sh.getRange(row, 23).getValue()) {
     sh.getRange(row, 23).setValue(mins).setBackground(null).clearNote();
     sh.getRange(row, 24).setValue(new Date());
   }
