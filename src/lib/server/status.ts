@@ -9,11 +9,11 @@ import { crmConfigured } from './crm';
  */
 export type OrderStatus = { delivery: boolean; pickup: boolean; message: string; soldOut: Record<string, string> };
 
-/** Open/closed switches, message and sold-out dishes as set in the CRM. null = could not reach it (the Sheet answers instead). */
-async function readCrm(): Promise<OrderStatus | null> {
+/** Open/closed switches, message and sold-out dishes as set in the CRM. null = could not reach it right now. */
+async function readCrmOnce(): Promise<OrderStatus | null> {
   try {
     const res = await fetch(`${process.env.CRM_URL!.replace(/\/+$/, '')}/api/integration/status`, {
-      headers: { Authorization: `Bearer ${process.env.CRM_SYNC_SECRET}` }, cache: 'no-store', signal: AbortSignal.timeout(4000),
+      headers: { Authorization: `Bearer ${process.env.CRM_SYNC_SECRET}` }, cache: 'no-store', signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) return null;
     const o = (await res.json()) as { delivery?: boolean; pickup?: boolean; message?: string; soldOut?: string[] };
@@ -24,8 +24,17 @@ async function readCrm(): Promise<OrderStatus | null> {
   } catch { return null; }
 }
 
+/** One quick retry, because a single failed call (a cold start, a network blip) must never flip the shop to "closed". */
+async function readCrm(): Promise<OrderStatus | null> {
+  return (await readCrmOnce()) ?? (await readCrmOnce());
+}
+
+/** The last answer the CRM gave on this server, kept so a hiccup keeps showing what the owner last chose. */
+let lastGood: { at: number; v: OrderStatus } | null = null;
+const STALE_OK_MS = 30 * 60_000;
+
 let cache: { at: number; v: OrderStatus } | null = null;
-const TTL = 15_000;
+const TTL = 5_000;
 
 export async function getOrderStatus(): Promise<OrderStatus> {
   const forcedDelivery = process.env.ORDERS_DELIVERY_PAUSED !== '1';
@@ -33,9 +42,14 @@ export async function getOrderStatus(): Promise<OrderStatus> {
   if (!cache || Date.now() - cache.at > TTL) {
     let v: OrderStatus = { delivery: true, pickup: true, message: '', soldOut: {} };
     const url = env.appsScriptUrl();
-    const fromCrm = crmConfigured() ? await readCrm() : null;   // the CRM is the control panel once it is linked
-    if (fromCrm) v = fromCrm;
-    else if (url) {
+    if (crmConfigured()) {
+      // The CRM is the control panel once it is linked. The Sheet is NOT asked for open/closed any more: its old "Settings" tab
+      // may still say NO, and falling back to it made the shop flip to "closed" whenever one call to the CRM failed.
+      const fromCrm = await readCrm();
+      if (fromCrm) { v = fromCrm; lastGood = { at: Date.now(), v: fromCrm }; }
+      else if (lastGood && Date.now() - lastGood.at < STALE_OK_MS) v = lastGood.v;   // keep what the owner last chose
+      // else: no answer and nothing remembered -> stay open (an outage must not block orders; the paid order still reaches the Sheet and e-mail)
+    } else if (url) {
       try {
         const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=status&secret=${encodeURIComponent(env.appsScriptSecret())}`, {
           redirect: 'follow', cache: 'no-store', signal: AbortSignal.timeout(5000),
