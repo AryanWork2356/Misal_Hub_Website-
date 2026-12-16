@@ -4,11 +4,11 @@ import { env } from '@/lib/server/env';
 import { shopPoint } from '@/lib/server/geo';
 
 /**
- * POST { q, token } -> { suggestions: string[] }: street / area suggestions while the customer types (Google Places Autocomplete, new).
+ * POST { q, token } -> { suggestions: string[], items: { text, id }[] }: street / area suggestions while the customer types (Google Places Autocomplete, new).
  * Kept small on purpose: 4+ letters, a short wait on the page between calls, a per-visitor limit here, and a small memory of recent
  * answers, so the Google bill stays close to nothing for one shop. A failure just returns no suggestions: typing still works.
  */
-const recent = new Map<string, { at: number; v: string[] }>();
+const recent = new Map<string, { at: number; v: { text: string; id: string }[] }>();
 const KEEP_MS = 10 * 60_000;
 
 export async function POST(req: Request) {
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   if (q.length < 4 || !key) return json({ suggestions: [] });
 
   const hit = recent.get(q.toLowerCase());
-  if (hit && Date.now() - hit.at < KEEP_MS) return json({ suggestions: hit.v });
+  if (hit && Date.now() - hit.at < KEEP_MS) return json({ suggestions: hit.v.map((s) => s.text), items: hit.v });
 
   try {
     const shop = shopPoint();
@@ -36,11 +36,13 @@ export async function POST(req: Request) {
       cache: 'no-store', signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) { console.error('[suggest] Google refused:', res.status, (await res.text()).replace(/\s+/g, ' ').slice(0, 200)); return json({ suggestions: [] }); }
-    const j = (await res.json()) as { suggestions?: { placePrediction?: { text?: { text?: string } } }[] };
-    const out = (j.suggestions || []).map((s) => s.placePrediction?.text?.text?.trim() || '').filter(Boolean).slice(0, 5);
+    const j = (await res.json()) as { suggestions?: { placePrediction?: { placeId?: string; text?: { text?: string } } }[] };
+    const items = (j.suggestions || [])
+      .map((s) => ({ text: s.placePrediction?.text?.text?.trim() || '', id: s.placePrediction?.placeId || '' }))
+      .filter((s) => s.text).slice(0, 5);
     if (recent.size > 300) recent.clear();
-    recent.set(q.toLowerCase(), { at: Date.now(), v: out });
-    return json({ suggestions: out });
+    recent.set(q.toLowerCase(), { at: Date.now(), v: items });
+    return json({ suggestions: items.map((s) => s.text), items });
   } catch (e) {
     console.error('[suggest] failed:', (e as Error).message);
     return json({ suggestions: [] });

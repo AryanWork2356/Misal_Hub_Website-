@@ -69,6 +69,33 @@ export async function geocode(address: string): Promise<GeocodedAddress | null> 
   }
   return null;
 }
+/**
+ * The exact spot of a place the customer picked from the suggestions (Google Place Details, new). Used instead of
+ * re-reading the typed text, so the same pick always gives the same distance. Remembered for a day: places do not move.
+ */
+const placeCache = new Map<string, { at: number; v: Geocoded }>();
+export async function placePoint(placeId: string, sessionToken?: string): Promise<Geocoded | null> {
+  const key = env.googleKey();
+  if (!key || !/^[A-Za-z0-9_-]{10,300}$/.test(placeId)) return null;
+  const hit = placeCache.get(placeId);
+  if (hit && Date.now() - hit.at < 24 * 3600_000) return hit.v;
+  try {
+    const qs = sessionToken ? '?' + new URLSearchParams({ sessionToken }) : '';
+    const j = await getJson(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}${qs}`, {
+      headers: { 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': 'location,formattedAddress' },
+    });
+    const lat = j.location?.latitude, lng = j.location?.longitude;
+    if (typeof lat !== 'number' || typeof lng !== 'number') return null;
+    const v = { lat, lng, label: j.formattedAddress || '' };
+    if (placeCache.size > 500) placeCache.clear();
+    placeCache.set(placeId, { at: Date.now(), v });
+    return v;
+  } catch (e) {
+    console.error('[place] details failed, using the typed address instead:', (e as Error).message);
+    return null;
+  }
+}
+
 /** Coordinates -> a readable address (for "use my location"). */
 export async function reverseGeocode(p: LatLng): Promise<string> {
   try {

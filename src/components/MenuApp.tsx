@@ -232,11 +232,14 @@ export default function MenuApp() {
   /* address boxes (flat / building, street + Google suggestions); the helpers sit with the delivery check below */
   const [flat, setFlat] = useState('');
   const [street, setStreet] = useState('');
-  const [sugg, setSugg] = useState<string[]>([]);
+  const [sugg, setSugg] = useState<{ text: string; id: string }[]>([]);
   const [suggOpen, setSuggOpen] = useState(false);
   const suggToken = useRef('');
   const suggTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const suggCalls = useRef(0);
+  const suggSeq = useRef(0);   // only the answer to the latest typing is shown (a slow older answer is ignored)
+  const picked = useRef<{ text: string; id: string; token: string } | null>(null);   // the suggestion the customer chose
+  const recheck = useRef(false);   // a remembered address is measured again, never shown with an old saved distance
 
   /* ---------- remembered customer details ---------- */
   useEffect(() => {
@@ -248,9 +251,7 @@ export default function MenuApp() {
         const el = f.elements.namedItem(k) as HTMLInputElement | null;
         if (el && saved[k]) el.value = saved[k];
       });
-      if (typeof saved.address === 'string' && saved.address) { setStreet(saved.address); }   // remembered address shows in the street box
-      const q = saved.quote;
-      if (q && typeof q.lat === 'number' && typeof q.lng === 'number' && q.address && q.address === saved.address) setQuote(q);   // delivery already checked last time
+      if (typeof saved.address === 'string' && saved.address) { setStreet(saved.address); recheck.current = saved.type !== 'Pickup'; }   // remembered address shows in the street box and is measured again
       if (saved.type === 'Pickup') setType('Pickup');
     } catch { /* ignore */ }
   }, []);
@@ -305,20 +306,28 @@ export default function MenuApp() {
   const fullAddress = [flat.trim(), street.trim()].filter(Boolean).join(', ');
   function onStreetInput(v: string) {
     setStreet(v); if (quote) setQuote(null); setQuoteError('');
+    picked.current = null;   // the text changed, so the chosen place no longer applies
     if (suggTimer.current) clearTimeout(suggTimer.current);
-    if (v.trim().length < 4 || suggCalls.current >= 8) { setSugg([]); return; }   // a handful of lookups per address keeps the Google bill tiny
+    const seq = ++suggSeq.current;
+    if (v.trim().length < 4) { setSugg([]); if (!v.trim()) suggCalls.current = 0; return; }
+    if (suggCalls.current >= 30) return;   // generous, but still a cap per address so a bot cannot run up the Google bill
     suggTimer.current = setTimeout(async () => {
       try {
         if (!suggToken.current) suggToken.current = (crypto.randomUUID?.() ?? String(Math.random()).slice(2) + Date.now()).replace(/[^a-zA-Z0-9-]/g, '');
         suggCalls.current += 1;
         const r = await fetch('/api/places/suggest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: v, token: suggToken.current }) });
         const j = await r.json();
-        setSugg(Array.isArray(j.suggestions) ? j.suggestions : []); setSuggOpen(true);
-      } catch { setSugg([]); }
-    }, 450);
+        if (seq !== suggSeq.current) return;   // the customer kept typing: a newer answer is on its way
+        const items: { text: string; id: string }[] = Array.isArray(j.items) ? j.items
+          : Array.isArray(j.suggestions) ? j.suggestions.map((t: string) => ({ text: t, id: '' })) : [];
+        setSugg(items); setSuggOpen(items.length > 0);
+      } catch { if (seq === suggSeq.current) setSugg([]); }
+    }, 350);
   }
-  function pickSuggestion(text: string) {
-    setStreet(text); setSugg([]); setSuggOpen(false); if (quote) setQuote(null); setQuoteError('');
+  function pickSuggestion(s: { text: string; id: string }) {
+    suggSeq.current++;   // ignore any answer still on its way
+    setStreet(s.text); setSugg([]); setSuggOpen(false); if (quote) setQuote(null); setQuoteError('');
+    picked.current = s.id ? { text: s.text, id: s.id, token: suggToken.current } : null;
     suggToken.current = ''; suggCalls.current = 0;
   }
 
@@ -330,7 +339,10 @@ export default function MenuApp() {
     try {
       const res = await fetch('/api/delivery/quote', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...(coords ?? { address }), subtotal: sum }),
+        body: JSON.stringify({
+          ...(coords ?? { address, ...(picked.current && picked.current.text === street.trim() ? { placeId: picked.current.id, token: picked.current.token } : {}) }),
+          subtotal: sum,
+        }),
       });
       const j = await res.json();
       if (!j.ok) { setQuote(null); setQuoteError(j.error || 'Could not check delivery.'); return; }
@@ -344,6 +356,13 @@ export default function MenuApp() {
       setQuoting(false);
     }
   }
+
+  useEffect(() => {
+    if (!recheck.current || !street || type !== 'Delivery' || !ost.delivery) return;
+    recheck.current = false;
+    const t = setTimeout(() => void checkDelivery(), 50);   // after the hidden address box has the restored text
+    return () => clearTimeout(t);
+  }, [street, type, ost.delivery]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function useMyLocation() {
     if (!navigator.geolocation) { setQuoteError('Your browser cannot share location. Please type your address instead.'); return; }
@@ -842,7 +861,7 @@ export default function MenuApp() {
                 {suggOpen && sugg.length > 0 && (
                   <ul className="addr-suggest" id="street-suggest" role="listbox">
                     {sugg.map((t) => (
-                      <li key={t} role="option" aria-selected="false" onMouseDown={(e) => { e.preventDefault(); pickSuggestion(t); }}>{t}</li>
+                      <li key={t.id || t.text} role="option" aria-selected="false" onMouseDown={(e) => { e.preventDefault(); pickSuggestion(t); }}>{t.text}</li>
                     ))}
                   </ul>
                 )}

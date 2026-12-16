@@ -364,6 +364,24 @@ function settingsSheet_() {
   return sh;
 }
 
+/**
+ * The CRM (app.misalhub.com) is in charge of opening and closing the website. Each time someone changes it there,
+ * the CRM sends the new values here so this Settings tab shows the same thing, as the record.
+ */
+function settingsMirror_(d) {
+  var sh = settingsSheet_();
+  var num = function (v) { return typeof v === 'number' && v > 0 ? v : ''; };
+  sh.getRange('B2').setValue(d.delivery ? 'YES' : 'NO');
+  sh.getRange('B3').setValue(d.pickup ? 'YES' : 'NO');
+  sh.getRange('B4').setValue(String(d.message || '').slice(0, 200));
+  sh.getRange('B5').setValue(num(d.etaDeliveryMin));
+  sh.getRange('B6').setValue(num(d.etaPickupMin));
+  sh.getRange('A8').setValue('Controlled from the CRM (app.misalhub.com > Orders > Website ordering). Changing the values here does NOT open or close the website. Last copied from the CRM: ' +
+    Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd MMM yyyy, hh:mm a'));
+  sh.getRange('A8').setFontStyle('italic').setFontColor('#9a3412');
+  return { ok: true };
+}
+
 /** Website asks: GET <web app url>?action=status&secret=...  -> {ok, delivery, pickup, message} */
 function doGet(e) {
   try {
@@ -390,6 +408,7 @@ function doPost(e) {
     if (data.action === 'order_created') return out_(orderCreated_(data));
     if (data.action === 'order_paid') return out_(orderPaid_(data));
     if (data.action === 'order_progress') return out_(orderProgress_(data));
+    if (data.action === 'settings_mirror') return out_(settingsMirror_(data));
     if (data.action === 'promo_check') { var by = promoUsedBy_(data.phone, data.code, data.email, data.device); return out_({ ok: true, used: !!by, by: by }); }
     if (data.action === 'franchise') return out_(franchise_(data));
     if (data.action === 'bulk') return out_(bulk_(data));
