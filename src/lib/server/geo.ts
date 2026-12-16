@@ -21,7 +21,12 @@ const OSM_HEADERS = { 'User-Agent': 'MisalHubWebsite/1.0 (contact: misalhub@gmai
 
 async function getJson(url: string, init?: RequestInit) {
   const res = await fetch(url, { ...init, cache: 'no-store', signal: AbortSignal.timeout(9000) });
-  if (!res.ok) throw new Error(`HTTP ${res.status} from ${new URL(url).host}`);
+  if (!res.ok) {
+    // Google explains a refusal in the body (for example "API not enabled" or "key restricted"): keep a short piece for the log.
+    let why = '';
+    try { why = (await res.text()).replace(/\s+/g, ' ').slice(0, 220); } catch { /* ignore */ }
+    throw new Error(`HTTP ${res.status} from ${new URL(url).host}${why ? ': ' + why : ''}`);
+  }
   return res.json();
 }
 

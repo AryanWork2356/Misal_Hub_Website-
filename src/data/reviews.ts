@@ -23,7 +23,7 @@ export const REVIEWS: Review[] = [
 ];
 
 /** Layout preview only — NOT real customer reviews. Turn off before launch. */
-export const SHOW_SAMPLE_REVIEWS = true;
+export const SHOW_SAMPLE_REVIEWS = false;
 export const SAMPLE_REVIEWS: Review[] = [
   { name: 'Sample Reviewer A', stars: 5, when: '2 weeks ago', text: 'The misal has real depth of flavour, and the tari on the side lets you pick your own heat. Pav was soft and buttery. Easily my go-to for breakfast.' },
   { name: 'Sample Reviewer B', stars: 5, when: '1 month ago', text: 'Ordered the Misal Thali for the whole family. Generous portions, everything was piping hot and the sweet at the end was a lovely touch.' },
