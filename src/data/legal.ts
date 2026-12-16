@@ -106,18 +106,17 @@ export const LEGAL: LegalDoc[] = [
     slug: 'delivery-policy',
     title: 'Delivery', accent: 'Policy',
     sub: 'Where we deliver, what it costs and how long it takes',
-    description: 'Misal Hub delivery policy for Mira Road and Bhayandar: delivery area up to 5 km, delivery charges and timings.',
+    description: 'Misal Hub delivery policy for Mira Road and Bhayandar: delivery area, delivery charges and timings.',
     blocks: [
-      { h: 'Delivery area', p: ['We deliver from our shop in Mira Road East up to 5 km by road. You can check your address on the Menu page before paying; if it is outside the area, the site will tell you. You can also choose Pickup and collect from the shop.'] },
+      { h: 'Delivery area', p: ['We deliver from our shop in Mira Road East to nearby areas by road (the current range is shown on the Menu page). You can check your address on the Menu page before paying; if it is outside the area, the site will tell you. You can also choose Pickup and collect from the shop.'] },
       { h: 'Delivery charges', ul: [
-        'Free delivery (within 5 km) when your food total is ₹500 or more, counted before any offer discount.',
-        'Below ₹500: ₹50 for addresses up to 1 km from our shop.',
-        'Below ₹500: ₹80 for addresses beyond 1 km, up to 5 km.',
+        'Free delivery (within our delivery area) when your food total is ₹500 or more, counted before any offer discount.',
+        'Below ₹500: a small delivery charge based on distance, one rate up to 1 km from our shop and another beyond it. The current rates are shown on the Menu page.',
         'The exact charge is shown before you pay.',
         'Distance is measured by road from our shop to your address.',
       ] },
       { h: 'Timings', ul: [
-        'Orders are accepted from 8:00 AM to 8:00 PM, every day (India time).',
+        'Orders are accepted during our opening hours, every day (India time). The current hours are shown at the top of every page.',
         'On some days we may pause delivery or pickup (for example when the shop is closed). The website then shows that clearly and does not take orders for that option.',
         'Delivery usually takes about 30 to 45 minutes, depending on distance, weather, traffic and how busy we are. This is an estimate, not a guarantee.',
       ] },

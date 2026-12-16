@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { BESTSELLERS, MENU, type Item } from '@/data/menu';
 import { getLenis } from '@/lib/lenis';
 import { cartServerSnapshot, cartSnapshot, parseCart, subscribeCart, writeCart, type Cart } from '@/lib/cart';
-import { SHOP, deliveryQuote, fmtTime, freeDelivery, hasModePrice, hoursLabel, isOpenNow, rupee, unitPrice, type Mode } from '@/lib/pricing';
+import { SHOP, deliveryQuote, fmtTime, freeDelivery, hasModePrice, hoursLabel, isOpenNow, livePrice, rupee, type Mode } from '@/lib/pricing';
 import { deviceToken, keepDevice, markOfferUsed, offerUsedHere, useOfferUsed } from '@/lib/deviceStore';
 import FreeDeliveryBar from './FreeDeliveryBar';
 import { DirectStrip } from './DirectPerks';
@@ -124,13 +124,13 @@ export default function MenuApp() {
 
   const change = useCallback((key: string, delta: number) => {
     const r = parseKey(key);
-    if (!r || unitPrice(r.it, r.m) == null) return;
+    if (!r || livePrice(r.it, r.m, ost.prices) == null) return;
     const current = parseCart(cartSnapshot());
     const n = Math.max(0, Math.min(50, (current[key] || 0) + delta));
     const next: Cart = { ...current };
     if (n) next[key] = n; else delete next[key];
     writeCart(next);
-  }, []);
+  }, [ost.prices]);
 
   /* ---------- visible menu ---------- */
   const cats = useMemo(() => {
@@ -151,12 +151,12 @@ export default function MenuApp() {
     Object.keys(cart).forEach((key) => {
       const r = parseKey(key);
       if (!r || !cart[key]) return;
-      const price = unitPrice(r.it, r.m);
+      const price = livePrice(r.it, r.m, ost.prices);
       if (price == null) return;
       out.push({ key, it: r.it, m: r.m, qty: cart[key], price });
     });
     return { lines: out, count: out.reduce((a, l) => a + l.qty, 0), sum: out.reduce((a, l) => a + l.qty * l.price, 0) };
-  }, [cart]);
+  }, [cart, ost.prices]);
 
   /* delivery fee follows the cart total live (distance comes from the one address check) */
   const dq = type === 'Delivery' && quote ? deliveryQuote(quote.distanceKm, sum, ost.fees) : null;
@@ -574,7 +574,7 @@ export default function MenuApp() {
             <div className="cat-head"><h2 id="feat-title">Best Sellers</h2><p>The plates people come back for.</p></div>
             <div className="feat-row" data-lenis-prevent-horizontal="">
               {BESTSELLERS.map((id) => BY_ID[id]).filter((it) => it && hasModePrice(it, mode)).map((it) => {
-                const p = unitPrice(it, mode);
+                const p = livePrice(it, mode, ost.prices);
                 const key = keyOf(it, mode);
                 const qty = cart[key] || 0;
                 if (p == null) return null;
@@ -605,7 +605,7 @@ export default function MenuApp() {
             <div className="cat-head"><h2>{cat.name}</h2><p>{cat.blurb}</p></div>
             <div className="item-grid">
               {cat.items.map((it) => {
-                const p = unitPrice(it, mode);
+                const p = livePrice(it, mode, ost.prices);
                 const note = mode === 'jain' && it.jn ? it.jn : it.note || '';
                 const key = keyOf(it, mode);
                 const qty = cart[key] || 0;
@@ -718,7 +718,7 @@ export default function MenuApp() {
                 <div className="pop-list">
                   {BESTSELLERS.map((id) => BY_ID[id]).filter(Boolean).slice(0, 4).map((it) => (
                     <button type="button" key={it.id} className="pop" onClick={() => change(keyOf(it, 'regular'), 1)}>
-                      <Thumb item={it} /><span><b>{it.name}</b><small>{rupee(it.p ?? 0)}</small></span><em>+</em>
+                      <Thumb item={it} /><span><b>{it.name}</b><small>{rupee(livePrice(it, 'regular', ost.prices) ?? 0)}</small></span><em>+</em>
                     </button>
                   ))}
                 </div>
@@ -762,7 +762,7 @@ export default function MenuApp() {
                       {addons.filter((it) => !(it.id in ost.soldOut)).map((it) => (
                         <button type="button" key={it.id} className="addon-chip" onClick={() => change(keyOf(it, 'regular'), 1)} aria-label={`Add ${it.name}`}>
                           <Thumb item={it} />
-                          <span><b>{it.name}</b><small>{rupee(it.p ?? 0)}</small></span>
+                          <span><b>{it.name}</b><small>{rupee(livePrice(it, 'regular', ost.prices) ?? 0)}</small></span>
                           <em>+</em>
                         </button>
                       ))}
@@ -838,12 +838,12 @@ export default function MenuApp() {
               <label className={`otype-card${type === 'Delivery' ? ' on' : ''}`}>
                 <input type="radio" name="type" value="Delivery" checked={type === 'Delivery'} disabled={!ost.delivery} onChange={() => setType('Delivery')} />
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
-                <b>Delivery</b><small>{ost.delivery ? 'To your door' : 'Closed today'}</small>
+                <b>Delivery</b><small>{ost.delivery ? (ost.etaDeliveryMin ? `At your door in about ${ost.etaDeliveryMin} min` : 'To your door') : 'Closed today'}</small>
               </label>
               <label className={`otype-card${type === 'Pickup' ? ' on' : ''}`}>
                 <input type="radio" name="type" value="Pickup" checked={type === 'Pickup'} disabled={!ost.pickup} onChange={() => setType('Pickup')} />
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>
-                <b>Pickup</b><small>{ost.pickup ? 'From our shop' : 'Closed today'}</small>
+                <b>Pickup</b><small>{ost.pickup ? (ost.etaPickupMin ? `Ready in about ${ost.etaPickupMin} min` : 'From our shop') : 'Closed today'}</small>
               </label>
             </div>
 

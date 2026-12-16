@@ -1,3 +1,4 @@
+import { LivePrice } from '@/components/LivePrice';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageShell from '@/components/PageShell';
@@ -120,7 +121,7 @@ export default function OfferPage() {
                   <div className="of-pick-body">
                     <h3>{it.name}</h3>
                     {it.note && <p>{it.note}</p>}
-                    <div className="of-pick-foot"><b>₹{it.p}</b><span>Order with {P.percent}% off →</span></div>
+                    <div className="of-pick-foot"><b><LivePrice id={it.id} p={it.p} /></b><span>Order with {P.percent}% off →</span></div>
                   </div>
                 </Link>
               );

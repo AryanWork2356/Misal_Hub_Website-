@@ -334,3 +334,17 @@ describe('hours and fees set in the CRM', () => {
     expect(deliveryQuote(0.8, 600, rules).fee).toBe(0);
   });
 });
+
+describe('prices set in the CRM', () => {
+  const misal = MENU.flatMap((c) => c.items).find((i) => i.p != null && i.j != null)!;
+  it('charges the CRM regular price and keeps the website Jain price', () => {
+    const r = priceCart([{ id: misal.id, mode: 'regular', qty: 2 }, { id: misal.id, mode: 'jain', qty: 1 }], { [misal.id]: 999 });
+    expect(r.ok && r.lines.find((l) => l.mode === 'regular')!.unit).toBe(999);
+    expect(r.ok && r.lines.find((l) => l.mode === 'jain')!.unit).toBe(misal.j);
+    expect(r.ok && r.subtotal).toBe(999 * 2 + (misal.j as number));
+  });
+  it('falls back to the website price when the CRM has none', () => {
+    const r = priceCart([{ id: misal.id, mode: 'regular', qty: 1 }], {});
+    expect(r.ok && r.subtotal).toBe(misal.p);
+  });
+});

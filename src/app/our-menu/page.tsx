@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Yatra_One } from 'next/font/google';
 import PageShell from '@/components/PageShell';
+import { LivePrice } from '@/components/LivePrice';
 import Topbar from '@/components/Topbar';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -42,7 +43,6 @@ const MARATHI: Record<string, string> = {
 
 /* Yatra One shows joined letters (म्ब, श्त) with a loose halant under lang="mr"; lang="hi" shapes them properly. */
 const script = (t: string) => (t.includes('्') ? 'hi' : 'mr');
-const money = (p: number | null) => (p == null ? 'Seasonal' : `₹${p}`);
 const orderLink = (it: Item) => `/menu#item-${it.id}`;
 
 function iconFor(it: Item, cat: string): IconKind {
@@ -91,7 +91,7 @@ function List({ items, cat, wide = false }: { items: Item[]; cat: string; wide?:
               <span className={m.top}>
                 <span className={j.name}>{it.name}</span>
                 <span className={j.leader} aria-hidden="true" />
-                <span className={`${j.price} ${it.p == null ? m.season : ''}`}>{money(it.p)}</span>
+                <span className={`${j.price} ${it.p == null ? m.season : ''}`}>{<LivePrice id={it.id} p={it.p} empty="Seasonal" />}</span>
               </span>
               {it.note && <span className={m.note}>{it.note}</span>}
             </span>
@@ -133,7 +133,7 @@ export default function OurMenuPage() {
             <div className={m.heroPlate}>
               <Rangoli className={m.plateMotif} />
               <img src="/images/menu/shop/misal-thali-round.jpg" alt={`${heroThali.name} with misal, rassa, pav, chaas and sweet`} width={800} height={800} fetchPriority="high" />
-              <p className={m.plateTag}><span>{heroThali.name}</span><strong>{money(heroThali.p)}</strong></p>
+              <p className={m.plateTag}><span>{heroThali.name}</span><strong>{<LivePrice id={heroThali.id} p={heroThali.p} empty="Seasonal" />}</strong></p>
               <p className={`${j.seal} ${m.seal}`}><span>Since</span><strong>2015</strong></p>
             </div>
           </div>
@@ -162,7 +162,7 @@ export default function OurMenuPage() {
                     <span className={m.starBody}>
                       <h3>{it.name}</h3>
                       <span className={m.note}>{it.note}</span>
-                      <span className={m.starFoot}><strong>{money(it.p)}</strong><em>Order</em></span>
+                      <span className={m.starFoot}><strong>{<LivePrice id={it.id} p={it.p} empty="Seasonal" />}</strong><em>Order</em></span>
                     </span>
                   </Link>
                 </li>
@@ -201,7 +201,7 @@ export default function OurMenuPage() {
                   {(chulha.note ?? '').replace(/\.$/, '').split(', ').map((x) => <li key={x}>{x}</li>)}
                 </ul>
                 <div className={m.feastFoot}>
-                  <strong>{money(chulha.p)}</strong>
+                  <strong>{<LivePrice id={chulha.id} p={chulha.p} empty="Seasonal" />}</strong>
                   <Link className={j.primary} href={orderLink(chulha)}>Order the feast</Link>
                 </div>
               </div>
@@ -219,7 +219,7 @@ export default function OurMenuPage() {
                   <Picture item={it} cat="thali" className={m.thaliPhoto} />
                   <div className={m.thaliBody}>
                     <h3>{it.name}</h3>
-                    <span className={j.tag}>{money(it.p)}</span>
+                    <span className={j.tag}>{<LivePrice id={it.id} p={it.p} empty="Seasonal" />}</span>
                     <p>{it.note}</p>
                     <Link href={orderLink(it)} className={m.pill}>Order this thali</Link>
                   </div>
@@ -238,7 +238,7 @@ export default function OurMenuPage() {
                 <li key={it.id} className={`${m.combo} reveal`}>
                   <h3>{it.name}</h3>
                   <ul>{(it.note ?? '').replace(/\.$/, '').split(' + ').map((x) => <li key={x}>{x}</li>)}</ul>
-                  <div><strong>{money(it.p)}</strong><Link href={orderLink(it)} className={m.pill}>Order</Link></div>
+                  <div><strong>{<LivePrice id={it.id} p={it.p} empty="Seasonal" />}</strong><Link href={orderLink(it)} className={m.pill}>Order</Link></div>
                 </li>
               ))}
             </ul>
@@ -285,7 +285,7 @@ export default function OurMenuPage() {
                   <Link href={orderLink(it)}>
                     <Picture item={it} cat="beverages" className={m.drinkPhoto} small />
                     <span className={m.drinkName}>{it.name}</span>
-                    <span className={`${m.drinkPrice} ${it.p == null ? m.season : ''}`}>{money(it.p)}</span>
+                    <span className={`${m.drinkPrice} ${it.p == null ? m.season : ''}`}>{<LivePrice id={it.id} p={it.p} empty="Seasonal" />}</span>
                   </Link>
                 </li>
               ))}
@@ -293,7 +293,7 @@ export default function OurMenuPage() {
 
             <div id="extras" className={`${m.extras} reveal`}>
               <h3>Extras</h3>
-              <ul>{category('extras').items.map((it) => <li key={it.id}><Link href={orderLink(it)}><span>{it.name}</span><strong>{money(it.p)}</strong></Link></li>)}</ul>
+              <ul>{category('extras').items.map((it) => <li key={it.id}><Link href={orderLink(it)}><span>{it.name}</span><strong>{<LivePrice id={it.id} p={it.p} empty="Seasonal" />}</strong></Link></li>)}</ul>
             </div>
           </div>
         </section>

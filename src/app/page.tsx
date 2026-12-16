@@ -1,4 +1,5 @@
 import { HoursText } from '@/components/OpenLive';
+import { LivePrice } from '@/components/LivePrice';
 import Link from 'next/link';
 import PageShell from '@/components/PageShell';
 import Topbar from '@/components/Topbar';
@@ -115,7 +116,7 @@ export default async function HomePage() {
                   </div>
                   <div className="hs-info">
                     <h3>{it.name}</h3>
-                    <span className="hs-price">{it.p != null ? `₹${it.p}` : ''}</span>
+                    <span className="hs-price"><LivePrice id={it.id} p={it.p} /></span>
                   </div>
                   <span className="hs-order">Order this →</span>
                 </Link>

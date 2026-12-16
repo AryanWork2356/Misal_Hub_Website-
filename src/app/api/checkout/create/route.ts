@@ -42,7 +42,7 @@ export async function POST(req: Request) {
   if (wantsDelivery && !status.delivery) return json({ ok: false, code: 'paused', error: `Delivery is paused right now.${status.message ? ' ' + status.message : ''}${status.pickup ? ' You can still choose Pickup.' : ''}` }, 409);
   if (!wantsDelivery && !status.pickup) return json({ ok: false, code: 'paused', error: `Pickup orders are paused right now.${status.message ? ' ' + status.message : ''}` }, 409);
 
-  const priced = priceCart(b.items);
+  const priced = priceCart(b.items, status.prices);   // the CRM's current prices
   if (!priced.ok) return json({ ok: false, error: priced.error }, 400);
   const gone = priced.lines.filter((l) => l.id in status.soldOut);
   if (gone.length) return json({ ok: false, code: 'soldout', ids: gone.map((l) => l.id), error: `Sorry, ${gone.map((l) => l.name).join(', ')} ${gone.length > 1 ? 'are' : 'is'} out of stock right now. Please remove ${gone.length > 1 ? 'them' : 'it'} from your order.` }, 409);

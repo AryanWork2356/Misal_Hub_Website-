@@ -9,7 +9,24 @@ import { DELIVERY, type DeliveryRules } from '../delivery';
  * Anything that goes wrong reading it keeps the shop OPEN (a Google hiccup must never block orders).
  * Emergency override without the Sheet: set ORDERS_DELIVERY_PAUSED=1 / ORDERS_PICKUP_PAUSED=1 in Vercel.
  */
-export type OrderStatus = { delivery: boolean; pickup: boolean; message: string; soldOut: Record<string, string>; hours: ShopHours; fees: DeliveryRules };
+export type OrderStatus = {
+  delivery: boolean; pickup: boolean; message: string; soldOut: Record<string, string>; hours: ShopHours; fees: DeliveryRules;
+  /** regular prices set in the CRM (rupees, by website dish id) */
+  prices: Record<string, number>;
+  /** usual minutes until the food arrives / is ready, set in the CRM (null = not set) */
+  etaDeliveryMin: number | null; etaPickupMin: number | null;
+};
+
+const mins = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 240 ? v : null);
+/** { dishId: rupees } from the CRM; anything odd is dropped (that dish keeps the website's price) */
+function pricesFrom(v: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
+  for (const [k, p] of Object.entries(v as Record<string, unknown>).slice(0, 1000)) {
+    if (/^[a-z0-9-]{1,60}$/i.test(k) && typeof p === 'number' && Number.isFinite(p) && p >= 1 && p <= 50_000) out[k] = Math.round(p);
+  }
+  return out;
+}
 
 const fee = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 2000 ? Math.round(v) : fallback);
 
@@ -30,11 +47,13 @@ async function readCrmOnce(): Promise<OrderStatus | null> {
       headers: { Authorization: `Bearer ${process.env.CRM_SYNC_SECRET}` }, cache: 'no-store', signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) return null;
-    const o = (await res.json()) as { delivery?: boolean; pickup?: boolean; message?: string; soldOut?: string[]; hours?: { open?: unknown; close?: unknown }; deliveryRules?: { maxKm?: unknown; nearFee?: unknown; farFee?: unknown } };
+    const o = (await res.json()) as { delivery?: boolean; pickup?: boolean; message?: string; soldOut?: string[]; hidden?: string[]; prices?: unknown; etaDeliveryMin?: unknown; etaPickupMin?: unknown; hours?: { open?: unknown; close?: unknown }; deliveryRules?: { maxKm?: unknown; nearFee?: unknown; farFee?: unknown } };
     if (typeof o.delivery !== 'boolean' || typeof o.pickup !== 'boolean') return null;
     const soldOut: Record<string, string> = {};
     for (const id of Array.isArray(o.soldOut) ? o.soldOut : []) soldOut[String(id)] = '';
-    return { delivery: o.delivery, pickup: o.pickup, message: String(o.message || '').slice(0, 160), soldOut, ...rulesFrom(o) };
+    for (const id of Array.isArray(o.hidden) ? o.hidden : []) soldOut[String(id)] = '';   // switched off in the CRM menu: not sold online
+    return { delivery: o.delivery, pickup: o.pickup, message: String(o.message || '').slice(0, 160), soldOut, ...rulesFrom(o),
+      prices: pricesFrom(o.prices), etaDeliveryMin: mins(o.etaDeliveryMin), etaPickupMin: mins(o.etaPickupMin) };
   } catch { return null; }
 }
 
@@ -54,7 +73,7 @@ export async function getOrderStatus(): Promise<OrderStatus> {
   const forcedDelivery = process.env.ORDERS_DELIVERY_PAUSED !== '1';
   const forcedPickup = process.env.ORDERS_PICKUP_PAUSED !== '1';
   if (!cache || Date.now() - cache.at > TTL) {
-    let v: OrderStatus = { delivery: true, pickup: true, message: '', soldOut: {}, hours: DEFAULT_HOURS, fees: DELIVERY };
+    let v: OrderStatus = { delivery: true, pickup: true, message: '', soldOut: {}, hours: DEFAULT_HOURS, fees: DELIVERY, prices: {}, etaDeliveryMin: null, etaPickupMin: null };
     const url = env.appsScriptUrl();
     if (crmConfigured()) {
       // The CRM is the control panel once it is linked. The Sheet is NOT asked for open/closed any more: its old "Settings" tab
@@ -72,7 +91,7 @@ export async function getOrderStatus(): Promise<OrderStatus> {
         if (o.ok) {
           const soldOut: Record<string, string> = {};
           for (const x of Array.isArray(o.soldOut) ? o.soldOut : []) if (x?.id) soldOut[String(x.id)] = String(x.note || '').slice(0, 80);
-          v = { delivery: String(o.delivery).toUpperCase() !== 'NO', pickup: String(o.pickup).toUpperCase() !== 'NO', message: String(o.message || '').slice(0, 160), soldOut, hours: DEFAULT_HOURS, fees: DELIVERY };
+          v = { delivery: String(o.delivery).toUpperCase() !== 'NO', pickup: String(o.pickup).toUpperCase() !== 'NO', message: String(o.message || '').slice(0, 160), soldOut, hours: DEFAULT_HOURS, fees: DELIVERY, prices: {}, etaDeliveryMin: null, etaPickupMin: null };
         }
       } catch { /* keep open */ }
     }

@@ -83,8 +83,12 @@ const scriptPaused = await mk(async (req, res) => {   // a Sheet whose Settings 
 
 /* stand-in for the CRM's private website link: records what it is sent, can be switched to "down" */
 const crmCalls = []; let crmDown = false;
+let crmStatus = null;   // what the CRM answers to "status" (switches, prices, hours, fees); null = an old CRM that only says ok
 const crmStub = await mk(async (req, res) => {
   const body = JSON.parse(await readBody(req) || '{}');
+  if (req.method === 'GET' && req.url.startsWith('/api/integration/status') && crmStatus && !crmDown) {
+    res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(crmStatus));
+  }
   crmCalls.push({ url: req.url, auth: req.headers.authorization || '', body });
   res.writeHead(crmDown ? 500 : 200, { 'Content-Type': 'application/json' }); res.end(crmDown ? '{"error":"down"}' : '{"ok":true}');
 }, 4014);
@@ -123,8 +127,9 @@ const J = startServer(3209, FULL);                                              
 const I = startServer(3208, FULL);                                                     // sign-in / account tests (own rate limit)
 const K = startServer(3212, { ...FULL, TURNSTILE_SECRET_KEY: 'ts_secret', TURNSTILE_VERIFY_URL: 'http://127.0.0.1:4013/' }); // bot check switched on
 const L = startServer(3213, { ...FULL, CRM_URL: 'http://127.0.0.1:4014', CRM_SYNC_SECRET: CRM_SECRET }); // CRM link switched on
+const M = startServer(3214, { ...FULL, ORDERS_IGNORE_HOURS: '', CRM_URL: 'http://127.0.0.1:4014', CRM_SYNC_SECRET: CRM_SECRET }); // CRM link on, real hours from the CRM
 const G = startServer(3206, { ...FULL, APPS_SCRIPT_URL: 'http://127.0.0.1:4012/exec' }); // owner paused pickup via the Sheet's Settings tab
-await Promise.all([waitFor(3209), waitFor(3200), waitFor(3201), waitFor(3202), waitFor(3203), waitFor(3204), waitFor(3205), waitFor(3206), waitFor(3207), waitFor(3208), waitFor(3212), waitFor(3213)]);
+await Promise.all([waitFor(3209), waitFor(3200), waitFor(3201), waitFor(3202), waitFor(3203), waitFor(3204), waitFor(3205), waitFor(3206), waitFor(3207), waitFor(3208), waitFor(3212), waitFor(3213), waitFor(3214)]);
 
 const jars = new Map();
 const cookieOf = (r, old = '') => { const sc = r.headers.getSetCookie?.() || []; const m = sc.map((c) => c.split(';')[0]).find((c) => c.startsWith('mh_session=')); return m ?? old; };
@@ -495,6 +500,28 @@ try {
   cr = await post(3213, '/api/checkout/verify', { razorpay_order_id: dOrder, razorpay_payment_id: 'pay_CRM2', razorpay_signature: createHmac('sha256', SECRET).update(`${dOrder}|pay_CRM2`).digest('hex'), ref: 'x' });
   ok('CRM down: a paid customer is still confirmed', cr.json.ok === true);
   crmDown = false;
+
+  /* ----- the CRM is the control panel: prices, opening hours, delivery fees, switched-off dishes, usual times ----- */
+  const istIn = (h) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(Date.now() + h * 3600_000));
+  crmStatus = { delivery: true, pickup: true, message: '', soldOut: [], hidden: ['vada-pav'], prices: { 'misal-pav': 999 }, etaDeliveryMin: 35, etaPickupMin: 15,
+    hours: { open: '00:00', close: '23:59' }, deliveryRules: { maxKm: 5, nearFee: 7, farFee: 33 } };
+  const cst = await (await fetch("http://127.0.0.1:3214/api/status")).json();
+  ok('CRM settings: the website reads prices, hours, fees and usual times from the CRM', cst.prices?.['misal-pav'] === 999 && cst.hours?.close === '23:59' && cst.fees?.nearFee === 7 && cst.fees?.farFee === 33 && cst.etaPickupMin === 15 && cst.etaDeliveryMin === 35, JSON.stringify(cst).slice(0, 200));
+  ok('CRM settings: a dish switched off in the CRM menu shows as not available', 'vada-pav' in (cst.soldOut || {}));
+  const rzpBefore = rzpOrders.length;
+  cr = await post(3214, '/api/checkout/create', { items: [{ id: 'misal-pav', mode: 'regular', qty: 2 }], customer, type: 'Pickup' });
+  ok('CRM price: checkout charges the CRM price (2 x ₹999 = ₹1998)', cr.json.ok && cr.json.totals?.total === 1998, JSON.stringify(cr.json.totals || cr.json.error));
+  ok('CRM price: Razorpay is asked for the CRM amount', rzpOrders.length === rzpBefore + 1 && Number(rzpOrders.at(-1)?.amount) === 199800, String(rzpOrders.at(-1)?.amount));
+  cr = await post(3214, '/api/checkout/create', { items: [{ id: 'vada-pav', mode: 'regular', qty: 1 }], customer, type: 'Pickup' });
+  ok('CRM menu: a switched-off dish cannot be ordered', cr.status === 409 && cr.json.code === 'soldout');
+  const fq = (await post(3214, '/api/delivery/quote', { ...NEAR, subtotal: 100 })).json;
+  ok('CRM fees: the delivery quote uses the CRM fee', fq.ok && fq.fee === (fq.distanceKm <= 1 ? 7 : 33), `${fq.distanceKm} km -> ₹${fq.fee}`);
+  crmStatus = { ...crmStatus, hours: { open: istIn(2), close: istIn(3) } };
+  await sleep(6000);   // the website keeps the CRM's answer for 5 s
+  cr = await post(3214, '/api/checkout/create', { items: [{ id: 'misal-pav', mode: 'regular', qty: 1 }], customer, type: 'Pickup' });
+  ok('CRM hours: outside the CRM opening hours the order is refused and the hours are named', cr.status === 409 && cr.json.code === 'closed' && cr.json.error.includes('–'), cr.json.error);
+  crmStatus = null;
+
   crmCalls.length = 0;
   cr = await post(3209, '/api/franchise', { ...app, phone: '9820145670' });
   ok('CRM link off (no address set): nothing is sent anywhere', cr.json.ok && crmCalls.length === 0);
@@ -504,7 +531,7 @@ try {
   for (let i = 0; i < 8; i++) { const x = await post(3200, '/api/franchise', { ...app, phone: '123' }); if (x.status === 429) limited++; }
   ok('franchise endpoint is rate limited against abuse', limited > 0, `${limited} of 8 blocked`);
 } finally {
-  [A, B, C, D, E, F, G, H, I, J, K, L].forEach((p) => p.kill());
+  [A, B, C, D, E, F, G, H, I, J, K, L, M].forEach((p) => p.kill());
   rzp.close(); script.close(); scriptPaused.close(); turnstileStub.close(); crmStub.close();
 }
 console.log(`\n${pass}/${pass + fail} passed`);

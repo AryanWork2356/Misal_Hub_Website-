@@ -28,10 +28,15 @@ const BY_ID = new Map<string, Item>();
 MENU.forEach((c) => c.items.forEach((i) => BY_ID.set(i.id, i)));
 
 export const unitPrice = (it: Item, mode: Mode): number | null => (mode === 'jain' ? it.j ?? null : it.p);
+/** Regular prices set in the CRM, by website dish id (rupees). Jain prices are not in the CRM and stay as on the website. */
+export type PriceMap = Record<string, number>;
+/** The price to charge: the CRM's price for the regular menu when there is one, otherwise the website's own price. */
+export const livePrice = (it: Item, mode: Mode, prices?: PriceMap): number | null =>
+  mode === 'regular' && prices && prices[it.id] > 0 ? prices[it.id] : unitPrice(it, mode);
 export const hasModePrice = (it: Item, mode: Mode) => (mode === 'jain' ? Object.prototype.hasOwnProperty.call(it, 'j') : true);
 
 /** Re-price a cart from the menu data. Rejects unknown, seasonal, wrong-menu or silly quantities. */
-export function priceCart(input: unknown): { ok: true; lines: PricedLine[]; subtotal: number } | { ok: false; error: string } {
+export function priceCart(input: unknown, prices?: PriceMap): { ok: true; lines: PricedLine[]; subtotal: number } | { ok: false; error: string } {
   if (!Array.isArray(input) || input.length === 0) return { ok: false, error: 'Your order is empty.' };
   if (input.length > 40) return { ok: false, error: 'Too many different items in one order.' };
 
@@ -44,7 +49,7 @@ export function priceCart(input: unknown): { ok: true; lines: PricedLine[]; subt
     if (!it) return { ok: false, error: 'An item in your order is no longer on the menu.' };
     if (!Number.isInteger(qty) || qty < 1 || qty > 50) return { ok: false, error: `Invalid quantity for ${it.name}.` };
     if (!hasModePrice(it, mode)) return { ok: false, error: `${it.name} is not on the ${mode === 'jain' ? 'Jain' : 'regular'} menu.` };
-    const unit = unitPrice(it, mode);
+    const unit = livePrice(it, mode, prices);
     if (unit == null) return { ok: false, error: `${it.name} is seasonal — please ask in store.` };
     const key = `${it.id}:${mode}`;
     const prev = merged.get(key);
