@@ -33,9 +33,11 @@ export async function POST(req: Request) {
       approx = g.approx;
       label = g.approx ? g.matched : g.label; // when only the neighbourhood matched, show that instead of an unrelated place name
     }
-    const { km, source } = await drivingKm({ lat: lat as number, lng: lng as number });
+    const { km, source, why } = await drivingKm({ lat: lat as number, lng: lng as number });
     const q = deliveryQuote(km, subtotal);
-    return json({ ok: true, ...q, lat, lng, label, source, approx });
+    // Why Google was not used: shown only to the owner's private diagnostic call (it carries the shared secret), never to customers.
+    const diag = process.env.CRM_SYNC_SECRET && req.headers.get('x-diag') === process.env.CRM_SYNC_SECRET && why ? { routesNote: why } : {};
+    return json({ ok: true, ...q, lat, lng, label, source, approx, ...diag });
   } catch (e) {
     console.error('[quote]', (e as Error).message);
     return json({ ok: false, error: 'Could not check delivery right now. Please try again, or choose Pickup.' }, 502);

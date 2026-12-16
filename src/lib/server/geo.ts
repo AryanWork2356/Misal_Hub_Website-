@@ -95,7 +95,8 @@ export const haversineKm = (a: LatLng, b: LatLng) => {
  * Driving distance in km from the shop. Google Routes if a key exists, else OSRM (public demo server),
  * else straight-line x 1.3 as a last resort so a customer is never stuck on a map outage.
  */
-export async function drivingKm(to: LatLng): Promise<{ km: number; source: 'google' | 'osrm' | 'estimate' }> {
+export async function drivingKm(to: LatLng): Promise<{ km: number; source: 'google' | 'osrm' | 'estimate'; why?: string }> {
+  let why = '';
   const from = shopPoint();
   const key = env.googleKey();
   if (key) {
@@ -111,13 +112,14 @@ export async function drivingKm(to: LatLng): Promise<{ km: number; source: 'goog
       });
       const m = j.routes?.[0]?.distanceMeters;
       if (typeof m === 'number') return { km: m / 1000, source: 'google' };
+      why = 'Google answered without a distance';
       console.error('[routes] Google answered without a distance, using the fallback');
-    } catch (e) { console.error('[routes] Google Routes failed, using the fallback:', (e as Error).message); }
+    } catch (e) { why = (e as Error).message; console.error('[routes] Google Routes failed, using the fallback:', why); }
   }
   try {
     const j = await getJson(`https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=false`, { headers: OSM_HEADERS });
     const m = j.routes?.[0]?.distance;
-    if (typeof m === 'number') return { km: m / 1000, source: 'osrm' };
+    if (typeof m === 'number') return { km: m / 1000, source: 'osrm', why };
   } catch { /* fall through */ }
-  return { km: haversineKm(from, to) * 1.3, source: 'estimate' };
+  return { km: haversineKm(from, to) * 1.3, source: 'estimate', why };
 }
