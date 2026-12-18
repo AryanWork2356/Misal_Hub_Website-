@@ -362,3 +362,19 @@ describe('prices set in the CRM', () => {
     expect(isOut({ [misal.id]: '' }, misal.id, 'jain')).toBe(true);
   });
 });
+
+describe('first-fee distance set in the CRM (e.g. ₹5 up to 2 km, then ₹8)', () => {
+  const rules = { ...DELIVERY, nearKm: 2, nearFee: 5, farFee: 8, maxKm: 5 };
+  it('charges the first fee up to and including the set distance', () => {
+    expect(deliveryQuote(1.8, 100, rules).fee).toBe(5);
+    expect(deliveryQuote(2.0, 100, rules).fee).toBe(5);
+  });
+  it('charges the second fee beyond it, up to the radius', () => {
+    expect(deliveryQuote(2.1, 100, rules).fee).toBe(8);
+    expect(deliveryQuote(5.0, 100, rules).fee).toBe(8);
+  });
+  it('still refuses beyond the radius and stays free above the free-delivery total', () => {
+    expect(deliveryQuote(5.1, 100, rules).deliverable).toBe(false);
+    expect(deliveryQuote(3, 600, rules).fee).toBe(0);
+  });
+});

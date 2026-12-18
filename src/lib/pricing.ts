@@ -83,7 +83,7 @@ export type DeliveryQuote = {
 /**
  * Owner's rules:
  *  - food total ₹500 or more -> free delivery (within 5 km)
- *  - otherwise up to 1 km (inclusive) -> ₹50, over 1 km up to 5 km -> ₹80
+ *  - otherwise up to nearKm (inclusive) -> nearFee, beyond that up to maxKm -> farFee (all set in the CRM)
  *  - beyond 5 km -> not deliverable, whatever the total
  */
 export function deliveryQuote(rawKm: number, subtotal = 0, rules: DeliveryRules = DELIVERY): DeliveryQuote {

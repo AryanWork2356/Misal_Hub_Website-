@@ -111,7 +111,7 @@ export const LEGAL: LegalDoc[] = [
       { h: 'Delivery area', p: ['We deliver from our shop in Mira Road East to nearby areas by road (the current range is shown on the Menu page). You can check your address on the Menu page before paying; if it is outside the area, the site will tell you. You can also choose Pickup and collect from the shop.'] },
       { h: 'Delivery charges', ul: [
         'Free delivery (within our delivery area) when your food total is ₹500 or more, counted before any offer discount.',
-        'Below ₹500: a small delivery charge based on distance, one rate up to 1 km from our shop and another beyond it. The current rates are shown on the Menu page.',
+        'Below ₹500: a small delivery charge based on distance, one rate for addresses close to our shop and another for those further away. The current rates are shown on the Menu page.',
         'The exact charge is shown before you pay.',
         'Distance is measured by road from our shop to your address.',
       ] },

@@ -31,12 +31,14 @@ function pricesFrom(v: unknown): Record<string, number> {
 const fee = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 2000 ? Math.round(v) : fallback);
 
 /** Opening hours and delivery fees as set in the CRM (Settings). Anything missing or odd keeps the built-in value. */
-function rulesFrom(o: { hours?: { open?: unknown; close?: unknown }; deliveryRules?: { maxKm?: unknown; nearFee?: unknown; farFee?: unknown } }) {
+function rulesFrom(o: { hours?: { open?: unknown; close?: unknown }; deliveryRules?: { maxKm?: unknown; nearKm?: unknown; nearFee?: unknown; farFee?: unknown } }) {
   const h = o.hours ?? {};
   const hours: ShopHours = validHhmm(h.open) && validHhmm(h.close) ? { open: h.open, close: h.close } : DEFAULT_HOURS;
   const d = o.deliveryRules ?? {};
   const maxKm = typeof d.maxKm === 'number' && d.maxKm >= 1 && d.maxKm <= 50 ? d.maxKm : DELIVERY.maxKm;
-  const fees: DeliveryRules = { ...DELIVERY, maxKm, nearFee: fee(d.nearFee, DELIVERY.nearFee), farFee: fee(d.farFee, DELIVERY.farFee) };
+  // where the first (lower) fee stops, as set in the CRM (e.g. 2 km); never beyond the delivery range
+  const nearKm = typeof d.nearKm === 'number' && Number.isFinite(d.nearKm) && d.nearKm >= 0.1 && d.nearKm <= maxKm ? Math.round(d.nearKm * 10) / 10 : Math.min(DELIVERY.nearKm, maxKm);
+  const fees: DeliveryRules = { ...DELIVERY, maxKm, nearKm, nearFee: fee(d.nearFee, DELIVERY.nearFee), farFee: fee(d.farFee, DELIVERY.farFee) };
   return { hours, fees };
 }
 
@@ -47,7 +49,7 @@ async function readCrmOnce(): Promise<OrderStatus | null> {
       headers: { Authorization: `Bearer ${process.env.CRM_SYNC_SECRET}` }, cache: 'no-store', signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) return null;
-    const o = (await res.json()) as { delivery?: boolean; pickup?: boolean; message?: string; soldOut?: string[]; hidden?: string[]; prices?: unknown; etaDeliveryMin?: unknown; etaPickupMin?: unknown; hours?: { open?: unknown; close?: unknown }; deliveryRules?: { maxKm?: unknown; nearFee?: unknown; farFee?: unknown } };
+    const o = (await res.json()) as { delivery?: boolean; pickup?: boolean; message?: string; soldOut?: string[]; hidden?: string[]; prices?: unknown; etaDeliveryMin?: unknown; etaPickupMin?: unknown; hours?: { open?: unknown; close?: unknown }; deliveryRules?: { maxKm?: unknown; nearKm?: unknown; nearFee?: unknown; farFee?: unknown } };
     if (typeof o.delivery !== 'boolean' || typeof o.pickup !== 'boolean') return null;
     const soldOut: Record<string, string> = {};
     for (const id of Array.isArray(o.soldOut) ? o.soldOut : []) soldOut[String(id)] = '';
