@@ -111,7 +111,6 @@ var MENU_ITEMS = [
   ['solkadhi', 'Beverages', 'Solkadhi', 60],
   ['aamras-vati', 'Beverages', 'Aamras Vati', ''],
   ['aamras-500', 'Beverages', 'Aamras (500 gm)', ''],
-  ['test-1rs', 'TEST ITEM (temporary)', 'Test Item Rs 1', 1],
   ['x-pav', 'Extras', 'Pav', 5],
   ['x-butter-pav', 'Extras', 'Butter Pav', 20],
   ['x-farsan', 'Extras', 'Farsan', 15],
