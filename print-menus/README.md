@@ -27,7 +27,7 @@ Regular prices follow the owner's handwritten Non-A/C list (December 2026); `che
 
 ## Photos
 
-- The regular cover, the misal pav, usal, thali and vada pav pictures and both moong dal bhajiya pictures are Misal Hub's own photos (December 2026), sent over WhatsApp at 1200 x 1600. For the sharpest print, replace them with the camera originals (send as a document, not as a photo).
+- The regular front page uses the large misal bowl illustration (hero.jpg, AI-generated), as in the first design. The misal pav, usal, thali and vada pav pictures and both moong dal bhajiya pictures are Misal Hub's own photos (December 2026), sent over WhatsApp at 1200 x 1600. For the sharpest print, replace them with the camera originals (send as a document, not as a photo).
 - The Jain cover and the Jain misal, usal, sabudana khichdi and poha pictures are AI-generated illustrations: the shop's own misal photos show the onion bowl, so they are not used on the Jain menu.
 - Sabudana vada and Chulha Misal come from Misal Hub's older artwork.
 - Puri bhaji (Ask27, CC BY-SA 4.0) and the grilled sandwich (Quickspicerecipes, CC BY-SA 4.0) are from Wikimedia Commons. The credit line on the back page must stay while they are used.

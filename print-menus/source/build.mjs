@@ -101,13 +101,14 @@ function backPage(label, credits) {
 /* ---------- the regular menu: 8 pages ---------- */
 const R = REGULAR;
 const regular = [
-  page('dark cover', `${rangoli('jc-motif')}
+  page('dark cover', `
+    <div class="cover-photo"><img src="${asset('hero.jpg')}"></div>
+    <div class="cover-shade"></div>
     <div class="in">
       <img class="logo" src="${asset('logo.png')}">
       <p class="pill">${veg} Authentic Maharashtrian Flavour</p>
       <h1>Menu</h1>
       <p class="tagline">Taste of Maharashtra</p>
-      <div class="cover-arch"><img src="${asset('shop-cover.jpg')}"></div>
     </div>
     <div class="cover-band"><div class="cover-info">
       <p><b>Shop Timing</b>${SHOP.timing}</p><p><b>Contact On</b>${SHOP.phone}</p><p><b>Order Online</b>${SHOP.site}</p>
@@ -288,7 +289,11 @@ figcaption{margin-top:1.8mm;font-family:'Playfair';font-style:italic;font-weight
 .misal-rows li{padding:2.1mm 0}
 
 /* cover */
-.cover .in{text-align:center;bottom:0}
+.pg.cover{background:#351607}
+.cover-photo{position:absolute;left:0;right:0;top:76mm;bottom:0}
+.cover-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+.cover-shade{position:absolute;left:0;right:0;top:75mm;height:60mm;background:linear-gradient(#351607 0,rgba(53,22,7,.75) 35%,rgba(53,22,7,0) 100%)}
+.cover .in{text-align:center;bottom:auto}
 .cover .logo{display:block;width:104mm;margin:0 auto}
 .pill{display:inline-flex;align-items:center;gap:2.5mm;margin-top:4mm;padding:2mm 6mm;border:.35mm solid #E6B66B;border-radius:20mm;font-size:8.5pt;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#E6B66B}
 .cover h1{font-size:58pt;margin-top:0;letter-spacing:.01em}
@@ -404,7 +409,6 @@ figcaption{margin-top:1.8mm;font-family:'Playfair';font-style:italic;font-weight
 .foot{bottom:11.5mm}
 .cover-band{left:8mm;right:8mm;bottom:8mm;height:36mm;padding:5mm 8mm 0}
 .cover-band address{margin-top:3mm}
-.cover-arch{height:148mm}
 `;
 
 const html = (title, pages) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title><style>${CSS}</style></head><body>${pages.join('\n')}</body></html>`;
