@@ -2324,6 +2324,7 @@ html.lenis, html.lenis body { height: auto; }
   color: var(--orange); font: 500 .9rem 'Poppins', sans-serif; outline: none; transition: border-color .25s; }
 .pg-menu .om-search input:focus { border-color: var(--orange); }
 .pg-menu .om-jain-note { margin-top: 16px; font-size: .84rem; }
+.pg-menu .om-spice { display: inline-flex; align-items: center; gap: 7px; margin: 10px 0 0; padding: 6px 14px; border: 1px solid currentColor; border-radius: 999px; font-weight: 600; font-size: .86rem; }
 
 /* ---------- Category bar ---------- */
 .pg-menu .cat-bar { position: sticky; top: 72px; z-index: 900; background: rgba(36,17,9,.96); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }

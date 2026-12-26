@@ -106,7 +106,7 @@ describe('priceCart — the server never trusts browser prices', () => {
     const r = priceCart([{ id: 'misal-pav', mode: 'regular', qty: 2 }, { id: 'misal-pav', mode: 'jain', qty: 1 }, { id: 'misal-thali', mode: 'regular', qty: 1 }]);
     expect(r.ok).toBe(true);
     if (r.ok) {
-      expect(r.subtotal).toBe(2 * 110 + 115 + 190);
+      expect(r.subtotal).toBe(2 * 110 + 110 + 190);
       expect(r.lines).toHaveLength(3);
     }
   });
@@ -286,14 +286,14 @@ describe('order tracking countdown — drops by itself, follows a new ETA', () =
   });
 });
 
-describe('Jain menu page matches the printed Jain menu', () => {
-  it('lists every dish, in order, at the printed price', () => {
+describe('Jain menu page', () => {
+  it('lists every dish, in order, at the same price as the normal menu', () => {
     const rows = [...JAIN_MISAL, ...JAIN_USAL, ...JAIN_SNACKS, ...JAIN_SANDWICHES].map((d) => [d.name, d.price]);
     expect(rows).toEqual([
-      ['Misal Pav', 115], ['Only Misal', 110], ['Dahi Misal Pav', 130], ['Cheese Misal Pav', 165], ['Fry Misal Pav', 155], ['Only Fry Misal', 150], ['Cheese Fry Misal Pav', 195], ['Nikahara Misal Pav', 150],
-      ['Usal Pav', 110], ['Only Usal', 105],
-      ['Sabudana Khichdi', 110], ['Poha', 90], ['Upma', 90], ['Moong Dal Bhaji', 110], ['Chole Puri', 130], ['Puri (5 pcs)', 45], ['Aamras Puri', null],
-      ['Sada Sandwich', 80], ['Veg Grill Sandwich', 130], ['Veg Cheese Grill Sandwich', 170], ['Cheese Chilly Grill Sandwich', 190],
+      ['Misal Pav', 110], ['Only Misal', 105], ['Dahi Misal Pav', 130], ['Cheese Misal Pav', 150], ['Fry Misal Pav', 140], ['Only Fry Misal', 130], ['Cheese Fry Misal Pav', 180], ['Nikahara Misal Pav', 145],
+      ['Usal Pav', 105], ['Only Usal', 100],
+      ['Sabudana Khichdi', 110], ['Poha', 80], ['Upma', 80], ['Moong Dal Bhaji', 110], ['Chole Puri', 120], ['Puri (5 pcs)', 45], ['Aamras Puri', null],
+      ['Sada Sandwich', 95], ['Veg Grill Sandwich', 135], ['Veg Cheese Grill Sandwich', 175], ['Cheese Chilly Grill Sandwich', 185],
     ]);
   });
 });
@@ -337,20 +337,20 @@ describe('hours and fees set in the CRM', () => {
 
 describe('prices set in the CRM', () => {
   const misal = MENU.flatMap((c) => c.items).find((i) => i.p != null && i.j != null)!;
-  it('charges the CRM regular price and keeps the website Jain price', () => {
+  it('charges the CRM price for the dish, ordered normal or Jain', () => {
     const r = priceCart([{ id: misal.id, mode: 'regular', qty: 2 }, { id: misal.id, mode: 'jain', qty: 1 }], { [misal.id]: 999 });
     expect(r.ok && r.lines.find((l) => l.mode === 'regular')!.unit).toBe(999);
-    expect(r.ok && r.lines.find((l) => l.mode === 'jain')!.unit).toBe(misal.j);
-    expect(r.ok && r.subtotal).toBe(999 * 2 + (misal.j as number));
+    expect(r.ok && r.lines.find((l) => l.mode === 'jain')!.unit).toBe(999);
+    expect(r.ok && r.subtotal).toBe(999 * 3);
   });
   it('falls back to the website price when the CRM has none', () => {
     const r = priceCart([{ id: misal.id, mode: 'regular', qty: 1 }], {});
     expect(r.ok && r.subtotal).toBe(misal.p);
   });
-  it('charges the CRM Jain price when the CRM has the Jain menu', () => {
+  it('one dish has one price: a separate Jain price sent by the CRM is not used', () => {
     const r = priceCart([{ id: misal.id, mode: 'regular', qty: 1 }, { id: misal.id, mode: 'jain', qty: 1 }], { [misal.id]: 100, [`jain:${misal.id}`]: 140 });
-    expect(r.ok && r.lines.find((l) => l.mode === 'jain')!.unit).toBe(140);
-    expect(r.ok && r.subtotal).toBe(240);
+    expect(r.ok && r.lines.find((l) => l.mode === 'jain')!.unit).toBe(100);
+    expect(r.ok && r.subtotal).toBe(200);
   });
   it('never sells a non-Jain dish on the Jain menu, even with a CRM price', () => {
     expect(priceCart([{ id: 'vada-misal-pav', mode: 'jain', qty: 1 }], { 'jain:vada-misal-pav': 50 }).ok).toBe(false);

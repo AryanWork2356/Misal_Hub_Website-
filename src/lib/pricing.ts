@@ -27,14 +27,14 @@ export { HOURS, isOpenNow, hoursLabel, fmtTime, DEFAULT_HOURS, type ShopHours } 
 const byId = (menu: Category[]) => new Map<string, Item>(menu.flatMap((c) => c.items.map((i) => [i.id, i])));
 const BY_ID = byId(MENU);
 
-export const unitPrice = (it: Item, mode: Mode): number | null => (mode === 'jain' ? it.j ?? null : it.p);
-/** Prices set in the CRM, in rupees: regular dishes by website dish id, Jain dishes as "jain:<id>". */
+/** A Jain dish costs the same as the normal one; `j` only says that it can be made Jain. */
+export const unitPrice = (it: Item, mode: Mode): number | null => (mode === 'jain' && !Object.prototype.hasOwnProperty.call(it, 'j') ? null : it.p);
+/** Prices set in the CRM, in rupees, by website dish id. */
 export type PriceMap = Record<string, number>;
-const priceKey = (id: string, mode: Mode) => (mode === 'jain' ? `jain:${id}` : id);
 /** The price to charge: the CRM's price when there is one, otherwise the website's own price. */
 export const livePrice = (it: Item, mode: Mode, prices?: PriceMap): number | null => {
-  if (unitPrice(it, mode) == null) return null;          // seasonal / not on this menu
-  const crm = prices?.[priceKey(it.id, mode)];
+  if (unitPrice(it, mode) == null) return null;          // seasonal / cannot be made Jain
+  const crm = prices?.[it.id];
   return crm && crm > 0 ? crm : unitPrice(it, mode);
 };
 /** Sold out or switched off in the CRM: the dish itself, or (on the Jain menu) its Jain version. */

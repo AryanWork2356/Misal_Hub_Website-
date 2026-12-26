@@ -564,6 +564,7 @@ export default function MenuApp() {
           <p className="om-kicker" lang="mr">गरमागरम, घरपोच</p>
           <h1 className="om-title">Order <em>Online</em></h1>
           <p className="om-sub">Add your favourites, pay securely online and we will have it on its way.</p>
+          <p className="om-spice"><span aria-hidden="true">🌶️</span> Spicy or less spicy, made on request</p>
           <p className="om-links">
             <Link href="/our-menu">See the full menu →</Link>
             <Link href="/jain-menu" className="is-jain"><span className="veg-mark" aria-hidden="true" /> Explore Jain Menu →</Link>
@@ -578,7 +579,7 @@ export default function MenuApp() {
               <input id="q" type="search" placeholder="Search the menu" autoComplete="off" value={query} onChange={(e) => setQuery(e.target.value)} />
             </label>
           </div>
-          <p className="om-jain-note" hidden={mode !== 'jain'}>Jain menu: prepared without onion, garlic or root vegetables. Prices differ from the regular menu.</p>
+          <p className="om-jain-note" hidden={mode !== 'jain'}>Jain menu: prepared without onion, garlic or root vegetables. Same prices as the regular menu.</p>
           <DirectStrip />
           <p className="om-delivery-note">
             <strong>Free delivery on orders of {rupee(ost.fees.freeFrom)} or more.</strong> Below that, ₹{ost.fees.nearFee} up to {ost.fees.nearKm} km and ₹{ost.fees.farFee} beyond — we deliver up to {ost.fees.maxKm} km.

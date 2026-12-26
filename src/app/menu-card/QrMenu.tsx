@@ -110,6 +110,7 @@ export default function QrMenu() {
         <div>
           <h1>Our <em>Menu</em></h1>
           <p><span className={s.veg} role="img" aria-label="Pure vegetarian" /> Pure veg · 8 AM – 8 PM</p>
+          <p><span aria-hidden="true">🌶️</span> Spicy or less spicy, made on request</p>
         </div>
         <div className={s.toggle} role="group" aria-label="Choose menu">
           <button type="button" aria-pressed={mode === 'regular'} onClick={() => setMode('regular')}>Regular</button>
@@ -130,7 +131,7 @@ export default function QrMenu() {
       </nav>
 
       <div className={`${s.list} ${mode === 'jain' ? s.isJain : ''}`} ref={list}>
-        {mode === 'jain' && <p className={s.jainFlag}><span className={s.veg} aria-hidden="true" /> Jain menu · Jain prices</p>}
+        {mode === 'jain' && <p className={s.jainFlag}><span className={s.veg} aria-hidden="true" /> Jain menu · same prices</p>}
         <div className={s.columns}>
           {cats.map((c) => (
             <section key={c.id} id={`qm-${c.id}`} data-cat={c.id} className={s.card}>

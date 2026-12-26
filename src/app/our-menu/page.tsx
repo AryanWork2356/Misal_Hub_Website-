@@ -126,6 +126,7 @@ export default function OurMenuPage() {
               <p className={j.badge}><span className={j.veg} role="img" aria-label="Pure vegetarian" /> Our Menu</p>
               <h1>Misal, made the <em>Maharashtrian way</em></h1>
               <p className={j.lead}>From the first bowl of misal pav to a chulha feast for four. Freshly prepared, every day since 2015.</p>
+              <p className={j.lead}><strong><span aria-hidden="true">🌶️</span> Spicy or less spicy, made on request</strong></p>
               <div className={j.actions}>
                 <Link className={j.primary} href="/menu">Order Online</Link>
                 <Link className={m.jainButton} href="/jain-menu"><span className={j.veg} aria-hidden="true" /> Explore Jain Menu</Link>
@@ -309,7 +310,7 @@ export default function OurMenuPage() {
               <span className={m.jainText}>
                 <span className={j.badge}><span className={j.veg} aria-hidden="true" /> Jain Menu</span>
                 <span className={m.jainTitle}>Looking for Jain food?</span>
-                <span className={m.jainSub}>A menu of its own, prepared without onion, garlic or root vegetables, with its own prices.</span>
+                <span className={m.jainSub}>A menu of its own, prepared without onion, garlic or root vegetables, at the same prices.</span>
                 <span className={j.primary}>Explore Jain Menu →</span>
               </span>
             </Link>

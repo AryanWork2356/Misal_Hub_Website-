@@ -98,6 +98,7 @@ export default function JainMenuPage() {
               <h1>Taste of <em>Maharashtra</em></h1>
               <p className={s.lead}>Authentic flavours. Freshly prepared. Made with love.</p>
               <p className={s.note}>Prepared without onion, garlic or root vegetables.</p>
+              <p className={s.note}><span aria-hidden="true">🌶️</span> Spicy or less spicy, made on request</p>
               <div className={s.actions}>
                 <a className={s.primary} href="#jain-misal">Explore Our Menu</a>
                 <Link className={s.ghost} href={ORDER}>Order Online</Link>
