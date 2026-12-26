@@ -106,14 +106,14 @@ describe('priceCart — the server never trusts browser prices', () => {
     const r = priceCart([{ id: 'misal-pav', mode: 'regular', qty: 2 }, { id: 'misal-pav', mode: 'jain', qty: 1 }, { id: 'misal-thali', mode: 'regular', qty: 1 }]);
     expect(r.ok).toBe(true);
     if (r.ok) {
-      expect(r.subtotal).toBe(2 * 90 + 115 + 170);
+      expect(r.subtotal).toBe(2 * 110 + 115 + 190);
       expect(r.lines).toHaveLength(3);
     }
   });
 
   it('ignores any price the browser tries to send', () => {
     const r = priceCart([{ id: 'misal-pav', mode: 'regular', qty: 1, price: 1, unit: 1, total: 1 } as never]);
-    expect(r.ok && r.subtotal).toBe(90);
+    expect(r.ok && r.subtotal).toBe(110);
   });
 
   it('merges duplicate lines', () => {

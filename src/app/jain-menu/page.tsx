@@ -95,7 +95,7 @@ export default function JainMenuPage() {
             <div className={s.heroText}>
               <img className={s.logo} src="/images/jain/logo.webp" alt="Misal Hub. Authentic महाराष्ट्रीयन Flavour" width={674} height={255} />
               <p className={s.badge}><span className={s.veg} role="img" aria-label="Pure vegetarian" /> Jain Menu</p>
-              <h1>A Taste of <em>Maharashtra</em></h1>
+              <h1>Taste of <em>Maharashtra</em></h1>
               <p className={s.lead}>Authentic flavours. Freshly prepared. Made with love.</p>
               <p className={s.note}>Prepared without onion, garlic or root vegetables.</p>
               <div className={s.actions}>
