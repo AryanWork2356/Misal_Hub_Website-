@@ -17,7 +17,7 @@ const BROWSER = process.env.BROWSER || 'C:/Program Files (x86)/Microsoft/Edge/Ap
 const OUT = path.resolve(here, '../card-designs');
 
 /* The numbers printed on the cards. Check them before every print run. */
-const ZOMATO = 349;      // 2 Misal Pav on Zomato, delivered (owner's figure; no Swiggy or Toing price is claimed)
+const APP_PRICE = 349;   // 2 Misal Pav delivered, on Zomato, Swiggy and Toing (owner's figure: check each app)
 const MISAL_PAV = 110;
 const DELIVERY = 50;     // within 2 km
 const FIRST_OFF = 0.10;  // MISAL10, first order
@@ -53,7 +53,7 @@ const A = {
   <p class="apps">ZOMATO · SWIGGY · TOING</p>
   <img class="bowl" src="assets/hero.jpg">
   <h1>order direct.</h1>
-  <div class="price"><p class="two">2 Misal Pav<br>delivered</p><p class="was">on Zomato <s>₹${ZOMATO}</s></p><strong>₹${first}<i>*</i></strong></div>
+  <div class="price"><p class="two">2 Misal Pav, delivered</p><p class="on">on Zomato · Swiggy · Toing</p><p class="was"><s>₹${APP_PRICE}</s></p><strong>₹${first}<i>*</i></strong></div>
   <p class="fine">${CONDITION}</p>
 </section>`,
   back: `<section class="card a">
@@ -77,9 +77,10 @@ const A = {
 .a h1{left:0;right:0;top:62.2mm;font-family:'Playfair';font-style:italic;font-weight:800;font-size:19pt;color:#F3CF7A;line-height:1.1;text-shadow:0 .5mm 1.2mm #000}
 .a .price{left:7mm;right:7mm;top:71.6mm;height:12.6mm;border-top:.25mm solid rgba(201,160,74,.6)}
 .a .price p{position:absolute;left:0;text-align:left;line-height:1.2}
-.a .two{top:1.6mm;font-size:7.6pt;font-weight:800;color:#fff}
-.a .was{top:8.6mm;font-size:6.4pt;font-weight:600;color:#BFAE8B}
-.a .was s{font-family:'Anton','AntonX';font-size:8.6pt;text-decoration-color:#FF5238;text-decoration-thickness:.45mm;margin-left:.6mm}
+.a .two{top:1.1mm;font-size:6.8pt;font-weight:800;color:#fff}
+.a .on{top:4.4mm;font-size:5.2pt;font-weight:600;color:#D9C595}
+.a .was{top:6.9mm;color:#BFAE8B}
+.a .was s{font-family:'Anton','AntonX';font-size:12.5pt;text-decoration-color:#FF5238;text-decoration-thickness:.55mm}
 .a .price strong{position:absolute;right:0;top:.6mm;font-family:'Anton','AntonX';font-weight:400;font-size:27pt;line-height:1.2;color:#F3CF7A}
 .a .price i{font-style:normal;font-size:11pt;vertical-align:super}
 .a .fine{left:6mm;right:6mm;top:85.8mm;font-size:4.9pt;font-weight:600;color:#BFAE8B}
@@ -105,7 +106,7 @@ const B = {
   front: `<section class="card b">
   <p class="apps">ZOMATO? SWIGGY? TOING?</p>
   <h1>CHECK YOUR BILL.</h1>
-  <div class="slip old"><p class="head">ON ZOMATO</p><p class="sub">2 Misal Pav, delivered</p><p class="total"><s>₹${ZOMATO}</s></p></div>
+  <div class="slip old"><p class="head">ZOMATO / SWIGGY / TOING</p><p class="sub">2 Misal Pav, delivered</p><p class="total"><s>₹${APP_PRICE}</s></p></div>
   <div class="slip new"><p class="head">MISAL HUB DIRECT</p>
     ${line('2 x Misal Pav', '₹' + food)}
     ${line('Delivery, 2 km', '₹' + DELIVERY)}
@@ -113,7 +114,7 @@ const B = {
     <div class="sum"><span>TOTAL</span><b>₹${regular}</b></div>
     <p class="promo">First order: <em>₹${first}</em><br>with code MISAL10</p>
   </div>
-  <div class="stamp"><small>YOU SAVE</small>₹${ZOMATO - regular}</div>
+  <div class="stamp"><small>YOU SAVE</small>₹${APP_PRICE - regular}</div>
   <img class="logo" src="assets/logo.png">
 </section>`,
   back: `<section class="card b back">
@@ -138,7 +139,8 @@ const B = {
 .slip::before{top:-1.55mm}
 .slip::after{bottom:-1.55mm;transform:scaleY(-1)}
 .b .old{left:6mm;top:23mm;width:36mm;padding:1.2mm 2mm;transform:rotate(-4deg)}
-.old .head{font-size:6.6pt;font-weight:700}
+.b .old{text-align:left}
+.old .head{font-size:5.8pt;font-weight:700}
 .old .sub{font-size:5.6pt}
 .old .total{font-family:'Anton','AntonX';font-size:19pt;line-height:1.3;color:#8d7a73}
 .old .total s{text-decoration-color:#D3200F;text-decoration-thickness:.9mm}
@@ -179,7 +181,7 @@ const C = {
   <h1>NAH. ORDER<br>DIRECT!</h1>
   <div class="plate"><img src="assets/shop-misal-pav.jpg"></div>
   <div class="burst"><svg viewBox="0 0 100 100"><polygon points="${spiky(16, 41)}" fill="#D7190F" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg><p><small>2 MISAL PAV</small>₹${first}<i>*</i></p></div>
-  <p class="was">Zomato price <s>₹${ZOMATO}</s></p>
+  <p class="was">Zomato · Swiggy · Toing <s>₹${APP_PRICE}</s></p>
   <div class="foot"><p>SAME RATES AS DINE-IN</p><small>${CONDITION}</small></div>
 </section>`,
   back: `<section class="card c back">
@@ -206,7 +208,7 @@ const C = {
 .c .burst p{position:absolute;left:0;right:0;top:5mm;font-family:'Lilita','LilitaX';font-size:18pt;line-height:1;color:#fff}
 .c .burst small{display:block;font-size:5.6pt;color:#FFE08A;margin-bottom:.4mm}
 .c .burst i{font-style:normal;font-size:9pt;vertical-align:super}
-.c .was{left:5.6mm;top:73.4mm;width:20mm;padding:.8mm 0;border-radius:1.6mm;background:#fff;font-size:5.6pt;font-weight:800;line-height:1.2;transform:rotate(-6deg);box-shadow:0 .8mm 1.6mm rgba(70,20,0,.35)}
+.c .was{left:5.6mm;top:72.8mm;width:25mm;padding:.8mm 0;border-radius:1.6mm;background:#fff;font-size:5pt;font-weight:800;line-height:1.2;transform:rotate(-6deg);box-shadow:0 .8mm 1.6mm rgba(70,20,0,.35)}
 .c .was s{display:block;font-family:'Lilita','LilitaX';font-size:11.5pt;font-weight:400;color:#8a6f66;text-decoration-color:#D7190F;text-decoration-thickness:.6mm}
 .c .foot{left:0;right:0;top:84.6mm;bottom:0;background:#2A0D03;color:#fff;padding-top:.9mm}
 .c .foot p{font-family:'Lilita','LilitaX';font-size:7.6pt;letter-spacing:.06em;color:#FFC21A;line-height:1.3}
