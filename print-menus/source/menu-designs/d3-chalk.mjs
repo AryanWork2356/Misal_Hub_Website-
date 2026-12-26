@@ -1,5 +1,5 @@
 /** Free design 3: a café chalkboard in a wooden frame — coloured chalk, doodles, pinned photos. */
-import { JAIN, MISAL_SHOTS, REGULAR as R, SHOP, back, img, logo, mr, pg, rows, shot, veg } from './shared.mjs';
+import { label, MISAL_SHOTS, REGULAR as R, SHOP, back, img, logo, mr, pg, rows, shot, veg } from './shared.mjs';
 
 const swash = (c) => `<svg class="swash" viewBox="0 0 300 16"><path d="M4 11C60 3 130 14 200 7s80-3 96 1" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/><path d="M40 14c60-4 130-1 190-5" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg>`;
 const bowl = `<svg class="bowl" viewBox="0 0 200 130" fill="none" stroke="#F3F0E6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 58h156c-4 34-34 58-78 58S26 92 22 58z"/><path d="M36 58c4-16 22-20 32-14 6-14 30-18 40-5 12-9 30-5 34 6 10-3 20 3 22 13"/><path d="M70 120h60M76 18c-9 9 9 13 0 24M101 6c-9 10 9 15 0 27M126 18c-9 9 9 13 0 24"/><path d="M52 72c4 14 14 24 28 29" opacity=".6"/></svg>`;
@@ -41,9 +41,9 @@ const regular = [
       <div class="f-body"><ul>${R.chulha.includes.map((x) => `<li>${x}</li>`).join('')}</ul><div class="pot">${img('chulha.png')}</div></div>
     </div>`),
   page(`${head('थाळी', 'Thali', P)}
-    <div class="thalis">${R.thali.map(([n, p, inc, f], i) => `<article style="--c:${[Y, P, G][i]}">${pin(f, '')}<div><h3>${n}</h3><p>${inc}</p><b>₹${p}</b></div></article>`).join('')}</div>`),
+    <div class="thalis">${R.thali.map(([n, p, inc, f], i) => `<article style="--c:${[Y, P, G][i]}">${pin(f, '')}<div><h3>${label(n)}</h3><p>${inc}</p><b>₹${p}</b></div></article>`).join('')}</div>`),
   page(`${head('कॉम्बो', 'Combo', B)}
-    <div class="combos">${R.combo.map(([n, p, inc], i) => `<article style="--c:${[Y, P, G, B][i]}"><h3>${n}</h3><p>${inc}</p><b>₹${p}</b></article>`).join('')}</div>
+    <div class="combos">${R.combo.map(([n, p, inc], i) => `<article style="--c:${[Y, P, G, B][i]}"><h3>${label(n)}</h3><p>${inc}</p><b>₹${p}</b></article>`).join('')}</div>
     <div class="side"><div>${sub('वडा पाव', 'Vada Pav', Y)}${rows(R.vadapav)}</div>${pin('shop-vada-pav.jpg', 'Vada Pav', 'tall')}</div>`),
   page(`${head('नाश्ता', 'Snacks', G)}
     <div class="pins grid">${pin('shop-moongdal-bhajiya.jpg', 'Moongdal Bhajiya')}${pin('sabudana-vada.png', 'Sabudana Vada', 'cutout')}${pin('sabudana.jpg', 'Sabudana Khichdi')}${pin('poha.jpg', 'Kande Pohe')}</div>
@@ -58,20 +58,8 @@ const regular = [
   back('chalk', { top: '<div class="frame"></div>' }),
 ];
 
-const jain = [
-  cover(true),
-  page(`${head('मिसळ पाव', 'Jain Misal Pav', Y)}
-    ${rows(JAIN.misal, 'big')}
-    ${sub('उसळ पाव', 'Usal Pav', G)}${rows(JAIN.usal, 'big')}
-    <div class="pins solo">${pin('usal.jpg', 'Usal Pav')}</div>`),
-  page(`${head('नाश्ता', 'Jain Snacks', G)}
-    <div class="pins grid three">${pin('sabudana.jpg', 'Sabudana Khichdi')}${pin('poha.jpg', 'Poha')}${pin('shop-moongdal-jain.jpg', 'Moong Dal Bhaji')}</div>
-    ${rows(JAIN.snacks, 'big')}
-    ${sub('सँडविच', 'Sandwich', P)}${rows(JAIN.sandwich, 'big')}`),
-  back('chalk', { jain: true, top: '<div class="frame"></div>' }),
-];
-
 const css = `
+.jn{color:#A6F0AF;font-size:8.8pt}
 .chalk{background:url(assets/tex-slate.jpg) center/cover;color:#F3F0E6}
 .chalk .frame{position:absolute;inset:0;border:9mm solid;border-image:linear-gradient(135deg,#7A4A24,#B07A45 18%,#6B3E1C 40%,#A66F3B 62%,#5E3517 80%,#8B5A2E) 1;box-shadow:inset 0 0 0 .8mm #2b1609,inset 0 0 6mm rgba(0,0,0,.6);z-index:3;pointer-events:none}
 .chalk .safe{left:16mm;right:16mm;top:13mm;bottom:15mm}
@@ -166,4 +154,4 @@ const css = `
 .chalk h2,.chalk h3{-webkit-text-stroke:.22mm currentColor}
 `;
 
-export default { key: '3-Chalkboard', title: 'Menu 3 · Chalkboard (my own style)', css, regular, jain };
+export default { key: '3-Chalkboard', title: 'Menu 3 · Chalkboard (my own style)', css, regular };

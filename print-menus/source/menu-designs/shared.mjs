@@ -1,25 +1,25 @@
 /** Content and helpers shared by the four menu designs. Dishes and prices come from ../menu-data.mjs only. */
-import { JAIN, REGULAR, SHOP } from '../menu-data.mjs';
+import { label, REGULAR, SHOP, SPICE } from '../menu-data.mjs';
 
-export { JAIN, REGULAR, SHOP };
+export { label, REGULAR, SHOP };
 
 export const img = (f, cls = '') => `<img class="${cls}" src="assets/${f}">`;
 export const logo = (cls = '') => `<div class="brand ${cls}">${img('logo.png', 'logo')}</div>`;
 export const money = (p) => (p == null ? '<em class="sea">Seasonal Price</em>' : `₹${p}`);
 export const veg = '<span class="veg"></span>';
 export const mr = (t, cls = 'mr') => `<span class="${cls}" lang="${t.includes('्') ? 'hi' : 'mr'}">${t}</span>`;
-export const rows = (list, cls = '') => `<ul class="rows ${cls}">${list.map(([n, p]) => `<li><span class="n">${n.replace(/&/g, '&amp;')}</span><i></i><span class="p">${money(p)}</span></li>`).join('')}</ul>`;
-export const pg = (cls, body) => `<section class="pg ${cls}">${body}</section>`;
+export const rows = (list, cls = '') => `<ul class="rows ${cls}">${list.map(([n, p]) => `<li><span class="n">${label(n)}</span><i></i><span class="p">${money(p)}</span></li>`).join('')}</ul>`;
+export const pg = (cls, body) => `<section class="pg ${cls}"><p class="spice">🌶 ${SPICE}</p>${body}</section>`;
 export const shot = (file, caption, cls = '') => `<figure class="${cls}"><div class="ph">${img(file)}</div>${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`;
 
 export const MISAL_SHOTS = [
   ['shop-misal-pav.jpg', 'Misal Pav'], ['shop-dahi-misal-pav.jpg', 'Dahi Misal Pav'], ['shop-vada-misal-pav.jpg', 'Vada Misal Pav'], ['shop-cheese-misal-pav.jpg', 'Cheese Misal Pav'],
-  ['shop-fry-misal-pav.jpg', 'Fry Misal Pav'], ['shop-cheese-fry-misal.jpg', 'Cheese Fry Misal Pav'], ['shop-only-fry-misal.jpg', 'Only Fry Misal'], ['shop-nikahara-misal-pav.jpg', 'Nikahara Misal Pav'],
+  ['shop-fry-misal-pav.jpg', 'Fry Misal Pav'], ['shop-cheese-fry-misal.jpg', 'Cheese Fry Misal Pav'], ['shop-special-misal-pav.jpg', 'Special Misal Pav'], ['shop-nikahara-misal-pav.jpg', 'Nikahara Misal Pav'],
 ];
 export const CREDIT = 'Photos from Wikimedia Commons: Puri Bhaji by Ask27 (CC BY-SA 4.0), Grilled Sandwich by Quickspicerecipes (CC BY-SA 4.0); cropped.';
 
 /** The back page is the same information in every design; each design styles it its own way. */
-export function back(cls, { jain = false, top = '', bottom = '' } = {}) {
+export function back(cls, { top = '', bottom = '' } = {}) {
   return pg(`${cls} back`, `${top}<div class="safe">
     ${logo('b-brand')}
     <p class="hello">${mr('पुन्हा भेटू!')}</p>
@@ -48,7 +48,7 @@ export function back(cls, { jain = false, top = '', bottom = '' } = {}) {
       <div><dt>Order Online</dt><dd>${SHOP.site}</dd></div>
     </dl>
     <p class="closing">Come hungry. Leave with the taste of Maharashtra.</p>
-    <p class="credits">Misal Hub ${jain ? 'Jain ' : ''}menu. Photos are for illustration; your plate may look a little different.${jain ? '' : `<br>${CREDIT}`}</p>
+    <p class="credits">Misal Hub menu. Photos are for illustration; your plate may look a little different.<br>${CREDIT}</p>
   </div>${bottom}`);
 }
 
@@ -81,4 +81,7 @@ figure .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover
 .back .info{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm;width:100%}
 .back .info dd{line-height:1.35}
 .back .offer,.back .review,.back .info,.back .closing,.back .hello{flex:none}
+.spice{position:absolute;top:6.3mm;left:50%;transform:translateX(-50%);z-index:40;white-space:nowrap;padding:.7mm 5mm;border-radius:20mm;border:.35mm solid #fff;background:#A32A17;color:#fff;font:600 9pt/1.45 'Baloo','BalooX';letter-spacing:.02em}
+.nb{font-size:.8em}
+.jn{font-family:'Baloo';font-size:8.2pt;font-weight:600;font-style:normal;letter-spacing:0;text-transform:none;white-space:nowrap;color:var(--jn,#1E7A30)}
 `;

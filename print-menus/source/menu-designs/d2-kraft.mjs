@@ -1,5 +1,5 @@
 /** Brown design 2: kraft paper scrapbook — taped photo prints, handwritten prices, rubber stamps. */
-import { JAIN, MISAL_SHOTS, REGULAR as R, SHOP, back, img, logo, mr, pg, rows, shot, veg } from './shared.mjs';
+import { label, MISAL_SHOTS, REGULAR as R, SHOP, back, img, logo, mr, pg, rows, shot, veg } from './shared.mjs';
 
 const head = (marathi, title) => `<header class="head">${logo('chip')}<div><h2>${title}</h2>${mr(marathi, 'mr script')}</div></header>`;
 const card = (marathi, title, body, cls = '') => `<div class="card ${cls}">${title ? `<div class="sub"><h3>${title}</h3>${mr(marathi)}</div>` : ''}${body}</div>`;
@@ -35,9 +35,9 @@ const regular = [
       <div class="f-body"><ul>${R.chulha.includes.map((x) => `<li>${x}</li>`).join('')}</ul><div class="pot">${img('chulha.png')}</div></div>
     </div>`),
   page(`${head('थाळी', 'Thali')}
-    <div class="thalis">${R.thali.map(([n, p, inc, f]) => `<article class="card">${print(f, '')}<div><h3>${n}</h3><p>${inc}</p><b>₹${p}</b></div></article>`).join('')}</div>`),
+    <div class="thalis">${R.thali.map(([n, p, inc, f]) => `<article class="card">${print(f, '')}<div><h3>${label(n)}</h3><p>${inc}</p><b>₹${p}</b></div></article>`).join('')}</div>`),
   page(`${head('कॉम्बो', 'Combo')}
-    <div class="combos">${R.combo.map(([n, p, inc]) => `<article class="card"><h3>${n}</h3><p>${inc}</p><b>₹${p}</b></article>`).join('')}</div>
+    <div class="combos">${R.combo.map(([n, p, inc]) => `<article class="card"><h3>${label(n)}</h3><p>${inc}</p><b>₹${p}</b></article>`).join('')}</div>
     <div class="side">${card('वडा पाव', 'Vada Pav', rows(R.vadapav))}${print('shop-vada-pav.jpg', 'Vada Pav', 'tall')}</div>`),
   page(`${head('नाश्ता', 'Snacks')}
     <div class="wall">${print('shop-moongdal-bhajiya.jpg', 'Moongdal Bhajiya')}${print('sabudana-vada.png', 'Sabudana Vada', 'cutout')}${print('sabudana.jpg', 'Sabudana Khichdi')}${print('poha.jpg', 'Kande Pohe')}</div>
@@ -48,19 +48,6 @@ const regular = [
     ${card('थंड आणि गरम', 'Beverages', `<div class="cols">${rows(R.beverages.slice(0, 5), 'tight')}${rows(R.beverages.slice(5), 'tight')}</div>`)}
     ${card('आणखी काही', 'Extras', `<div class="cols">${rows(R.extras.slice(0, 4), 'tight')}${rows(R.extras.slice(4), 'tight')}</div>`)}`, 'airy'),
   back('kraft'),
-];
-
-const jain = [
-  cover(true),
-  page(`${head('मिसळ पाव', 'Jain Misal Pav')}
-    ${card('', '', rows(JAIN.misal, 'big'))}
-    ${card('उसळ पाव', 'Usal Pav', rows(JAIN.usal, 'big'))}
-    <div class="wall solo">${print('usal.jpg', 'Usal Pav')}</div>`),
-  page(`${head('नाश्ता', 'Jain Snacks')}
-    <div class="wall three">${print('sabudana.jpg', 'Sabudana Khichdi')}${print('poha.jpg', 'Poha')}${print('shop-moongdal-jain.jpg', 'Moong Dal Bhaji')}</div>
-    ${card('', '', rows(JAIN.snacks, 'big'))}
-    ${card('सँडविच', 'Sandwich', rows(JAIN.sandwich, 'big'))}`),
-  back('kraft', { jain: true }),
 ];
 
 const css = `
@@ -157,4 +144,4 @@ const css = `
 .airy .wall .print .ph{aspect-ratio:1/1.05}.airy .print.tall{width:62mm;height:70mm}
 `;
 
-export default { key: '2-Kraft-Brown', title: 'Menu 2 · Kraft Paper (brown)', css, regular, jain };
+export default { key: '2-Kraft-Brown', title: 'Menu 2 · Kraft Paper (brown)', css, regular };

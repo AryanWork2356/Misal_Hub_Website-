@@ -1,5 +1,5 @@
 /** Free design 4: bold food magazine — white pages, huge photos, giant type, chilli red and turmeric. */
-import { JAIN, MISAL_SHOTS, REGULAR as R, SHOP, back, img, logo, mr, pg, rows, shot, veg } from './shared.mjs';
+import { label, MISAL_SHOTS, REGULAR as R, SHOP, back, img, logo, mr, pg, rows, shot, veg } from './shared.mjs';
 
 /* every page opens on a large photo with the logo at the top of it and a giant title */
 const hero = (file, marathi, title, cls = '') => `<div class="hero ${cls}">${img(file)}<div class="shade"></div>${logo('tab')}<div class="words">${mr(marathi)}<h2>${title}</h2></div></div>`;
@@ -22,7 +22,7 @@ const tiles = (list, cls = '') => `<div class="tiles ${cls}">${list.map(([f, n, 
 const regular = [
   cover(false),
   page(hero('shop-misal-pav.jpg', 'मिसळ पाव', 'MISAL PAV'),
-    `${tiles(MISAL_SHOTS.slice(1, 8).filter(([, n]) => n !== 'Only Fry Misal'), 'six')}
+    `${tiles(MISAL_SHOTS.slice(1, 8).filter(([, n]) => n !== 'Nikahara Misal Pav'), 'six')}
      ${rows(R.misal, 'fill two')}`),
   page(hero('shop-vada-usal-pav.jpg', 'उसळ पाव', 'USAL PAV'),
     `${rows(R.usal, 'big')}
@@ -31,10 +31,10 @@ const regular = [
        <div class="f-body"><ul>${R.chulha.includes.map((x) => `<li>${x}</li>`).join('')}</ul><div class="pot">${img('chulha.png')}</div></div>
      </div>`),
   pg('fresh thali-page', `<div class="bar">${logo('tab')}<div class="words">${mr('थाळी')}<h2>THALI</h2></div></div>
-    <div class="thalis">${R.thali.map(([n, p, inc, f]) => `<article>${img(f)}<div class="veil"></div><div class="txt"><h3>${n}</h3><p>${inc}</p></div><b>₹${p}</b></article>`).join('')}</div>
+    <div class="thalis">${R.thali.map(([n, p, inc, f]) => `<article>${img(f)}<div class="veil"></div><div class="txt"><h3>${label(n)}</h3><p>${inc}</p></div><b>₹${p}</b></article>`).join('')}</div>
     <footer><span>${SHOP.site}</span><span>${SHOP.phone}</span></footer>`),
   page(hero('shop-vada-pav.jpg', 'कॉम्बो · वडा पाव', 'COMBOS', 'short'),
-    `<div class="combos">${R.combo.map(([n, p, inc]) => `<article><h3>${n}</h3><p>${inc}</p><b>₹${p}</b></article>`).join('')}</div>
+    `<div class="combos">${R.combo.map(([n, p, inc]) => `<article><h3>${label(n)}</h3><p>${inc}</p><b>₹${p}</b></article>`).join('')}</div>
      ${sub('वडा पाव', 'Vada Pav')}${rows(R.vadapav, 'two')}`),
   page(hero('shop-moongdal-bhajiya.jpg', 'नाश्ता', 'SNACKS', 'short'),
     `${tiles([['sabudana-vada.png', 'Sabudana Vada', 'cutout'], ['sabudana.jpg', 'Sabudana Khichdi'], ['poha.jpg', 'Kande Pohe'], ['puri-bhaji.jpg', 'Puri Bhaji']], 'four')}
@@ -47,20 +47,9 @@ const regular = [
   back('fresh'),
 ];
 
-const jain = [
-  cover(true),
-  page(hero('usal.jpg', 'मिसळ पाव', 'JAIN MISAL'),
-    `${rows(JAIN.misal, 'big')}
-     ${sub('उसळ पाव', 'Usal Pav')}${rows(JAIN.usal, 'big')}`),
-  page(hero('poha.jpg', 'नाश्ता', 'JAIN SNACKS', 'short'),
-    `${tiles([['sabudana.jpg', 'Sabudana Khichdi'], ['shop-moongdal-jain.jpg', 'Moong Dal Bhaji']], 'two')}
-     ${rows(JAIN.snacks, 'big')}
-     ${sub('सँडविच', 'Sandwich')}${rows(JAIN.sandwich, 'big')}`),
-  back('fresh', { jain: true }),
-];
-
 const INK = '#17110F', RED = '#D62518', SUN = '#FFB703';
 const css = `
+.thalis .jn,.combos article:nth-child(2) .jn,.combos article:nth-child(3) .jn{color:#A6F0AF}
 .fresh{background:#FFFCF5;color:${INK}}
 .fresh h1,.fresh h2,.fresh .rows .p{font-family:'Anton','AntonX';font-weight:400}
 .fresh .brand.tab{position:absolute;left:12mm;top:0;width:50mm;background:${INK};padding:9mm 4mm 3mm;border-radius:0 0 4mm 4mm;z-index:2}
@@ -155,4 +144,4 @@ const css = `
 .hero.half{background:#17110F}.hero.half>img{left:auto;width:118mm}.hero.half .shade{background:linear-gradient(90deg,#17110F 0,#17110F 45%,rgba(23,17,15,0) 72%)}
 `;
 
-export default { key: '4-Bold-Magazine', title: 'Menu 4 · Bold Magazine (my own style)', css, regular, jain };
+export default { key: '4-Bold-Magazine', title: 'Menu 4 · Bold Magazine (my own style)', css, regular };

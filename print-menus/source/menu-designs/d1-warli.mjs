@@ -1,5 +1,5 @@
 /** Brown design 1: walnut brown with hand-drawn Warli art (Maharashtra's folk painting), turmeric prices. */
-import { JAIN, MISAL_SHOTS, REGULAR as R, SHOP, back, img, logo, mr, pg, rows, shot, veg } from './shared.mjs';
+import { label, MISAL_SHOTS, REGULAR as R, SHOP, back, img, logo, mr, pg, rows, shot, veg } from './shared.mjs';
 
 const INK = '#F4E3C1';
 /* one warli figure: two triangles for the body, a round head and stick limbs */
@@ -43,9 +43,9 @@ const regular = [
       <div class="f-body"><ul>${R.chulha.includes.map((x) => `<li>${x}</li>`).join('')}</ul><div class="pot">${img('chulha.png')}</div></div>
     </div>`),
   page(`${head('थाळी', 'Thali')}
-    <div class="thalis">${R.thali.map(([n, p, inc, f]) => `<article><div class="plate">${img(f)}</div><div><h3>${n}</h3><p>${inc}</p><b>₹${p}</b></div></article>`).join('')}</div>`),
+    <div class="thalis">${R.thali.map(([n, p, inc, f]) => `<article><div class="plate">${img(f)}</div><div><h3>${label(n)}</h3><p>${inc}</p><b>₹${p}</b></div></article>`).join('')}</div>`),
   page(`${head('कॉम्बो', 'Combo')}
-    <div class="combos">${R.combo.map(([n, p, inc]) => `<article><h3>${n}</h3><p>${inc}</p><b>₹${p}</b></article>`).join('')}</div>
+    <div class="combos">${R.combo.map(([n, p, inc]) => `<article><h3>${label(n)}</h3><p>${inc}</p><b>₹${p}</b></article>`).join('')}</div>
     <div class="side"><div>${sub('वडा पाव', 'Vada Pav')}${rows(R.vadapav)}</div><div class="disc">${img('shop-vada-pav.jpg')}</div></div>`),
   page(`${head('नाश्ता', 'Snacks')}
     <div class="discs">${shot('shop-moongdal-bhajiya.jpg', 'Moongdal Bhajiya')}${shot('sabudana-vada.png', 'Sabudana Vada', 'cutout')}${shot('sabudana.jpg', 'Sabudana Khichdi')}${shot('poha.jpg', 'Kande Pohe')}</div>
@@ -60,20 +60,8 @@ const regular = [
   back('warli', { top: teeth, bottom: frieze('foot') }),
 ];
 
-const jain = [
-  cover(true),
-  page(`${head('मिसळ पाव', 'Jain Misal Pav')}
-    ${rows(JAIN.misal, 'big')}
-    ${sub('उसळ पाव', 'Usal Pav')}${rows(JAIN.usal, 'big')}
-    <figure class="wide"><div class="ph">${img('usal.jpg')}</div></figure>`),
-  page(`${head('नाश्ता', 'Jain Snacks')}
-    <div class="discs three">${shot('sabudana.jpg', 'Sabudana Khichdi')}${shot('poha.jpg', 'Poha')}${shot('shop-moongdal-jain.jpg', 'Moong Dal Bhaji')}</div>
-    ${rows(JAIN.snacks, 'big')}
-    ${sub('सँडविच', 'Sandwich')}${rows(JAIN.sandwich, 'big')}`),
-  back('warli', { jain: true, top: teeth, bottom: frieze('foot') }),
-];
-
 const css = `
+.jn{color:#A6F0AF;font-size:8.8pt}
 .warli{background:radial-gradient(ellipse 130% 90% at 50% 25%,#5A2D16 0,#3B1B0C 55%,#2A1207 100%);color:${INK}}
 .teeth{position:absolute;left:0;right:0;height:7mm;background:linear-gradient(135deg,#C1592F 50%,transparent 50%) 0 0/6mm 7mm,linear-gradient(225deg,#C1592F 50%,transparent 50%) 0 0/6mm 7mm}
 .teeth.t{top:0}.teeth.b{bottom:0;transform:scaleY(-1)}
@@ -161,4 +149,4 @@ const css = `
 .pot{overflow:hidden}.pot img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;transform:scale(1.14)}
 `;
 
-export default { key: '1-Warli-Brown', title: 'Menu 1 · Warli (brown)', css, regular, jain };
+export default { key: '1-Warli-Brown', title: 'Menu 1 · Warli (brown)', css, regular };

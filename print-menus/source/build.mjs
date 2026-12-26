@@ -1,5 +1,5 @@
 /**
- * Builds the two printed menu booklets as real PDFs (vector text, embedded fonts), from menu-data.mjs.
+ * Builds the printed menu booklet as real PDFs (vector text, embedded fonts), from menu-data.mjs.
  *
  *   npm i puppeteer-core          (anywhere; set PUPPETEER_DIR to that folder if it is not this project)
  *   node print-menus/source/build.mjs
@@ -14,7 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { JAIN, REGULAR, SHOP } from './menu-data.mjs';
+import { label, REGULAR, SHOP, SPICE } from './menu-data.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const requireFrom = createRequire(path.join(process.env.PUPPETEER_DIR || path.resolve(here, '../..'), 'package.json'));
@@ -54,12 +54,12 @@ const lang = (t) => (t.includes('्') ? 'hi' : 'mr');
 const money = (p) => (p == null ? '<em class="sea">Seasonal Price</em>' : `₹${p}`);
 const heading = (marathi, title) => `<header class="head"><span class="mr" lang="${lang(marathi)}">${marathi}</span><h2>${esc(title)}</h2>${lotus}</header>`;
 const sub = (marathi, title) => `<div class="sub"><h3>${esc(title)}</h3><span class="mr" lang="${lang(marathi)}">${marathi}</span></div>`;
-const rows = (list, cls = '') => `<ul class="rows ${cls}">${list.map(([n, p]) => `<li><span class="n">${esc(n)}</span><i></i><span class="p">${money(p)}</span></li>`).join('')}</ul>`;
+const rows = (list, cls = '') => `<ul class="rows ${cls}">${list.map(([n, p]) => `<li><span class="n">${label(n)}</span><i></i><span class="p">${money(p)}</span></li>`).join('')}</ul>`;
 const cut = (file, cls) => `<div class="cut ${cls}"><img src="${asset(file)}"></div>`;
 const round = (file, cls = '') => `<div class="round ${cls}"><img src="${asset(file)}"></div>`;
 const framed = (file, cls) => `<div class="framed ${cls}"><img src="${asset(file)}"></div>`;
 const foot = (label, n) => `<footer class="foot"><span>${label}</span><span>${SHOP.site} · ${SHOP.phone}</span><span>${n}</span></footer>`;
-const page = (theme, body) => `<section class="pg ${theme}">${body}<i class="gem a"></i><i class="gem b"></i><i class="gem c"></i><i class="gem d"></i></section>`;
+const page = (theme, body) => `<section class="pg ${theme}"><p class="spice">🌶 ${SPICE}</p>${body}<i class="gem a"></i><i class="gem b"></i><i class="gem c"></i><i class="gem d"></i></section>`;
 const veg = '<span class="veg"></span>';
 
 const info = `<dl class="info">
@@ -69,7 +69,7 @@ const info = `<dl class="info">
   <div><dt>Order Online</dt><dd>${SHOP.site}</dd></div>
 </dl>`;
 
-function backPage(label, credits) {
+function backPage(name, credits) {
   return page('dark back', `${rangoli('back-motif')}
   <div class="in">
     <img class="logo back-logo" src="${asset('logo.png')}">
@@ -94,7 +94,7 @@ function backPage(label, credits) {
     </div>
     ${info}
     <p class="closing">Come hungry. Leave with the taste of Maharashtra.</p>
-    <p class="credits">${label}. Photos are for illustration; your plate may look a little different.${credits ? `<br>${credits}` : ''}</p>
+    <p class="credits">${name}. Photos are for illustration; your plate may look a little different.${credits ? `<br>${credits}` : ''}</p>
   </div>`);
 }
 
@@ -118,7 +118,7 @@ const regular = [
     ${heading('मिसळ पाव', 'Misal Pav')}
     <div class="quad">${[
       ['misal-pav', 'Misal Pav'], ['dahi-misal-pav', 'Dahi Misal Pav'], ['vada-misal-pav', 'Vada Misal Pav'], ['cheese-misal-pav', 'Cheese Misal Pav'],
-      ['fry-misal-pav', 'Fry Misal Pav'], ['cheese-fry-misal', 'Cheese Fry Misal Pav'], ['only-fry-misal', 'Only Fry Misal'], ['nikahara-misal-pav', 'Nikahara Misal Pav'],
+      ['fry-misal-pav', 'Fry Misal Pav'], ['cheese-fry-misal', 'Cheese Fry Misal Pav'], ['special-misal-pav', 'Special Misal Pav'], ['nikahara-misal-pav', 'Nikahara Misal Pav'],
     ].map(([f, n]) => `<figure>${framed(`shop-${f}.jpg`, 'tile')}<figcaption>${n}</figcaption></figure>`).join('')}
     </div>
     ${rows(R.misal, 'misal-rows')}
@@ -147,7 +147,7 @@ const regular = [
     <div class="thalis">${R.thali.map(([n, p, inc, img], i) => `
       <article class="${i % 2 ? 'flip' : ''}">
         ${framed(img, 'plate')}
-        <div><h3>${esc(n)}</h3><b class="tag">₹${p}</b><p>${esc(inc)}</p></div>
+        <div><h3>${label(n)}</h3><b class="tag">₹${p}</b><p>${esc(inc)}</p></div>
       </article>`).join('')}
     </div>
   </div>${foot('Thali', 4)}`),
@@ -155,7 +155,7 @@ const regular = [
   page('dark', `${rangoli('corner tr')}<div class="in">
     ${heading('कॉम्बो', 'Combo')}
     <div class="combos">${R.combo.map(([n, p, inc]) => `
-      <article><h3>${esc(n)}</h3><p>${esc(inc)}</p><b>₹${p}</b></article>`).join('')}
+      <article><h3>${label(n)}</h3><p>${esc(inc)}</p><b>₹${p}</b></article>`).join('')}
     </div>
     <div class="vp">
       <div>${sub('वडा पाव', 'Vada Pav')}${rows(R.vadapav)}</div>
@@ -190,46 +190,6 @@ const regular = [
   </div>${foot('Sandwich · Beverages · Extras', 7)}`),
 
   backPage('Misal Hub menu', 'Photos from Wikimedia Commons: Puri Bhaji by Ask27 (CC BY-SA 4.0), Grilled Sandwich by Quickspicerecipes (CC BY-SA 4.0); cropped.'),
-];
-
-/* ---------- the Jain menu: 4 pages ---------- */
-const J = JAIN;
-const jainBadge = `<p class="jain-badge">${veg} Jain Menu</p>`;
-const jain = [
-  page('dark jcover', `${rangoli('jc-motif')}<div class="in">
-    <img class="logo" src="${asset('logo.png')}">
-    <div class="arch"><img src="${asset('hero.jpg')}"></div>
-    <div class="jc-card">
-      <p class="mr" lang="mr">जैन मेनू</p>
-      <h1>${veg} Jain Menu</h1>
-      <p>${J.note}</p>
-    </div>
-    <div class="jc-info"><p>Shop Timing: ${SHOP.timing} · Contact On: ${SHOP.phone} · Order Online: ${SHOP.site}</p><address>${SHOP.address.join(' ')}</address></div>
-  </div>`),
-
-  page('dark', `${rangoli('corner tr')}<div class="in">
-    ${jainBadge}
-    ${heading('मिसळ पाव', 'Misal Pav')}
-    ${rows(J.misal, 'roomy')}
-    <div class="jusal">
-      ${framed('usal.jpg', 'jphoto')}
-      <div>${sub('उसळ पाव', 'Usal Pav')}${rows(J.usal, 'roomy')}</div>
-    </div>
-  </div>${foot('Jain Menu · Misal Pav · Usal Pav', 2)}`),
-
-  page('cream', `${rangoli('corner bl')}<div class="in">
-    ${jainBadge}
-    ${heading('नाश्ता', 'Snacks')}
-    <div class="duo three">
-      <figure>${framed('sabudana.jpg', 'tile')}<figcaption>Sabudana Khichdi</figcaption></figure>
-      <figure>${framed('poha.jpg', 'tile')}<figcaption>Poha</figcaption></figure>
-      <figure>${framed('shop-moongdal-jain.jpg', 'tile')}<figcaption>Moong Dal Bhaji</figcaption></figure>
-    </div>
-    ${rows(J.snacks)}
-    <div class="jsand">${sub('सँडविच', 'Sandwich')}${rows(J.sandwich)}</div>
-  </div>${foot('Jain Menu · Snacks · Sandwich', 3)}`),
-
-  backPage('Misal Hub Jain menu', ''),
 ];
 
 /* ---------- styles ---------- */
@@ -400,6 +360,11 @@ figcaption{margin-top:1.8mm;font-family:'Playfair';font-style:italic;font-weight
 .closing{font-family:'Playfair';font-style:italic;font-weight:700;font-size:13.5pt;color:#FFF8ED;margin-top:6mm}
 .credits{margin-top:auto;font-size:6.8pt;line-height:1.6;color:#E6B66B}
 
+.spice{position:absolute;top:5.9mm;left:50%;transform:translateX(-50%);z-index:20;white-space:nowrap;padding:.9mm 5mm;border-radius:20mm;border:.35mm solid #E6B66B;background:#A32A17;color:#FFF8ED;font-size:8.5pt;font-weight:600;letter-spacing:.03em}
+.nb{font-size:.78em;font-weight:700}
+.jn{font-family:'Poppins';font-size:7.6pt;font-weight:600;font-style:normal;letter-spacing:0;color:#2E9E41;white-space:nowrap}
+.dark .jn{color:#7FD98C}.paper .jn,.cream .jn{color:#1E7A30}
+
 /* finish: soft light on the paper, a double gold frame and a diamond in each corner, on every page */
 .pg.dark{background:radial-gradient(ellipse 120% 80% at 50% 22%,#4a2210 0,#351607 55%,#270f04 100%)}
 .pg.cream{background:radial-gradient(ellipse 120% 85% at 50% 30%,#FDF5E2 0,#F5E8D0 60%,#EBD8B4 100%)}
@@ -415,7 +380,7 @@ const html = (title, pages) => `<!doctype html><html lang="en"><head><meta chars
 
 const browser = await puppeteer.launch({ executablePath: BROWSER, headless: true, args: ['--allow-file-access-from-files'] });
 try {
-  for (const [file, title, pages] of [['regular', 'Misal Hub Menu', regular], ['jain', 'Misal Hub Jain Menu', jain]]) {
+  for (const [file, title, pages] of [['regular', 'Misal Hub Menu', regular]]) {
     const source = path.join(here, `${file}.html`);
     fs.writeFileSync(source, html(title, pages));
     const tab = await browser.newPage();

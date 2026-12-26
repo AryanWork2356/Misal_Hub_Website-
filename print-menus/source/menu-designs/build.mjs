@@ -1,5 +1,5 @@
 /**
- * Builds the four menu designs, each with its regular (8 pages) and Jain (4 pages) menu.
+ * Builds the four menu designs, each an 8-page menu.
  *   PUPPETEER_DIR=<folder with puppeteer-core> node print-menus/source/menu-designs/build.mjs [1 2 3 4]
  * then  python print-menus/source/menu-designs/finish.py
  */
@@ -37,7 +37,7 @@ const designs = [d1, d2, d3, d4].filter((d) => !only.length || only.includes(d.k
 const browser = await puppeteer.launch({ executablePath: BROWSER, headless: true, args: ['--allow-file-access-from-files'] });
 try {
   for (const d of designs) {
-    for (const [kind, pages] of [['Regular', d.regular], ['Jain', d.jain]]) {
+    for (const [kind, pages] of [['Regular', d.regular]]) {
       const file = path.join(source, `design-${d.key}-${kind}.html`);
       fs.writeFileSync(file, `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${d.title}</title><style>${FONTS}${BASE}${d.css}</style></head><body>${pages.join('\n')}</body></html>`);
       const tab = await browser.newPage();

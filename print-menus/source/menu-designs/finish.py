@@ -19,7 +19,7 @@ TITLES = {
 }
 
 for key in TITLES:
-    for kind in ("Regular", "Jain"):
+    for kind in ("Regular",):
         raw = SOURCE / f"design-{key}-{kind}.raw.pdf"
         if not raw.exists():
             continue
