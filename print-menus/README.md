@@ -21,7 +21,9 @@
 2. `node source/build.mjs` (needs `puppeteer-core`, Python with PyMuPDF, and Microsoft Edge).
 3. `python source/check.py "<regular source.pdf>" "<jain source.pdf>"` compares the result with the owner's source PDFs.
 
-These files are not published by the website. The QR on the back page opens `https://www.misalhub.com/offer?src=card`.
+These files are not published by the website. The back page has two QR codes: `assets/qr-offer.png` opens `https://www.misalhub.com/offer?src=card` (online order, 10% off the first one) and `assets/qr-review.png` opens the Google review box for Misal Hub.
+
+Regular prices follow the owner's handwritten Non-A/C list (December 2026); `check.py` still compares against the older source PDFs, so it reports the new prices as differences.
 
 ## Photos
 

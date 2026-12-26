@@ -59,7 +59,7 @@ const cut = (file, cls) => `<div class="cut ${cls}"><img src="${asset(file)}"></
 const round = (file, cls = '') => `<div class="round ${cls}"><img src="${asset(file)}"></div>`;
 const framed = (file, cls) => `<div class="framed ${cls}"><img src="${asset(file)}"></div>`;
 const foot = (label, n) => `<footer class="foot"><span>${label}</span><span>${SHOP.site} · ${SHOP.phone}</span><span>${n}</span></footer>`;
-const page = (theme, body) => `<section class="pg ${theme}">${body}</section>`;
+const page = (theme, body) => `<section class="pg ${theme}">${body}<i class="gem a"></i><i class="gem b"></i><i class="gem c"></i><i class="gem d"></i></section>`;
 const veg = '<span class="veg"></span>';
 
 const info = `<dl class="info">
@@ -76,12 +76,21 @@ function backPage(label, credits) {
     <p class="mr big" lang="hi">पुन्हा भेटू!</p>
     <div class="offer">
       <div>
-        <h2>Order Direct,<br><em>Save More!</em></h2>
-        <p>Same taste, straight from our kitchen.</p>
-        <strong>10% OFF your first order</strong>
-        <small>Scan, or visit ${SHOP.site}</small>
+        <span class="new">Now Delivering</span>
+        <h2>10% OFF<br><em>your first order</em></h2>
+        <p><b>Same menu prices as dine-in.</b></p>
+        <p>Scan to order, or visit ${SHOP.site}<br>Use code <b>MISAL10</b></p>
+        <small>Mira Road &amp; Bhayandar. Delivery charge by distance, free from ₹500.</small>
       </div>
       <img class="qr" src="${asset('qr-offer.png')}">
+    </div>
+    <div class="review">
+      <img class="qr" src="${asset('qr-review.png')}">
+      <div>
+        <span class="stars">★★★★★</span>
+        <h2>Loved the misal?</h2>
+        <p>Scan and leave Misal Hub a review on Google. It takes less than a minute.</p>
+      </div>
     </div>
     ${info}
     <p class="closing">Come hungry. Leave with the taste of Maharashtra.</p>
@@ -97,7 +106,7 @@ const regular = [
       <img class="logo" src="${asset('logo.png')}">
       <p class="pill">${veg} Authentic Maharashtrian Flavour</p>
       <h1>Menu</h1>
-      <p class="tagline">A Taste of Maharashtra</p>
+      <p class="tagline">Taste of Maharashtra</p>
       <div class="cover-arch"><img src="${asset('shop-cover.jpg')}"></div>
     </div>
     <div class="cover-band"><div class="cover-info">
@@ -268,7 +277,7 @@ h1,h2,h3{font-family:'Playfair';font-weight:800;color:var(--strong);line-height:
 .round{border-radius:50%;overflow:hidden;border:1mm solid var(--accent);flex:none}
 .quad{display:grid;grid-template-columns:repeat(4,1fr);gap:3.5mm 3mm;margin-bottom:4mm}
 .quad figure,.pair figure,.duo figure{text-align:center}
-.quad .tile{height:40mm;width:100%}
+.quad .tile{height:38mm;width:100%}
 .quad.short .tile{height:38mm}
 .quad .cut.tile{border-radius:4mm;background:radial-gradient(circle at 50% 55%,#8a4a24 0,#542817 45%,#2A1207 100%);padding:1.5mm;border:.5mm solid var(--accent)}
 .quad .cut.tile img{max-height:100%;max-width:100%;min-height:0;object-fit:contain;width:100%;height:100%}
@@ -276,7 +285,7 @@ h1,h2,h3{font-family:'Playfair';font-weight:800;color:var(--strong);line-height:
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-bottom:4mm}
 .pair .tile{height:66mm;width:100%}
 figcaption{margin-top:1.8mm;font-family:'Playfair';font-style:italic;font-weight:700;font-size:10pt;color:var(--strong)}
-.misal-rows li{padding:2.85mm 0}
+.misal-rows li{padding:2.1mm 0}
 
 /* cover */
 .cover .in{text-align:center;bottom:0}
@@ -363,22 +372,39 @@ figcaption{margin-top:1.8mm;font-family:'Playfair';font-style:italic;font-weight
 /* back page */
 .back .in{text-align:center;display:flex;flex-direction:column;align-items:center}
 .back-motif{width:200mm;height:200mm;right:-110mm;top:-90mm}
-.back-logo{width:92mm;margin-top:3mm}
-.mr.big{font-size:22pt;margin-top:4mm;color:#E6B66B}
-.offer{display:flex;align-items:center;gap:8mm;width:100%;margin-top:11mm;padding:11mm 8mm;border-radius:6mm;background:linear-gradient(135deg,#F0C987,#E6B66B 45%,#D97835);text-align:left;color:#241006}
-.offer>div{flex:1}
-.offer h2{font-size:27pt;color:#241006}.offer h2 em{color:#7A2B12}
-.offer p{font-size:10pt;margin-top:2mm;font-weight:500}
-.offer strong{display:inline-block;margin-top:4mm;padding:2mm 5mm;border-radius:20mm;background:#351607;color:#FFF8ED;font-size:11.5pt}
-.offer small{display:block;font-size:8.5pt;font-weight:600;margin-top:3mm}
-.qr{width:50mm;height:50mm;padding:2.5mm;background:#fff;border-radius:3mm}
-.info{display:grid;grid-template-columns:1fr 1fr;gap:4mm;width:100%;margin-top:10mm}
-.info div{border:.35mm solid rgba(230,182,107,.45);border-radius:3mm;padding:6mm 4mm}
-.info dt{font-size:7.5pt;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#E6B66B;margin-bottom:1.5mm}
-.info dd{font-size:11.5pt;font-weight:600;color:#FFF8ED;line-height:1.5}
-.info .wide dd{font-size:9.5pt}
-.closing{font-family:'Playfair';font-style:italic;font-weight:700;font-size:17pt;color:#FFF8ED;margin-top:17mm}
-.credits{margin-top:auto;font-size:6.8pt;line-height:1.7;color:#E6B66B}
+.back-logo{width:70mm}
+.mr.big{font-size:18pt;margin-top:1mm;color:#E6B66B}
+.offer,.review{display:flex;align-items:center;gap:8mm;width:100%;border-radius:6mm;text-align:left}
+.offer{margin-top:4mm;padding:6mm 8mm;background:linear-gradient(135deg,#F0C987,#E6B66B 45%,#D97835);color:#241006}
+.offer>div,.review>div{flex:1}
+.offer .new{display:inline-block;padding:1.2mm 4.5mm;border-radius:20mm;background:#351607;color:#FFF8ED;font-size:8.5pt;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.offer h2{font-size:25pt;color:#241006;margin-top:3mm}.offer h2 em{color:#7A2B12}
+.offer p{font-size:10pt;margin-top:2.5mm;font-weight:500;line-height:1.6}
+.offer small{display:block;font-size:8pt;font-weight:600;margin-top:2.5mm}
+.qr{width:47mm;height:47mm;padding:2.5mm;background:#fff;border-radius:3mm;flex:none}
+.review{margin-top:5mm;padding:5mm 8mm;background:#F5E8D0;color:#542817}
+.review .qr{width:40mm;height:40mm;border:.4mm solid #E6B66B}
+.review .stars{display:block;color:#C8861F;font-size:17pt;letter-spacing:.12em;line-height:1.2}
+.review h2{font-size:21pt;color:#351607}
+.review p{font-size:10pt;font-weight:500;margin-top:2mm;line-height:1.6}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:3mm;width:100%;margin-top:5mm}
+.info div{border:.35mm solid rgba(230,182,107,.45);border-radius:3mm;padding:2.8mm 4mm}
+.info dt{font-size:7.5pt;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#E6B66B;margin-bottom:.8mm}
+.info dd{font-size:11pt;font-weight:600;color:#FFF8ED;line-height:1.45}
+.info .wide dd{font-size:9pt}
+.closing{font-family:'Playfair';font-style:italic;font-weight:700;font-size:13.5pt;color:#FFF8ED;margin-top:6mm}
+.credits{margin-top:auto;font-size:6.8pt;line-height:1.6;color:#E6B66B}
+
+/* finish: soft light on the paper, a double gold frame and a diamond in each corner, on every page */
+.pg.dark{background:radial-gradient(ellipse 120% 80% at 50% 22%,#4a2210 0,#351607 55%,#270f04 100%)}
+.pg.cream{background:radial-gradient(ellipse 120% 85% at 50% 30%,#FDF5E2 0,#F5E8D0 60%,#EBD8B4 100%)}
+.pg::after{content:'';position:absolute;inset:8mm;border:.45mm solid #C99A4E;outline:.2mm solid #C99A4E;outline-offset:-1.6mm;border-radius:1mm;pointer-events:none}
+.gem{position:absolute;width:3.2mm;height:3.2mm;background:#C99A4E;transform:rotate(45deg);z-index:3}
+.gem.a{left:6.4mm;top:6.4mm}.gem.b{right:6.4mm;top:6.4mm}.gem.c{left:6.4mm;bottom:6.4mm}.gem.d{right:6.4mm;bottom:6.4mm}
+.foot{bottom:11.5mm}
+.cover-band{left:8mm;right:8mm;bottom:8mm;height:36mm;padding:5mm 8mm 0}
+.cover-band address{margin-top:3mm}
+.cover-arch{height:148mm}
 `;
 
 const html = (title, pages) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title><style>${CSS}</style></head><body>${pages.join('\n')}</body></html>`;

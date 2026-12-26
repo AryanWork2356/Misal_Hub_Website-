@@ -18,25 +18,25 @@ export const SHOP = {
 
 export const REGULAR = {
   misal: [
-    ['Misal Pav', 90], ['Only Misal', 85], ['Dahi Misal Pav', 110], ['Vada Misal Pav', 110], ['Only Vada Misal', 105],
-    ['Cheese Misal Pav', 130], ['Fry Misal Pav', 120], ['Only Fry Misal', 110], ['Cheese Fry Misal Pav', 160],
-    ['Nikahara Misal Pav', 125], ['Sizzling Fry Misal Pav', 240],
+    ['Misal Pav', 110], ['Only Misal', 100], ['Dahi Misal Pav', 130], ['Vada Misal Pav', 130], ['Only Vada Misal', 105],
+    ['Cheese Misal Pav', 150], ['Fry Misal Pav', 140], ['Only Fry Misal', 110], ['Cheese Fry Misal Pav', 180],
+    ['Special Misal Pav', 150], ['Nikahara Misal Pav', 145], ['Sizzling Fry Misal Pav', 260],
   ],
-  usal: [['Usal Pav', 85], ['Only Usal', 80], ['Vada Usal Pav', 100]],
+  usal: [['Usal Pav', 105], ['Only Usal', 100], ['Vada Usal Pav', 120]],
   chulha: {
     name: 'Chulha Misal', price: 850, group: 'For group of 4',
     includes: ['4 Misal', '15 Pav', '4 Batata Vada', '1 plate Mix Bhajiya', '4 Gulab Jamun', '2 Dahi', '2 Chaas', '2 Kokum Sarbat'],
   },
   thali: [
-    ['Misal Thali', 170, 'Curry Rasa, Misal, Farsan, Aloo Sabji, Tarri, Dahi, Papad, Salad, 4 Pav, Chaas, Sweet', 'shop-misal-thali.jpg'],
-    ['Nikhara Misal Thali', 200, 'Curry Rasa, Misal, Farsan, Aloo Sabji, Tarri, Dahi, Papad, Salad, 4 Pav, Chaas, Sweet', 'shop-nikhara-misal-thali.jpg'],
-    ['Fry Misal Thali', 220, 'Curry Rasa, Misal, Farsan, Tarri, Papad, Salad, 4 Butter Pav, Chaas, Sweet', 'shop-fry-misal-thali.jpg'],
+    ['Misal Thali', 190, 'Curry Rasa, Misal, Farsan, Aloo Sabji, Tarri, Dahi, Papad, Salad, 4 Pav, Chaas, Sweet', 'shop-misal-thali.jpg'],
+    ['Nikhara Misal Thali', 220, 'Curry Rasa, Misal, Farsan, Aloo Sabji, Tarri, Dahi, Papad, Salad, 4 Pav, Chaas, Sweet', 'shop-nikhara-misal-thali.jpg'],
+    ['Fry Misal Thali', 240, 'Curry Rasa, Misal, Farsan, Tarri, Papad, Salad, 4 Butter Pav, Chaas, Sweet', 'shop-fry-misal-thali.jpg'],
   ],
   combo: [
-    ['Misal Pav Combo', 145, 'Misal Pav + Chaas + 1 Ltr Mineral Water'],
-    ['Misal Pav & Fry Misal Pav Combo', 265, 'Misal Pav + Fry Misal Pav + 1 Chaas + 1 Ltr Mineral Water'],
-    ['Vada Usal Pav Combo', 385, 'Vada Usal Pav + Misal Pav + Chole Puri + 4 Puri + 4 Pav + 1 Ltr Mineral Water'],
-    ['Nikahara Misal Pav Combo', 290, 'Nikahara Misal Pav + Fry Misal Pav + 4 Pav + 1 Chaas'],
+    ['Misal Pav Combo', 165, 'Misal Pav + Chaas + 1 Ltr Mineral Water'],
+    ['Misal Pav & Fry Misal Pav Combo', 285, 'Misal Pav + Fry Misal Pav + 1 Chaas + 1 Ltr Mineral Water'],
+    ['Vada Usal Pav Combo', 425, 'Vada Usal Pav + Misal Pav + Chole Puri + 4 Puri + 4 Pav + 1 Ltr Mineral Water'],
+    ['Nikahara Misal Pav Combo', 330, 'Nikahara Misal Pav + Fry Misal Pav + 4 Pav + 1 Chaas'],
   ],
   vadapav: [
     ['Vada Pav', 25], ['Cheese Grill Vada Pav', 65], ['Mayonnaise Vada Pav', 35], ['Tandoori Vada Pav', 40],
@@ -53,9 +53,9 @@ export const REGULAR = {
     ['Kokam Soda', 80], ['Kokam Sarbat', 60], ['Solkadhi', 60], ['Aamras Vati (Seasonal)', null], ['Aamras (500 gm) (Seasonal)', null],
   ],
   sandwich: [
-    ['Sada Sandwich', 80], ['Veg Grill Sandwich', 120], ['Veg Cheese Grill Sandwich', 160], ['Masala Grill Sandwich', 145],
-    ['Masala Cheese Grill Sandwich', 180], ['Loaded Sandwich', 199], ['Cheese Chilly Grill Sandwich', 170],
-    ['Tandoori Mayo Cheese Grill Sandwich', 190],
+    ['Sada Sandwich', 95], ['Veg Grill Sandwich', 135], ['Veg Cheese Grill Sandwich', 175], ['Masala Grill Sandwich', 160],
+    ['Masala Cheese Grill Sandwich', 195], ['Loaded Sandwich', 214], ['Cheese Chilly Grill Sandwich', 185],
+    ['Tandoori Mayo Cheese Grill Sandwich', 205],
   ],
   extras: [['Pav', 5], ['Butter Pav', 20], ['Farsan', 15], ['Papad', 15], ['Cheese', 35], ['Dahi', 25], ['Gulab Jamun', 30], ['Rassa Vati', 25]],
 };
