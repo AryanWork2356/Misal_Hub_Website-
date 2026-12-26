@@ -104,6 +104,7 @@ const line = (l, r, cls = '') => `<p class="row ${cls}"><span>${l}</span><i></i>
 const B = {
   name: 'B-Two-Bills', title: 'Design B · Two Bills (shows the full maths)',
   front: `<section class="card b">
+  <img class="logo" src="assets/logo.png">
   <p class="apps">ZOMATO? SWIGGY? TOING?</p>
   <h1>CHECK YOUR BILL.</h1>
   <div class="slip old"><p class="head">ZOMATO / SWIGGY / TOING</p><p class="sub">2 Misal Pav, delivered</p><p class="total"><s>₹${APP_PRICE}</s></p></div>
@@ -115,7 +116,6 @@ const B = {
     <p class="promo">First order: <em>₹${first}</em><br>with code MISAL10</p>
   </div>
   <div class="stamp"><small>YOU SAVE</small>₹${APP_PRICE - regular}</div>
-  <img class="logo" src="assets/logo.png">
 </section>`,
   back: `<section class="card b back">
   <div class="slip full">
@@ -132,19 +132,19 @@ const B = {
 </section>`,
   css: `
 .b{background:#A8150F repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2mm,transparent 2mm 4mm);color:#fff}
-.b .apps{left:0;right:0;top:6mm;font-family:'Anton','AntonX';font-size:9.6pt;letter-spacing:.05em}
-.b h1{left:4mm;right:4mm;top:10.6mm;font-family:'Anton','AntonX';font-weight:400;font-size:19.5pt;line-height:1.2;color:#FFD23E;text-shadow:0 .6mm 0 rgba(60,0,0,.55)}
+.b .apps{left:0;right:0;top:13.6mm;font-family:'Anton','AntonX';font-size:9.6pt;letter-spacing:.05em}
+.b h1{left:4mm;right:4mm;top:17.8mm;font-family:'Anton','AntonX';font-weight:400;font-size:19.5pt;line-height:1.2;color:#FFD23E;text-shadow:0 .6mm 0 rgba(60,0,0,.55)}
 .slip{font-family:'Mono','MonoX';color:#231410;background:#FFFDF6;filter:drop-shadow(0 1.1mm 1.4mm rgba(50,0,0,.45))}
 .slip::before,.slip::after{content:'';position:absolute;left:0;right:0;height:1.6mm;background:linear-gradient(-45deg,transparent 1.1mm,#FFFDF6 0),linear-gradient(45deg,transparent 1.1mm,#FFFDF6 0);background-size:2.2mm 1.6mm}
 .slip::before{top:-1.55mm}
 .slip::after{bottom:-1.55mm;transform:scaleY(-1)}
-.b .old{left:6mm;top:23mm;width:36mm;padding:1.2mm 2mm;transform:rotate(-4deg)}
+.b .old{left:6mm;top:30mm;width:36mm;padding:1.2mm 2mm;transform:rotate(-4deg)}
 .b .old{text-align:left}
 .old .head{font-size:5.8pt;font-weight:700}
 .old .sub{font-size:5.6pt}
 .old .total{font-family:'Anton','AntonX';font-size:19pt;line-height:1.3;color:#8d7a73}
 .old .total s{text-decoration-color:#D3200F;text-decoration-thickness:.9mm}
-.b .new{left:8.5mm;top:41.4mm;width:43mm;padding:1.8mm 3mm 1.4mm;transform:rotate(2deg)}
+.b .new{left:8.5mm;top:48.2mm;width:43mm;padding:1.8mm 3mm 1.4mm;transform:rotate(2deg)}
 .new .head{font-size:7.2pt;font-weight:700;border-bottom:.3mm dashed #231410;padding-bottom:.7mm;margin-bottom:.8mm}
 .row{display:flex;align-items:baseline;font-size:6.3pt;line-height:1.6}
 .row i{flex:1;border-bottom:.3mm dotted #9b877f;margin:0 1mm}
@@ -152,9 +152,9 @@ const B = {
 .sum b{font-family:'Anton','AntonX';font-weight:400;font-size:21pt;line-height:1.3;color:#A8150F}
 .promo{font-size:5.8pt;line-height:1.45;background:#FFE69A;border-radius:1mm;padding:.6mm 0}
 .promo em{font-style:normal;font-weight:700;font-size:8pt}
-.b .stamp{left:39mm;top:23.6mm;width:15mm;height:15mm;border-radius:50%;background:#FFD23E;color:#7a0c07;border:.6mm dashed #A8150F;box-shadow:0 0 0 .9mm #FFD23E,0 1mm 2mm rgba(40,0,0,.5);transform:rotate(10deg);font-family:'Anton','AntonX';font-size:13pt;line-height:1;padding-top:2.9mm;z-index:4}
+.b .stamp{left:39mm;top:30.6mm;width:15mm;height:15mm;border-radius:50%;background:#FFD23E;color:#7a0c07;border:.6mm dashed #A8150F;box-shadow:0 0 0 .9mm #FFD23E,0 1mm 2mm rgba(40,0,0,.5);transform:rotate(10deg);font-family:'Anton','AntonX';font-size:13pt;line-height:1;padding-top:2.9mm;z-index:4}
 .stamp small{display:block;font-size:5.4pt;letter-spacing:.06em;margin-bottom:.4mm}
-.b .logo{left:19mm;top:82.4mm;width:22mm}
+.b .logo{left:19mm;top:5.4mm;width:22mm}
 .b .full{left:6mm;top:6.4mm;width:48mm;height:83.2mm;padding:2.6mm 3mm}
 .full .head{font-family:'Anton','AntonX';font-size:12.4pt;line-height:1.3}
 .full .mr{font-family:'BalooM','Baloo';font-weight:800;font-size:8.6pt;color:#A8150F;line-height:1.4}
