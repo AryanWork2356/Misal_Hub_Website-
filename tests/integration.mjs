@@ -179,16 +179,16 @@ try {
 
   /* ----- creating an order ----- */
   let r = await post(3200, '/api/checkout/create', { items: [{ id: 'misal-pav', mode: 'regular', qty: 2, price: 1 }], customer, type: 'Pickup' });
-  ok('create (pickup): total comes from the MENU, not the browser (2 × ₹90 = ₹180)', r.json.ok && r.json.totals.total === 180 && rzpOrders.at(-1)?.amount === 18000, JSON.stringify(r.json.totals));
+  ok('create (pickup): total comes from the MENU, not the browser (2 × ₹110 = ₹220)', r.json.ok && r.json.totals.total === 220 && rzpOrders.at(-1)?.amount === 22000, JSON.stringify(r.json.totals));
   const ev = sheetEvents.find((e) => e.action === 'order_created' && e.razorpayOrderId === r.json.razorpay?.orderId);
-  ok('create: unpaid order recorded in the Sheet with items, phone, total', ev && ev.status === 'Awaiting payment' && ev.total === 180 && ev.customer.phone === '9820145678' && ev.items[0].qty === 2);
+  ok('create: unpaid order recorded in the Sheet with items, phone, total', ev && ev.status === 'Awaiting payment' && ev.total === 220 && ev.customer.phone === '9820145678' && ev.items[0].qty === 2);
   ok('create: Razorpay key id (never the secret) is returned', r.json.razorpay.key === 'rzp_test_key' && !JSON.stringify(r.json).includes(SECRET));
 
   r = await post(3200, '/api/checkout/create', { items: [{ id: 'misal-pav', mode: 'regular', qty: 1 }], customer, type: 'Delivery', address: 'Flat 4, Silver Cassia, Mira Road East', ...NEAR });
-  ok('create (delivery, ₹90 near): pays the ₹50 delivery fee', r.json.ok && r.json.totals.deliveryFee === 50 && r.json.totals.total === 140 && rzpOrders.at(-1).amount === (90 + r.json.totals.deliveryFee) * 100, JSON.stringify(r.json.totals));
+  ok('create (delivery, ₹110 near): pays the ₹50 delivery fee', r.json.ok && r.json.totals.deliveryFee === 50 && r.json.totals.total === 160 && rzpOrders.at(-1).amount === (110 + r.json.totals.deliveryFee) * 100, JSON.stringify(r.json.totals));
 
   r = await post(3200, '/api/checkout/create', { items: [{ id: 'misal-thali', mode: 'regular', qty: 2 }], customer, type: 'Delivery', address: 'Flat 4, Silver Cassia, Mira Road East', ...NEAR });
-  ok('create (delivery, ₹340 near): under ₹500 still pays ₹50, total ₹390', r.json.ok && r.json.totals.deliveryFee === 50 && r.json.totals.total === 390, JSON.stringify(r.json.totals));
+  ok('create (delivery, ₹380 near): under ₹500 still pays ₹50, total ₹430', r.json.ok && r.json.totals.deliveryFee === 50 && r.json.totals.total === 430, JSON.stringify(r.json.totals));
 
   r = await post(3200, '/api/checkout/create', { items: [{ id: 'misal-thali', mode: 'regular', qty: 1 }], customer, type: 'Delivery', address: 'Somewhere very far away 123', ...FAR });
   ok('create: address beyond 5 km refused (422), no payment order made', r.status === 422 && !r.json.ok, r.json.error);
@@ -275,7 +275,7 @@ try {
   r = await post(3203, '/api/checkout/create', { items: [{ id: 'misal-pav', mode: 'regular', qty: 1 }], customer, type: 'Pickup', notes: 'less spicy' });
   const tc = sheetEvents.find((e) => e.action === 'order_created'), tp = sheetEvents.find((e) => e.action === 'order_paid');
   ok('test mode: order accepted without payment, reference starts with TEST-, even outside opening hours', r.json.ok && r.json.demo === true && /^TEST-MH/.test(r.json.ref) && !r.json.razorpay, JSON.stringify(r.json).slice(0, 120));
-  ok('test mode: Sheet gets the row + the "paid" event (so the e-mail is sent) and the note says TEST ORDER', tc && tp && /TEST ORDER/.test(tc.notes) && /less spicy/.test(tc.notes) && tc.total === 90 && tp.razorpayOrderId === tc.razorpayOrderId);
+  ok('test mode: Sheet gets the row + the "paid" event (so the e-mail is sent) and the note says TEST ORDER', tc && tp && /TEST ORDER/.test(tc.notes) && /less spicy/.test(tc.notes) && tc.total === 110 && tp.razorpayOrderId === tc.razorpayOrderId);
   r = await post(3204, '/api/checkout/create', { items: [{ id: 'misal-pav', mode: 'regular', qty: 1 }], customer, type: 'Pickup' });
   ok('test mode flag can NEVER bypass payment once real Razorpay keys exist', r.json.ok && !r.json.demo && r.json.razorpay?.orderId);
 
@@ -285,17 +285,17 @@ try {
   let before2 = rzpOrders.length;
   r = await post(3207, '/api/checkout/create', { items: misal, customer: P1, type: 'Pickup', promo: 'misal10', src: 'card' });
   const pe = sheetEvents.filter((e) => e.action === 'order_created').at(-1);
-  ok('promo: anyone can use it on a first order -> ₹9 off ₹90 (total ₹81), Razorpay is asked for ₹81', r.json.ok && r.json.totals.discount === 9 && r.json.totals.total === 81 && rzpOrders.at(-1).amount === 8100, JSON.stringify(r.json.totals));
-  ok('the Sheet row carries the code, discount and where it came from (card)', pe && pe.promo === 'MISAL10' && pe.discount === 9 && pe.source === 'card' && pe.total === 81);
+  ok('promo: anyone can use it on a first order -> ₹11 off ₹110 (total ₹99), Razorpay is asked for ₹99', r.json.ok && r.json.totals.discount === 11 && r.json.totals.total === 99 && rzpOrders.at(-1).amount === 9900, JSON.stringify(r.json.totals));
+  ok('the Sheet row carries the code, discount and where it came from (card)', pe && pe.promo === 'MISAL10' && pe.discount === 11 && pe.source === 'card' && pe.total === 99);
   before2 = rzpOrders.length;
   r = await post(3207, '/api/checkout/create', { items: misal, customer: P1, type: 'Pickup', promo: 'MISAL10' });
   ok('SAME phone again -> offer removed (409 promo_used, friendly message), no payment order created', r.status === 409 && r.json.code === 'promo_used' && rzpOrders.length === before2, r.json.error);
   r = await post(3207, '/api/checkout/create', { items: misal, customer: P1, type: 'Pickup' });
-  ok('same phone can still order at the normal price (₹90)', r.json.ok && r.json.totals.total === 90 && r.json.totals.discount === 0);
+  ok('same phone can still order at the normal price (₹110)', r.json.ok && r.json.totals.total === 110 && r.json.totals.discount === 0);
   r = await post(3207, '/api/checkout/create', { items: misal, customer: P2, type: 'Pickup', promo: 'MISAL10' });
-  ok('a different phone gets the offer', r.json.ok && r.json.totals.discount === 9);
+  ok('a different phone gets the offer', r.json.ok && r.json.totals.discount === 11);
   r = await post(3207, '/api/checkout/create', { items: [{ id: 'misal-thali', mode: 'regular', qty: 4 }], customer: { ...customer, phone: '9833344455' }, type: 'Pickup', promo: 'MISAL10' });
-  ok('no cap, flat 10% on a big order (₹680 -> ₹68 off -> ₹612)', r.json.ok && r.json.totals.discount === 68 && r.json.totals.total === 612, JSON.stringify(r.json.totals));
+  ok('no cap, flat 10% on a big order (₹760 -> ₹76 off -> ₹684)', r.json.ok && r.json.totals.discount === 76 && r.json.totals.total === 684, JSON.stringify(r.json.totals));
   r = await post(3207, '/api/checkout/create', { items: misal, customer: { ...customer, phone: '9844455566' }, type: 'Pickup', promo: 'FREE100' });
   ok('unknown code rejected (400)', r.status === 400 && !r.json.ok);
   r = await post(3207, '/api/checkout/create', { items: misal, customer: { ...customer, phone: '9999999999' }, type: 'Pickup' });
@@ -324,9 +324,9 @@ try {
   const big = { items: [{ id: 'misal-thali', mode: 'regular', qty: 3 }], type: 'Delivery', address: 'Flat 4, Silver Cassia, Mira Road East', ...NEAR };
 
   r = await order(await person('9866600001'), big);
-  ok('free delivery: ₹510 order pays no delivery fee, Razorpay asked for ₹510, Sheet shows fee 0', r.json.ok && r.json.totals.deliveryFee === 0 && r.json.totals.total === 510 && rzpOrders.at(-1).amount === 51000 && sheetEvents.at(-1).deliveryFee === 0, JSON.stringify(r.json.totals || r.json));
+  ok('free delivery: ₹570 order pays no delivery fee, Razorpay asked for ₹570, Sheet shows fee 0', r.json.ok && r.json.totals.deliveryFee === 0 && r.json.totals.total === 570 && rzpOrders.at(-1).amount === 57000 && sheetEvents.at(-1).deliveryFee === 0, JSON.stringify(r.json.totals || r.json));
   r = await order(await person('9866600002'), { ...big, promo: 'MISAL10' });
-  ok('free delivery counts the food total before the offer: ₹510 - ₹51 = ₹459, still free', r.json.ok && r.json.totals.deliveryFee === 0 && r.json.totals.total === 459, JSON.stringify(r.json.totals || r.json));
+  ok('free delivery counts the food total before the offer: ₹570 - ₹57 = ₹513, still free', r.json.ok && r.json.totals.deliveryFee === 0 && r.json.totals.total === 513, JSON.stringify(r.json.totals || r.json));
 
   const a = await person('9866600011'), b = await person('9866600012'), c = await person('9866600013'), d = await person('9866600014');
   const first = await order(a, { promo: 'MISAL10' });
@@ -341,7 +341,7 @@ try {
   r = await order(b, { promo: 'MISAL10' }, paidA.device);
   ok('device: checkout with the offer is refused too, no payment order made', r.status === 409 && r.json.scope === 'device' && rzpOrders.length === before2);
   r = await order(b, {}, paidA.device);
-  ok('device: that customer can still order at the normal price', r.json.ok && r.json.totals.total === 90);
+  ok('device: that customer can still order at the normal price', r.json.ok && r.json.totals.total === 110);
   r = await check(c, { device: paidA.json.device });
   ok('device: still refused when only the backup copy (local storage) is left', r.status === 409 && r.json.scope === 'device');
   r = await check(c, { device: `${paidA.json.device.slice(0, -4)}AAAA` });
@@ -427,7 +427,7 @@ try {
   // one offer per ACCOUNT as well as per phone number
   const acct1 = await signIn(3208, 'one.account@example.com', '9870011223');
   r = await post(3208, '/api/checkout/create', { items: [{ id: 'misal-pav', mode: 'regular', qty: 1 }], customer: { ...customer, phone: '9870011223' }, type: 'Pickup', promo: 'MISAL10' }, { cookie: acct1 });
-  ok('account: first order with the offer works', r.json.ok && r.json.totals.discount === 9);
+  ok('account: first order with the offer works', r.json.ok && r.json.totals.discount === 11);
   r = await post(3208, '/api/checkout/create', { items: [{ id: 'misal-pav', mode: 'regular', qty: 1 }], customer: { ...customer, phone: '9870044556' }, type: 'Pickup', promo: 'MISAL10' }, { cookie: acct1 });
   ok('account: the SAME account with a DIFFERENT phone number is refused (409 promo_used)', r.status === 409 && r.json.code === 'promo_used');
   // tracking follows the account

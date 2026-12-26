@@ -1,3 +1,5 @@
+import { after } from 'next/server';
+import { sendToCrm } from '@/lib/server/crm';
 import { cleanText, json } from '@/lib/server/guard';
 import { callSheet } from '@/lib/server/sheet';
 import { getSession, setSession } from '@/lib/server/session';
@@ -16,5 +18,6 @@ export async function POST(req: Request) {
   const r = await callSheet({ action: 'customer_save', email: s.email, name, phone });
   if (!r?.ok) return json({ ok: false, error: 'We could not save your details. Please try again.' }, 502);
   await setSession(s.email, name, phone, s.picture || '');
+  after(() => sendToCrm('/api/integration/customer', { event: 'profile', email: s.email, name, phone }));
   return json({ ok: true, user: { email: s.email, name, phone, picture: s.picture || '' } });
 }

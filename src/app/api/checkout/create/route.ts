@@ -5,6 +5,8 @@ import { cleanPhone, cleanText, clientIp, json, rateLimit } from '@/lib/server/g
 import { createRazorpayOrder } from '@/lib/server/razorpay';
 import { callSheet, notifySheet } from '@/lib/server/sheet';
 import { sendToCrm } from '@/lib/server/crm';
+import { savedAddresses } from '@/lib/server/addresses';
+import { after } from 'next/server';
 import { getSession } from '@/lib/server/session';
 import { DEVICE_USED_MESSAGE, normCode, promoDiscount } from '@/lib/promo';
 import { getDevice, saveDevice, type Device } from '@/lib/server/device';
@@ -32,7 +34,7 @@ export async function POST(req: Request) {
   if (!session) return json({ ok: false, code: 'signin', error: 'Please sign in to place your order.' }, 401);
 
   let b: {
-    items?: unknown; promo?: unknown; device?: unknown; src?: unknown; type?: unknown; address?: unknown; lat?: unknown; lng?: unknown; notes?: unknown;
+    items?: unknown; promo?: unknown; device?: unknown; src?: unknown; type?: unknown; address?: unknown; flat?: unknown; street?: unknown; addressId?: unknown; lat?: unknown; lng?: unknown; notes?: unknown;
     customer?: { name?: unknown; phone?: unknown; email?: unknown };
   };
   try { b = await req.json(); } catch { return json({ ok: false, error: 'Bad request.' }, 400); }
@@ -60,7 +62,18 @@ export async function POST(req: Request) {
   let address = '', lat: number | null = null, lng: number | null = null;
   let distanceKm = 0, fee = 0;
 
-  if (type === 'Delivery') {
+  const savedId = type === 'Delivery' ? Number(b.addressId) : 0;
+  // an address this account used before: its position and distance come from our record, so no map look-up is needed
+  const saved = Number.isInteger(savedId) && savedId > 0
+    ? (await savedAddresses(email)).find((a) => a.id === savedId && a.address === cleanText(b.address, 300))
+    : undefined;
+
+  if (saved) {
+    address = saved.address; lat = saved.lat; lng = saved.lng;
+    const q = deliveryQuote(saved.distanceKm, priced.subtotal, status.fees);
+    if (!q.deliverable) return json({ ok: false, error: q.message }, 422);
+    distanceKm = q.distanceKm; fee = q.fee;
+  } else if (type === 'Delivery') {
     address = cleanText(b.address, 300);
     lat = typeof b.lat === 'number' ? b.lat : null;
     lng = typeof b.lng === 'number' ? b.lng : null;
@@ -81,6 +94,12 @@ export async function POST(req: Request) {
     } catch {
       return json({ ok: false, error: 'Could not check delivery right now. Please try again, or choose Pickup.' }, 502);
     }
+  }
+
+  if (type === 'Delivery' && lat != null && lng != null) {
+    /* remember it for next time (or move it to the top of the list) */
+    const book = { event: 'address.save', email, flat: cleanText(b.flat, 80), street: cleanText(b.street, 300), address, lat, lng, distanceKm };
+    after(() => sendToCrm('/api/integration/customer', book));
   }
 
   /* optional offer code: valid code + first use for this device, phone number and account (the Sheet is the record of who used it) */
@@ -137,6 +156,7 @@ export async function POST(req: Request) {
   // the CRM gets the checkout details now and turns them into an order only when the payment is confirmed (best effort, the Sheet above is the record)
   await sendToCrm('/api/integration/web-order', {
     event: 'created', razorpayOrderId: rzp.id, ref, type, customer: { name, phone, email }, address,
+    source: cleanText(b.src, 20).replace(/[^a-zA-Z0-9_-]/g, ''),
     mapLink: lat != null && lng != null ? mapsLink(lat, lng) : '', distanceKm, promo: promoCode, discount, deliveryFee: fee,
     subtotal: priced.subtotal, total, notes, items: priced.lines,
   });

@@ -7,7 +7,7 @@
 export type LegalBlock = { h: string; p?: string[]; ul?: string[] };
 export type LegalDoc = { slug: string; title: string; accent: string; sub: string; description: string; blocks: LegalBlock[] };
 
-export const LEGAL_UPDATED = '28 November 2026';
+export const LEGAL_UPDATED = '26 December 2026';
 
 export const CONTACT_LINE = 'Misal Hub, Shop 2/3, Silver Cassia Apartment, Pleasant Park Road, near Gayatri Dham, Mira Road East, Mira Bhayandar, Maharashtra 401107. Phone / WhatsApp +91 90041 67448. Email misalhub@gmail.com.';
 
@@ -20,20 +20,24 @@ export const LEGAL: LegalDoc[] = [
     blocks: [
       { h: 'Who we are', p: ['This website is run by Misal Hub, a Maharashtrian Misal Pav restaurant in Mira Road East, serving since 2015. In this policy “we”, “us” and “our” mean Misal Hub.'] },
       { h: 'What we collect', ul: [
-        'When you order: your name, mobile number, email address (optional), delivery address, the location of your address (or your phone’s location if you tap “Use my current location”), your order and any notes you type.',
+        'When you sign in: your email address, your name, your mobile number and when you signed in. If you use Google to sign in, we receive your name, email address and profile picture.',
+        'When you order: your name, mobile number, email address, delivery address, the location of your address (or your phone’s location if you tap “Use my current location”), your order and any notes you type.',
         'When you apply for a franchise: your name, phone, email, city, preferred call date and time, and your message.',
         'Payment: payments are handled by Razorpay. We never see or store your card, UPI PIN or bank details. We receive only a payment confirmation and payment id.',
         'Basic technical data such as your browser type and pages visited, to keep the site working and secure.',
       ] },
       { h: 'Why we use it', ul: [
         'To prepare, deliver and confirm your order, and to call you if there is a problem with it.',
+        'To remember your delivery addresses, so you can choose one next time. You can remove a saved address from your list at checkout.',
+        'To understand what customers order, and to improve our menu and service.',
         'To work out the delivery distance and charge.',
         'To respond to franchise enquiries.',
         'To prevent fraud and misuse of the site, and to meet legal and accounting requirements.',
       ] },
       { h: 'Who we share it with', p: ['We do not sell your information. We share it only with the services needed to run the shop:'], ul: [
         'Razorpay (payment processing).',
-        'Google (our order and enquiry records are kept in Google Sheets and confirmation emails are sent through Google; address and distance look-ups use Google or OpenStreetMap-based map services).',
+        'Cloudflare and Neon, which host our website and the business system where accounts, addresses and orders are kept.',
+        'Google (our order and enquiry records are also kept in Google Sheets and confirmation emails are sent through Google; address and distance look-ups use Google or OpenStreetMap-based map services).',
         'Our own staff and delivery riders, who see your name, phone and address only for your order.',
         'Authorities, when the law requires it.',
       ] },

@@ -19,7 +19,8 @@ import { Rangoli } from '@/app/jain-menu/art';
 
 type Line = { key: string; it: Item; m: Mode; qty: number; price: number };
 type Step = 'cart' | 'details' | 'success';
-type Quote = { distanceKm: number; lat: number; lng: number; label: string; address: string; deliverable: boolean; message: string; approx: boolean };
+type Quote = { distanceKm: number; lat: number; lng: number; label: string; address: string; deliverable: boolean; message: string; approx: boolean; id?: number };
+type Saved = { id: number; flat: string; street: string; address: string; lat: number; lng: number; distanceKm: number };
 type RzpResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 
 declare global {
@@ -348,7 +349,8 @@ export default function MenuApp() {
       const j = await res.json();
       if (!j.ok) { setQuote(null); setQuoteError(j.error || 'Could not check delivery.'); return; }
       let shownAddress = address;
-      if (coords && !address && j.label) { setStreet(j.label); shownAddress = j.label; }   // "use my location" fills the street box
+      // "use my location" fills an empty street box, so the rider and the saved address always have a street
+      if (coords && !street.trim() && j.label) { setStreet(j.label); shownAddress = [flat.trim(), j.label.trim()].filter(Boolean).join(', '); }
       setQuote({ distanceKm: j.distanceKm, lat: j.lat, lng: j.lng, label: j.label, address: shownAddress, deliverable: j.deliverable, message: j.message, approx: !!j.approx });
       if (!j.deliverable) setQuoteError(j.message);
     } catch {
@@ -358,12 +360,53 @@ export default function MenuApp() {
     }
   }
 
+  /* ---------- saved addresses: kept for the account, picked with one tap, no map look-up needed ---------- */
+  const [book, setBook] = useState<Saved[] | null>(null);   // null = not asked yet
+  const flatRef = useRef<HTMLInputElement>(null);
+  const account = ready ? user?.email ?? '' : '';
+  useEffect(() => { setBook(null); }, [account]);
+  useEffect(() => {
+    if (!account || step !== 'details') return;
+    let on = true;
+    fetch('/api/addresses', { cache: 'no-store' }).then((r) => r.json())
+      .then((j) => { if (on) setBook(Array.isArray(j.addresses) ? j.addresses : []); })
+      .catch(() => { if (on) setBook((b) => b ?? []); });
+    return () => { on = false; };
+  }, [account, step]);
+
+  function pickSaved(a: Saved) {
+    const flatPart = a.street || a.flat ? a.flat : '';
+    const streetPart = a.street || a.flat ? a.street : a.address;
+    setFlat(flatPart); setStreet(streetPart); setSugg([]); setSuggOpen(false); suggSeq.current++; picked.current = null; recheck.current = false;
+    const q = deliveryQuote(a.distanceKm, sum, ost.fees);
+    setQuote({ id: a.id, distanceKm: a.distanceKm, lat: a.lat, lng: a.lng, label: '', approx: false, deliverable: q.deliverable, message: q.message,
+      address: [flatPart.trim(), streetPart.trim()].filter(Boolean).join(', ') });
+    setQuoteError(q.deliverable ? '' : q.message);
+  }
+  function newAddress() {
+    setFlat(''); setStreet(''); setQuote(null); setQuoteError(''); setSugg([]); picked.current = null; recheck.current = false;
+    flatRef.current?.focus();
+  }
+  async function removeSaved(id: number) {
+    setBook((b) => b?.filter((a) => a.id !== id) ?? b);
+    if (quote?.id === id) newAddress();
+    try { await fetch('/api/addresses', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }); } catch { /* it comes back next time */ }
+  }
+  /* on reaching the details: use the address typed earlier if it is a saved one, otherwise the most recent */
+  useEffect(() => {
+    if (!book?.length || quote || type !== 'Delivery') return;
+    const match = street ? book.find((a) => a.address === fullAddress) : book[0];
+    if (match) pickSaved(match);
+  }, [book]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (!recheck.current || !street || type !== 'Delivery' || !ost.delivery) return;
+    if (!acct.loaded || (ready && book === null)) return;   // it may be a saved one, which needs no look-up
+    if (book?.some((a) => a.address === fullAddress)) { recheck.current = false; return; }
     recheck.current = false;
     const t = setTimeout(() => void checkDelivery(), 50);   // after the hidden address box has the restored text
     return () => clearTimeout(t);
-  }, [street, type, ost.delivery]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [street, type, ost.delivery, acct.loaded, ready, book]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function useMyLocation() {
     if (!navigator.geolocation) { setQuoteError('Your browser cannot share location. Please type your address instead.'); return; }
@@ -434,7 +477,7 @@ export default function MenuApp() {
         body: JSON.stringify({
           items: lines.map((l) => ({ id: l.it.id, mode: l.m, qty: l.qty })),
           customer: { name, phone, email }, type, notes, promo: pd?.code, device: deviceToken(), src: (() => { try { return localStorage.getItem('mh_src') || undefined; } catch { return undefined; } })(),
-          ...(type === 'Delivery' && quote ? { address, lat: quote.lat, lng: quote.lng } : {}),
+          ...(type === 'Delivery' && quote ? { address, lat: quote.lat, lng: quote.lng, flat: flat.trim(), street: street.trim(), addressId: quote.id } : {}),
         }),
       });
       const j = await res.json();
@@ -849,8 +892,23 @@ export default function MenuApp() {
             </div>
 
             <div hidden={type !== 'Delivery' || !ost.delivery} className="addr-block">
+              {!!book?.length && (
+                <div className="addr-book">
+                  <p className="addr-book-title">Your saved addresses</p>
+                  {book.map((a) => (
+                    <div key={a.id} className={`addr-saved${quote?.id === a.id ? ' on' : ''}`}>
+                      <button type="button" className="addr-pick" aria-pressed={quote?.id === a.id} onClick={() => pickSaved(a)}>
+                        <span className="addr-dot" aria-hidden="true" />
+                        <span>{a.address}<small>{a.distanceKm < 1 ? `${Math.round(a.distanceKm * 1000)} m` : `${a.distanceKm} km`} from our shop</small></span>
+                      </button>
+                      <button type="button" className="addr-remove" aria-label={`Remove saved address ${a.address}`} onClick={() => removeSaved(a.id)}>×</button>
+                    </div>
+                  ))}
+                  <button type="button" className="addr-new" onClick={newAddress}>+ Use a different address</button>
+                </div>
+              )}
               <label>Flat / building / wing
-                <input type="text" name="flat" value={flat} autoComplete="address-line2" maxLength={80} placeholder="e.g. Flat 302, Shanti Heights, B wing"
+                <input ref={flatRef} type="text" name="flat" value={flat} autoComplete="address-line2" maxLength={80} placeholder="e.g. Flat 302, Shanti Heights, B wing"
                   onChange={(e) => { setFlat(e.target.value); if (quote) setQuote(null); setQuoteError(''); }} />
               </label>
               <label className="addr-street">Street address
