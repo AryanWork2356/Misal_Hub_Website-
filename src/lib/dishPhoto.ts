@@ -55,6 +55,9 @@ const JAIN: Record<string, DishPhoto> = {
 };
 
 export function dishPhoto(item: Item, mode: Mode = 'regular'): DishPhoto | null {
+  // a photo uploaded in the CRM wins
+  const up = mode === 'jain' ? item.jsrc : item.src;
+  if (up) return { src: up, thumb: up };
   if (mode === 'jain') return JAIN[item.id] ?? null;
   return CUTOUT[item.id] ?? (item.img ? menuFile(item.img) : null);
 }

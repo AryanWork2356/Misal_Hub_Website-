@@ -9,6 +9,7 @@ import { deviceToken, keepDevice, markOfferUsed, offerUsedHere, useOfferUsed } f
 import FreeDeliveryBar from './FreeDeliveryBar';
 import { DirectStrip } from './DirectPerks';
 import { useOrderStatus } from '@/lib/useOrderStatus';
+import { withExtras } from '@/lib/menuExtras';
 import { normCode, promoDiscount, PROMOS } from '@/lib/promo';
 import { validMobile } from '@/lib/phone';
 import SignInCard from './SignInCard';
@@ -27,13 +28,10 @@ declare global {
   }
 }
 
-const BY_ID: Record<string, Item> = {};
-MENU.forEach((c) => c.items.forEach((i) => { BY_ID[i.id] = i; }));
-
 const keyOf = (it: Item, m: Mode) => `${it.id}:${m === 'jain' ? 'j' : 'r'}`;
-const parseKey = (key: string): { it: Item; m: Mode } | null => {
+const parseKey = (key: string, byId: Record<string, Item>): { it: Item; m: Mode } | null => {
   const [id, mm] = key.split(':');
-  const it = BY_ID[id];
+  const it = byId[id];
   return it ? { it, m: mm === 'j' ? 'jain' : 'regular' } : null;
 };
 /** Quick add-ons offered in the cart (regular-menu items). */
@@ -96,6 +94,9 @@ export default function MenuApp() {
   const cartJson = useSyncExternalStore(subscribeCart, cartSnapshot, cartServerSnapshot);
   const cart = useMemo(() => parseCart(cartJson), [cartJson]);
   const ost = useOrderStatus();   // owner's switches, opening hours and delivery fees (all set in the CRM)
+  // the menu as the CRM has it: new names, photos and new dishes on top of the website's list
+  const menu = useMemo(() => withExtras(MENU, ost.extras), [ost.extras]);
+  const BY_ID = useMemo(() => Object.fromEntries(menu.flatMap((c) => c.items.map((i) => [i.id, i]))) as Record<string, Item>, [menu]);
   const open = useSyncExternalStore(subscribeMinute, () => isOpenNow(new Date(), ost.hours), () => true);
   const acct = useAccount();      // who is signed in (sign-in is required to order)
   const user = acct.user;
@@ -123,19 +124,19 @@ export default function MenuApp() {
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const change = useCallback((key: string, delta: number) => {
-    const r = parseKey(key);
+    const r = parseKey(key, BY_ID);
     if (!r || livePrice(r.it, r.m, ost.prices) == null) return;
     const current = parseCart(cartSnapshot());
     const n = Math.max(0, Math.min(50, (current[key] || 0) + delta));
     const next: Cart = { ...current };
     if (n) next[key] = n; else delete next[key];
     writeCart(next);
-  }, [ost.prices]);
+  }, [ost.prices, BY_ID]);
 
   /* ---------- visible menu ---------- */
   const cats = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return MENU.map((cat) => ({
+    return menu.map((cat) => ({
       ...cat,
       items: cat.items.filter((it) => {
         if (!hasModePrice(it, mode)) return false;
@@ -143,20 +144,20 @@ export default function MenuApp() {
         return `${it.name} ${it.note || ''} ${it.jn || ''}`.toLowerCase().includes(q);
       }),
     })).filter((c) => c.items.length);
-  }, [mode, query]);
+  }, [menu, mode, query]);
 
   /* ---------- cart totals ---------- */
   const { lines, count, sum } = useMemo(() => {
     const out: Line[] = [];
     Object.keys(cart).forEach((key) => {
-      const r = parseKey(key);
+      const r = parseKey(key, BY_ID);
       if (!r || !cart[key]) return;
       const price = livePrice(r.it, r.m, ost.prices);
       if (price == null) return;
       out.push({ key, it: r.it, m: r.m, qty: cart[key], price });
     });
     return { lines: out, count: out.reduce((a, l) => a + l.qty, 0), sum: out.reduce((a, l) => a + l.qty * l.price, 0) };
-  }, [cart, ost.prices]);
+  }, [cart, ost.prices, BY_ID]);
 
   /* delivery fee follows the cart total live (distance comes from the one address check) */
   const dq = type === 'Delivery' && quote ? deliveryQuote(quote.distanceKm, sum, ost.fees) : null;

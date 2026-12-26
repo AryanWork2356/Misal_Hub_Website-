@@ -1,9 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { MENU, type Item } from '@/data/menu';
-import { hasModePrice, unitPrice, type Mode } from '@/lib/pricing';
+import { MENU, type Category, type Item } from '@/data/menu';
+import { hasModePrice, type Mode, livePrice, type PriceMap } from '@/lib/pricing';
 import { getLenis } from '@/lib/lenis';
 import { dishPhoto } from '@/lib/dishPhoto';
+import { useOrderStatus } from '@/lib/useOrderStatus';
+import { withExtras } from '@/lib/menuExtras';
 import s from './qrmenu.module.css';
 
 /** short chip label and Marathi heading for each category */
@@ -22,8 +24,8 @@ const PICTURES = 10;
 const script = (t: string) => (t.includes('्') ? 'hi' : 'mr');
 
 /** the temporary payment-test item is never listed on a menu */
-const categories = (mode: Mode) =>
-  MENU.filter((c) => c.id !== 'test')
+const categories = (menu: Category[], mode: Mode) =>
+  menu.filter((c) => c.id !== 'test')
     .map((c) => ({ ...c, items: c.items.filter((i) => hasModePrice(i, mode)) }))
     .filter((c) => c.items.length > 0);
 
@@ -37,8 +39,8 @@ function Picture({ item }: { item: Item }) {
   return <img className={`${s.thumb} ${p.cut ? s.cutThumb : ''}`} src={p.thumb ?? p.src} alt="" width={50} height={50} loading="lazy" decoding="async" />;
 }
 
-function Row({ item, mode, note, picture }: { item: Item; mode: Mode; note: boolean; picture: boolean }) {
-  const price = unitPrice(item, mode);
+function Row({ item, mode, note, picture, prices }: { item: Item; mode: Mode; note: boolean; picture: boolean; prices: PriceMap }) {
+  const price = livePrice(item, mode, prices);   // the CRM's price
   const detail = note ? (mode === 'jain' ? item.jn ?? item.note : item.note) : undefined;
   return (
     <li className={s.row}>
@@ -58,7 +60,7 @@ function Row({ item, mode, note, picture }: { item: Item; mode: Mode; note: bool
 /**
  * The menu dine-in customers see after scanning the shop's QR code: every dish and price as a compact list,
  * so a phone shows many items at once. It is for looking only: no links to other pages and no ordering.
- * Prices come from menu.ts.
+ * Prices, names and photos follow the CRM menu.
  */
 export default function QrMenu() {
   const [mode, setMode] = useState<Mode>('regular');
@@ -66,7 +68,8 @@ export default function QrMenu() {
   const [scrolledPast, setScrolledPast] = useState(false);   // the Regular / Jain buttons are out of sight
   const bar = useRef<HTMLElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const cats = categories(mode);
+  const ost = useOrderStatus();   // names, prices, photos and new dishes as set in the CRM (view only, as before)
+  const cats = categories(withExtras(MENU, ost.extras), mode);
 
   const goTo = (el: HTMLElement) => {
     const offset = (bar.current?.offsetHeight ?? 52) + 8;
@@ -136,7 +139,7 @@ export default function QrMenu() {
                 {LABEL[c.id] && <span className={s.marathi} lang={script(LABEL[c.id][1])}>{LABEL[c.id][1]}</span>}
               </h2>
               <ul className={c.id === 'extras' ? s.pairs : undefined}>
-                {c.items.map((i) => <Row key={i.id} item={i} mode={mode} note={WITH_NOTE.has(c.id)} picture={showPictures(c.id, c.items, mode)} />)}
+                {c.items.map((i) => <Row prices={ost.prices} key={i.id} item={i} mode={mode} note={WITH_NOTE.has(c.id)} picture={showPictures(c.id, c.items, mode)} />)}
               </ul>
             </section>
           ))}

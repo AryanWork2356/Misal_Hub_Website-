@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Yatra_One } from 'next/font/google';
 import PageShell from '@/components/PageShell';
 import { LivePrice } from '@/components/LivePrice';
+import { AddedDishes, LiveName, LiveNote, LivePhoto } from '@/components/LiveDish';
 import Topbar from '@/components/Topbar';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -86,14 +87,14 @@ function List({ items, cat, wide = false }: { items: Item[]; cat: string; wide?:
       {items.map((it) => (
         <li key={it.id} className="reveal">
           <Link href={orderLink(it)} className={m.line}>
-            <Picture item={it} cat={cat} className={m.dot} small />
+            <LivePhoto id={it.id} alt={it.name}><Picture item={it} cat={cat} className={m.dot} small /></LivePhoto>
             <span className={m.text}>
               <span className={m.top}>
-                <span className={j.name}>{it.name}</span>
+                <span className={j.name}><LiveName id={it.id} name={it.name} /></span>
                 <span className={j.leader} aria-hidden="true" />
                 <span className={`${j.price} ${it.p == null ? m.season : ''}`}>{<LivePrice id={it.id} p={it.p} empty="Seasonal" />}</span>
               </span>
-              {it.note && <span className={m.note}>{it.note}</span>}
+              <LiveNote id={it.id} note={it.note} className={m.note} />
             </span>
           </Link>
         </li>
@@ -293,10 +294,12 @@ export default function OurMenuPage() {
 
             <div id="extras" className={`${m.extras} reveal`}>
               <h3>Extras</h3>
-              <ul>{category('extras').items.map((it) => <li key={it.id}><Link href={orderLink(it)}><span>{it.name}</span><strong>{<LivePrice id={it.id} p={it.p} empty="Seasonal" />}</strong></Link></li>)}</ul>
+              <ul>{category('extras').items.map((it) => <li key={it.id}><Link href={orderLink(it)}><span><LiveName id={it.id} name={it.name} /></span><strong>{<LivePrice id={it.id} p={it.p} empty="Seasonal" />}</strong></Link></li>)}</ul>
             </div>
           </div>
         </section>
+
+        <AddedDishes classes={{ section: j.section, wrap: j.wrap, box: m.extras }} />
 
         {/* ---------- jain menu invitation ---------- */}
         <section className={`${j.section} ${m.jainSection}`}>

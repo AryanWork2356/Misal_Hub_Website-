@@ -3,6 +3,7 @@ import { env } from './env';
 import { crmConfigured } from './crm';
 import { DEFAULT_HOURS, validHhmm, type ShopHours } from '../hours';
 import { DELIVERY, type DeliveryRules } from '../delivery';
+import { NO_EXTRAS, extrasFrom, type Extras } from '../menuExtras';
 
 /**
  * The owner's manual switch ("Settings" tab in the Google Sheet: Delivery = YES/NO, Pickup = YES/NO, Message).
@@ -13,6 +14,8 @@ export type OrderStatus = {
   delivery: boolean; pickup: boolean; message: string; soldOut: Record<string, string>; hours: ShopHours; fees: DeliveryRules;
   /** regular prices set in the CRM (rupees, by website dish id) */
   prices: Record<string, number>;
+  /** names, photos and new dishes from the CRM menu */
+  extras: Extras;
   /** usual minutes until the food arrives / is ready, set in the CRM (null = not set) */
   etaDeliveryMin: number | null; etaPickupMin: number | null;
 };
@@ -49,13 +52,13 @@ async function readCrmOnce(): Promise<OrderStatus | null> {
       headers: { Authorization: `Bearer ${process.env.CRM_SYNC_SECRET}` }, cache: 'no-store', signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) return null;
-    const o = (await res.json()) as { delivery?: boolean; pickup?: boolean; message?: string; soldOut?: string[]; hidden?: string[]; prices?: unknown; etaDeliveryMin?: unknown; etaPickupMin?: unknown; hours?: { open?: unknown; close?: unknown }; deliveryRules?: { maxKm?: unknown; nearKm?: unknown; nearFee?: unknown; farFee?: unknown } };
+    const o = (await res.json()) as { delivery?: boolean; pickup?: boolean; message?: string; soldOut?: string[]; hidden?: string[]; prices?: unknown; extras?: unknown; etaDeliveryMin?: unknown; etaPickupMin?: unknown; hours?: { open?: unknown; close?: unknown }; deliveryRules?: { maxKm?: unknown; nearKm?: unknown; nearFee?: unknown; farFee?: unknown } };
     if (typeof o.delivery !== 'boolean' || typeof o.pickup !== 'boolean') return null;
     const soldOut: Record<string, string> = {};
     for (const id of Array.isArray(o.soldOut) ? o.soldOut : []) soldOut[String(id)] = '';
     for (const id of Array.isArray(o.hidden) ? o.hidden : []) soldOut[String(id)] = '';   // switched off in the CRM menu: not sold online
     return { delivery: o.delivery, pickup: o.pickup, message: String(o.message || '').slice(0, 160), soldOut, ...rulesFrom(o),
-      prices: pricesFrom(o.prices), etaDeliveryMin: mins(o.etaDeliveryMin), etaPickupMin: mins(o.etaPickupMin) };
+      prices: pricesFrom(o.prices), extras: extrasFrom(o.extras, process.env.CRM_URL!), etaDeliveryMin: mins(o.etaDeliveryMin), etaPickupMin: mins(o.etaPickupMin) };
   } catch { return null; }
 }
 
@@ -75,7 +78,7 @@ export async function getOrderStatus(): Promise<OrderStatus> {
   const forcedDelivery = process.env.ORDERS_DELIVERY_PAUSED !== '1';
   const forcedPickup = process.env.ORDERS_PICKUP_PAUSED !== '1';
   if (!cache || Date.now() - cache.at > TTL) {
-    let v: OrderStatus = { delivery: true, pickup: true, message: '', soldOut: {}, hours: DEFAULT_HOURS, fees: DELIVERY, prices: {}, etaDeliveryMin: null, etaPickupMin: null };
+    let v: OrderStatus = { delivery: true, pickup: true, message: '', soldOut: {}, hours: DEFAULT_HOURS, fees: DELIVERY, extras: NO_EXTRAS, prices: {}, etaDeliveryMin: null, etaPickupMin: null };
     const url = env.appsScriptUrl();
     if (crmConfigured()) {
       // The CRM is the control panel once it is linked. The Sheet is NOT asked for open/closed any more: its old "Settings" tab
@@ -93,7 +96,7 @@ export async function getOrderStatus(): Promise<OrderStatus> {
         if (o.ok) {
           const soldOut: Record<string, string> = {};
           for (const x of Array.isArray(o.soldOut) ? o.soldOut : []) if (x?.id) soldOut[String(x.id)] = String(x.note || '').slice(0, 80);
-          v = { delivery: String(o.delivery).toUpperCase() !== 'NO', pickup: String(o.pickup).toUpperCase() !== 'NO', message: String(o.message || '').slice(0, 160), soldOut, hours: DEFAULT_HOURS, fees: DELIVERY, prices: {}, etaDeliveryMin: null, etaPickupMin: null };
+          v = { delivery: String(o.delivery).toUpperCase() !== 'NO', pickup: String(o.pickup).toUpperCase() !== 'NO', message: String(o.message || '').slice(0, 160), soldOut, hours: DEFAULT_HOURS, fees: DELIVERY, extras: NO_EXTRAS, prices: {}, etaDeliveryMin: null, etaPickupMin: null };
         }
       } catch { /* keep open */ }
     }

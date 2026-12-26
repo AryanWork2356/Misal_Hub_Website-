@@ -10,6 +10,9 @@ export type Item = {
   note?: string;
   /** file in /public/images/menu (without .jpg) */
   img?: string;
+  /** full address of a photo uploaded on the CRM's Menu screen (jsrc: the Jain version) */
+  src?: string;
+  jsrc?: string;
 };
 export type Category = { id: string; name: string; blurb: string; items: Item[] };
 /* ============================================================
@@ -83,7 +86,7 @@ export const MENU: Category[] = [
     { id: 'kande-pohe', img: 'kande-pohe',     name: 'Kande Pohe',     p: 80, j: 90, jn: 'Poha (Jain).' },
     { id: 'upma', img: 'upma',           name: 'Upma',           p: 80, j: 90 },
     { id: 'tari-pohe', name: 'Tari Pohe', p: 95 },
-    { id: 'aloo-paratha', img: 'aloo-paratha',   name: 'Aloo Paratha with Curd (2 Pc)', p: 150 },
+    { id: 'aloo-paratha', img: 'aloo-paratha',   name: 'Aloo Paratha with Curd (4 Pc)', p: 100 },
     { id: 'paneer-bhurji', img: 'paneer-bhurji',  name: 'Paneer Bhurji (2 Pav)', p: 170 }
   ]},
   { id: 'vadapav', name: 'Vada Pav', blurb: "Mumbai's street classic.", items: [

@@ -2,9 +2,10 @@
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_HOURS, validHhmm, type ShopHours } from './hours';
 import { DELIVERY, type DeliveryRules } from './delivery';
+import { NO_EXTRAS, type Extras } from './menuExtras';
 
-export type OrderStatus = { delivery: boolean; pickup: boolean; message: string; soldOut: Record<string, string>; hours: ShopHours; fees: DeliveryRules; prices: Record<string, number>; etaDeliveryMin: number | null; etaPickupMin: number | null; loaded: boolean };
-const START: OrderStatus = { delivery: true, pickup: true, message: '', soldOut: {}, hours: DEFAULT_HOURS, fees: DELIVERY, prices: {}, etaDeliveryMin: null, etaPickupMin: null, loaded: false };
+export type OrderStatus = { delivery: boolean; pickup: boolean; message: string; soldOut: Record<string, string>; hours: ShopHours; fees: DeliveryRules; prices: Record<string, number>; extras: Extras; etaDeliveryMin: number | null; etaPickupMin: number | null; loaded: boolean };
+const START: OrderStatus = { delivery: true, pickup: true, message: '', soldOut: {}, hours: DEFAULT_HOURS, fees: DELIVERY, prices: {}, extras: NO_EXTRAS, etaDeliveryMin: null, etaPickupMin: null, loaded: false };
 
 const num = (v: unknown, f: number) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : f);
 let state = START;
@@ -23,6 +24,7 @@ async function load() {
       hours: validHhmm(h.open) && validHhmm(h.close) ? { open: h.open, close: h.close } : DEFAULT_HOURS,
       fees: { ...DELIVERY, nearFee: num(f.nearFee, DELIVERY.nearFee), farFee: num(f.farFee, DELIVERY.farFee), maxKm: num(f.maxKm, DELIVERY.maxKm), nearKm: num(f.nearKm, DELIVERY.nearKm), freeFrom: num(f.freeFrom, DELIVERY.freeFrom) },
       prices: j.prices && typeof j.prices === 'object' && !Array.isArray(j.prices) ? j.prices : {},
+      extras: j.extras?.edits && Array.isArray(j.extras.added) ? j.extras : NO_EXTRAS,
       etaDeliveryMin: typeof j.etaDeliveryMin === 'number' ? j.etaDeliveryMin : null,
       etaPickupMin: typeof j.etaPickupMin === 'number' ? j.etaPickupMin : null,
       loaded: true,

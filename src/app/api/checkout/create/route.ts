@@ -9,6 +9,8 @@ import { getSession } from '@/lib/server/session';
 import { DEVICE_USED_MESSAGE, normCode, promoDiscount } from '@/lib/promo';
 import { getDevice, saveDevice, type Device } from '@/lib/server/device';
 import { getOrderStatus } from '@/lib/server/status';
+import { withExtras } from '@/lib/menuExtras';
+import { MENU } from '@/data/menu';
 
 const makeRef = () => {
   const d = new Date();
@@ -42,7 +44,7 @@ export async function POST(req: Request) {
   if (wantsDelivery && !status.delivery) return json({ ok: false, code: 'paused', error: `Delivery is paused right now.${status.message ? ' ' + status.message : ''}${status.pickup ? ' You can still choose Pickup.' : ''}` }, 409);
   if (!wantsDelivery && !status.pickup) return json({ ok: false, code: 'paused', error: `Pickup orders are paused right now.${status.message ? ' ' + status.message : ''}` }, 409);
 
-  const priced = priceCart(b.items, status.prices);   // the CRM's current prices
+  const priced = priceCart(b.items, status.prices, withExtras(MENU, status.extras));   // the CRM's current prices
   if (!priced.ok) return json({ ok: false, error: priced.error }, 400);
   const gone = priced.lines.filter((l) => isOut(status.soldOut, l.id, l.mode));
   if (gone.length) return json({ ok: false, code: 'soldout', ids: gone.map((l) => l.id), error: `Sorry, ${gone.map((l) => l.name).join(', ')} ${gone.length > 1 ? 'are' : 'is'} out of stock right now. Please remove ${gone.length > 1 ? 'them' : 'it'} from your order.` }, 409);

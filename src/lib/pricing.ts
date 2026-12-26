@@ -2,7 +2,7 @@
  * Prices, delivery rules and opening hours — ONE place, used by the server (authoritative) and the browser (preview).
  * Never trust a price sent from the browser: the checkout API re-prices the cart with priceCart() below.
  */
-import { MENU, type Item } from '@/data/menu';
+import { MENU, type Category, type Item } from '@/data/menu';
 
 export type Mode = 'regular' | 'jain';
 export type CartInput = { id: string; mode: Mode; qty: number }[];
@@ -24,8 +24,8 @@ import { DELIVERY, type DeliveryRules } from './delivery';
 
 export { HOURS, isOpenNow, hoursLabel, fmtTime, DEFAULT_HOURS, type ShopHours } from './hours';
 
-const BY_ID = new Map<string, Item>();
-MENU.forEach((c) => c.items.forEach((i) => BY_ID.set(i.id, i)));
+const byId = (menu: Category[]) => new Map<string, Item>(menu.flatMap((c) => c.items.map((i) => [i.id, i])));
+const BY_ID = byId(MENU);
 
 export const unitPrice = (it: Item, mode: Mode): number | null => (mode === 'jain' ? it.j ?? null : it.p);
 /** Prices set in the CRM, in rupees: regular dishes by website dish id, Jain dishes as "jain:<id>". */
@@ -43,16 +43,17 @@ export const isOut = (soldOut: Record<string, string>, id: string, mode: Mode) =
 export const hasModePrice = (it: Item, mode: Mode) => (mode === 'jain' ? Object.prototype.hasOwnProperty.call(it, 'j') : true);
 
 /** Re-price a cart from the menu data. Rejects unknown, seasonal, wrong-menu or silly quantities. */
-export function priceCart(input: unknown, prices?: PriceMap): { ok: true; lines: PricedLine[]; subtotal: number } | { ok: false; error: string } {
+export function priceCart(input: unknown, prices?: PriceMap, menu?: Category[]): { ok: true; lines: PricedLine[]; subtotal: number } | { ok: false; error: string } {
   if (!Array.isArray(input) || input.length === 0) return { ok: false, error: 'Your order is empty.' };
   if (input.length > 40) return { ok: false, error: 'Too many different items in one order.' };
+  const dishes = menu ? byId(menu) : BY_ID;   // the menu with the CRM's new and renamed dishes
 
   const merged = new Map<string, PricedLine>();
   for (const raw of input) {
     const r = raw as { id?: unknown; mode?: unknown; qty?: unknown };
     const mode: Mode = r.mode === 'jain' ? 'jain' : 'regular';
     const qty = Number(r.qty);
-    const it = typeof r.id === 'string' ? BY_ID.get(r.id) : undefined;
+    const it = typeof r.id === 'string' ? dishes.get(r.id) : undefined;
     if (!it) return { ok: false, error: 'An item in your order is no longer on the menu.' };
     if (!Number.isInteger(qty) || qty < 1 || qty > 50) return { ok: false, error: `Invalid quantity for ${it.name}.` };
     if (!hasModePrice(it, mode)) return { ok: false, error: `${it.name} is not on the ${mode === 'jain' ? 'Jain' : 'regular'} menu.` };
