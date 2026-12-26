@@ -33,3 +33,7 @@ Regular prices follow the owner's handwritten Non-A/C list (December 2026); `che
 - Puri bhaji (Ask27, CC BY-SA 4.0) and the grilled sandwich (Quickspicerecipes, CC BY-SA 4.0) are from Wikimedia Commons. The credit line on the back page must stay while they are used.
 
 Fonts: Playfair Display, Poppins and Yatra One, SIL Open Font License (see `source/fonts/`).
+
+## Visiting-card price card
+
+`source/card-mini.mjs` builds the 90 x 54 mm card (2 Misal Pav: Zomato against direct). The prices are constants at the top of that file: check them before every print run.
