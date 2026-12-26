@@ -37,3 +37,5 @@ Fonts: Playfair Display, Poppins and Yatra One, SIL Open Font License (see `sour
 ## Visiting-card price card
 
 `source/card-mini.mjs` builds the 90 x 54 mm card (2 Misal Pav: Zomato against direct). The prices are constants at the top of that file: check them before every print run.
+
+`source/card-v2.mjs` builds the upright 54 x 90 mm poster-style card (the newer design), with the same price constants at the top. Its fonts are Anton and Baloo 2 (SIL Open Font License).
