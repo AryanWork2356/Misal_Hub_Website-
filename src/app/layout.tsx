@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import SmoothScroll from '@/components/SmoothScroll';
 import Cursor from '@/components/Cursor';
+import WelcomeSignIn from '@/components/WelcomeSignIn';
 import JsonLd from '@/components/JsonLd';
 import { BRAND, KEYWORDS, SITE_URL, websiteSchema } from '@/lib/seo';
 import './globals.css';
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <SmoothScroll />
         <Cursor />
+        <WelcomeSignIn />
       </body>
     </html>
   );
