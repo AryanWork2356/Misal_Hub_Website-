@@ -47,3 +47,7 @@ Fonts: Playfair Display, Poppins and Yatra One, SIL Open Font License (see `sour
 `menu-designs/` holds four complete menus to choose from (regular 8 pages, Jain 4 pages, plus print-shop files): 1 Warli (brown), 2 Kraft Paper (brown), 3 Chalkboard, 4 Bold Magazine. `menu-designs/Choose-a-menu.pdf` shows the front and the Misal Pav page of each. All four read the dishes and prices from `source/menu-data.mjs`.
 
 To rebuild: `node source/menu-designs/build.mjs` (needs `puppeteer-core` and Microsoft Edge), then `python source/menu-designs/finish.py` (needs PyMuPDF). The finished PDFs are large, so git keeps only the sources and `Choose-a-menu.pdf`.
+
+## Counter review stand
+
+`source/review-stand.mjs` builds the A5 counter stand asking customers to review on Google, into `review-stand/`. It offers no reward for reviews, because Google does not allow that.
