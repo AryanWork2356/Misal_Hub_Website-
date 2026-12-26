@@ -77,7 +77,7 @@ function backPage(name, credits) {
     <div class="offer">
       <div>
         <span class="new">Now Delivering</span>
-        <h2>10% OFF<br><em>your first order</em></h2>
+        <h2>Get 10% OFF<br><em>on your first order</em></h2>
         <p><b>Same menu prices as dine-in.</b></p>
         <p>Scan to order, or visit ${SHOP.site}<br>Use code <b>MISAL10</b></p>
         <small>Mira Road &amp; Bhayandar. Delivery charge by distance, free from ₹500.</small>
