@@ -59,7 +59,7 @@ const cut = (file, cls) => `<div class="cut ${cls}"><img src="${asset(file)}"></
 const round = (file, cls = '') => `<div class="round ${cls}"><img src="${asset(file)}"></div>`;
 const framed = (file, cls) => `<div class="framed ${cls}"><img src="${asset(file)}"></div>`;
 const foot = (label, n) => `<footer class="foot"><span>${label}</span><span>${SHOP.site} · ${SHOP.phone}</span><span>${n}</span></footer>`;
-const page = (theme, body) => `<section class="pg ${theme}"><p class="spice">🌶 ${SPICE}</p>${body}<i class="gem a"></i><i class="gem b"></i><i class="gem c"></i><i class="gem d"></i></section>`;
+const page = (theme, body) => `<section class="pg ${theme}">${theme.split(' ').includes('cover') ? '' : `<p class="spice">🌶 ${SPICE}</p>`}${body}<i class="gem a"></i><i class="gem b"></i><i class="gem c"></i><i class="gem d"></i></section>`;
 const veg = '<span class="veg"></span>';
 
 const info = `<dl class="info">
