@@ -87,10 +87,11 @@ export const MENU: Category[] = [
     { id: 'upma', img: 'upma',           name: 'Upma',           p: 80, j: 80 },
     { id: 'tari-pohe', name: 'Tari Pohe', p: 95 },
     { id: 'aloo-paratha', img: 'aloo-paratha',   name: 'Aloo Paratha with Curd (4 Pc)', p: 100 },
+    { id: 'thepla', name: 'Thepla (1 Pc)', p: 20 },
     { id: 'paneer-bhurji', img: 'paneer-bhurji',  name: 'Paneer Bhurji (2 Pav)', p: 170 }
   ]},
   { id: 'vadapav', name: 'Vada Pav', blurb: "Mumbai's street classic.", items: [
-    { id: 'vada-pav', img: 'shop/vada-pav',        name: 'Vada Pav',        p: 25 },
+    { id: 'vada-pav', img: 'shop/vada-pav',        name: 'Vada Pav',        p: 25, j: 25 },
     { id: 'cheese-grill-vp', img: 'cheese-grill-vp', name: 'Cheese Grill Vada Pav', p: 65 },
     { id: 'mayo-vada-pav', img: 'mayo-vada-pav',   name: 'Mayonnaise Vada Pav', p: 35 },
     { id: 'tandoori-vada-pav', img: 'tandoori-vada-pav', name: 'Tandoori Vada Pav', p: 40 },

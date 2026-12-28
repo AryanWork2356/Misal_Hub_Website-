@@ -81,6 +81,7 @@ var MENU_ITEMS = [
   ['upma', 'Snacks', 'Upma', 80],
   ['tari-pohe', 'Snacks', 'Tari Pohe', 95],
   ['aloo-paratha', 'Snacks', 'Aloo Paratha with Curd (4 Pc)', 100],
+  ['thepla', 'Snacks', 'Thepla (1 Pc)', 20],
   ['paneer-bhurji', 'Snacks', 'Paneer Bhurji (2 Pav)', 170],
   ['vada-pav', 'Vada Pav', 'Vada Pav', 25],
   ['cheese-grill-vp', 'Vada Pav', 'Cheese Grill Vada Pav', 65],

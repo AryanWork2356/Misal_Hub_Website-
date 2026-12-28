@@ -81,6 +81,7 @@ export default function JainMenuPage() {
   const cards = JAIN_SNACKS.filter((d) => SNACK_VISUALS[d.id]);
   const puri = JAIN_SNACKS.find((d) => d.id === 'puri-5')!;
   const aamras = JAIN_SNACKS.find((d) => d.id === 'aamras-puri')!;
+  const vadaPav = JAIN_SNACKS.find((d) => d.id === 'vada-pav')!;
 
   return (
     <PageShell page="about">
@@ -186,6 +187,7 @@ export default function JainMenuPage() {
               </li>
             </ul>
             <p className={`${s.ticket} reveal`}><span>{puri.name}</span><span className={s.leader} aria-hidden="true" /><strong>{rupee(puri.price as number)}</strong></p>
+            <p className={`${s.ticket} reveal`}><span>{vadaPav.name}</span><span className={s.leader} aria-hidden="true" /><strong>{rupee(vadaPav.price as number)}</strong></p>
           </div>
         </section>
 
