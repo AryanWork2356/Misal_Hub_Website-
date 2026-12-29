@@ -43,7 +43,7 @@ export const REGULAR = {
   snacks: [
     ['Masala Papad', 70], ['Samosa Pav', 30], ['Samosa (2 Pc)', 50], ['Kanda Bhajiya', 100], ['Batata Bhajiya', 100],
     ['Mix Bhajiya', 140], ['Moongdal Bhajiya', 110], ['Bread Cutlet', 30], ['Sabudana Vada', 90], ['Sabudana Khichdi', 110],
-    ['Kande Pohe', 80], ['Tari Pohe', 95], ['Upma', 80], ['Aloo Paratha with Curd (4 Pc)', 100], ['Thepla (1 Pc)', 20], ['Paneer Bhurji (2 Pav)', 170],
+    ['Kande Pohe', 80], ['Tari Pohe', 95], ['Upma', 80], ['Aloo Paratha with Curd (4 Pc)', 100], ['Thepla (2 Pc)', 4], ['Paneer Bhurji (2 Pav)', 170],
   ],
   puri: [['Chole Puri', 120], ['Only Chole', 80], ['Puri 5 Pcs', 45], ['Puri Bhaji', 110], ['Only Potato Sabzi', 70], ['Aamras Puri (Seasonal)', null]],
   beverages: [
