@@ -290,9 +290,9 @@ describe('Jain menu page', () => {
   it('lists every dish, in order, at the same price as the normal menu', () => {
     const rows = [...JAIN_MISAL, ...JAIN_USAL, ...JAIN_SNACKS, ...JAIN_SANDWICHES].map((d) => [d.name, d.price]);
     expect(rows).toEqual([
-      ['Misal Pav', 110], ['Only Misal', 105], ['Dahi Misal Pav', 130], ['Cheese Misal Pav', 150], ['Fry Misal Pav', 140], ['Only Fry Misal', 130], ['Cheese Fry Misal Pav', 180], ['Nikahara Misal Pav', 145],
+      ['Misal Pav', 110], ['Only Misal', 100], ['Dahi Misal Pav', 130], ['Cheese Misal Pav', 150], ['Fry Misal Pav', 140], ['Only Fry Misal', 130], ['Cheese Fry Misal Pav', 180], ['Nikahara Misal Pav', 145],
       ['Usal Pav', 105], ['Only Usal', 100],
-      ['Sabudana Khichdi', 110], ['Poha', 80], ['Upma', 80], ['Moong Dal Bhaji', 110], ['Chole Puri', 120], ['Puri (5 pcs)', 45], ['Aamras Puri', null], ['Vada Pav', 25],
+      ['Sabudana Khichdi', 110], ['Poha', 80], ['Upma', 80], ['Moong Dal Bhaji', 110], ['Chole Puri', 120], ['Puri (5 pcs)', 45], ['Aamras Puri', null],
       ['Sada Sandwich', 95], ['Veg Grill Sandwich', 135], ['Veg Cheese Grill Sandwich', 175], ['Cheese Chilly Grill Sandwich', 185],
     ]);
   });

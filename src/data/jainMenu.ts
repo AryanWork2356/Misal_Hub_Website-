@@ -40,7 +40,6 @@ export const JAIN_SNACKS: JainDish[] = [
   dish('chole-puri', 'Chole Puri'),
   dish('puri-5', 'Puri (5 pcs)'),
   dish('aamras-puri', 'Aamras Puri'),
-  dish('vada-pav', 'Vada Pav'),
 ];
 
 export const JAIN_SANDWICHES: JainDish[] = [

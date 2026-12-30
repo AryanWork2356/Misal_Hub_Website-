@@ -182,7 +182,7 @@ const menu = (R, ac) => [
     <div class="sand">${rows(R.sandwich, 'tight')}${round('masala-grill.jpg', 'big')}</div>
     <div class="paper">
       ${sub('थंड आणि गरम', 'Beverages')}
-      <div class="cols">${rows(R.beverages.slice(0, 5), 'tight')}${rows(R.beverages.slice(5), 'tight')}</div>
+      <div class="cols">${rows(R.beverages.slice(0, Math.ceil(R.beverages.length / 2)), 'tight')}${rows(R.beverages.slice(Math.ceil(R.beverages.length / 2)), 'tight')}</div>
     </div>
     ${sub('आणखी काही', 'Extras')}
     <div class="cols">${rows(R.extras.slice(0, 4), 'tight')}${rows(R.extras.slice(4), 'tight')}</div>

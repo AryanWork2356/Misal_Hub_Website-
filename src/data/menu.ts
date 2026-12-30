@@ -35,7 +35,7 @@ export type Category = { id: string; name: string; blurb: string; items: Item[] 
 export const MENU: Category[] = [
   { id: 'misal', name: 'Misal Pav', blurb: 'The heart of Misal Hub.', items: [
     { id: 'misal-pav',        name: 'Misal Pav',            p: 110,  j: 110, img: 'shop/misal-pav',  note: 'Classic misal with farsan, onion and pav.' },
-    { id: 'only-misal', img: 'shop/only-misal',       name: 'Only Misal',           p: 105,  j: 105, note: 'Misal bowl without pav.' },
+    { id: 'only-misal', img: 'shop/only-misal',       name: 'Only Misal',           p: 100,  j: 100, note: 'Misal bowl without pav.' },
     { id: 'dahi-misal-pav', img: 'shop/dahi-misal-pav',   name: 'Dahi Misal Pav',       p: 130, j: 130, note: 'Misal topped with cooling dahi.' },
     { id: 'vada-misal-pav',   name: 'Vada Misal Pav',       p: 130, img: 'shop/vada-misal-pav', note: 'Crispy batata vada dunked in misal.' },
     { id: 'only-vada-misal', img: 'shop/only-vada-misal',  name: 'Only Vada Misal',      p: 125, note: 'Vada misal without pav.' },
@@ -50,7 +50,7 @@ export const MENU: Category[] = [
   { id: 'usal', name: 'Usal Pav', blurb: 'Sprouted matki usal, the comfort classic.', items: [
     { id: 'usal-pav', img: 'usal-pav',      name: 'Usal Pav',      p: 105,  j: 105, note: 'Matki usal with buttered pav.' },
     { id: 'only-usal', img: 'shop/only-usal',     name: 'Only Usal',     p: 100,  j: 100, note: 'Usal bowl without pav.' },
-    { id: 'vada-usal-pav', img: 'shop/vada-usal-pav', name: 'Vada Usal Pav', p: 120, note: 'Usal with crispy batata vada and pav.' }
+    { id: 'vada-usal-pav', img: 'shop/vada-usal-pav', name: 'Vada Usal Pav', p: 130, note: 'Usal with crispy batata vada and pav.' }
   ]},
   { id: 'chulha', name: 'Chulha Misal', blurb: 'A feast for the whole table.', items: [
     { id: 'chulha-misal', name: 'Chulha Misal (Group of 4)', p: 850,
@@ -74,8 +74,8 @@ export const MENU: Category[] = [
   ]},
   { id: 'snacks', name: 'Snacks', blurb: 'Quick bites, any hour.', items: [
     { id: 'masala-papad', img: 'masala-papad',   name: 'Masala Papad',   p: 70 },
-    { id: 'samosa-pav', img: 'samosa-pav',     name: 'Samosa Pav',     p: 30 },
-    { id: 'samosa-2', img: 'samosa-2',       name: 'Samosa (2 Pc)',  p: 50 },
+    { id: 'samosa-pav', img: 'samosa-pav',     name: 'Samosa Pav',     p: 25 },
+    { id: 'samosa-2', img: 'samosa-2',       name: 'Samosa (2 Pc)',  p: 40 },
     { id: 'kanda-bhajiya', img: 'kanda-bhajiya',  name: 'Kanda Bhajiya',  p: 100 },
     { id: 'batata-bhajiya', img: 'batata-bhajiya', name: 'Batata Bhajiya', p: 100 },
     { id: 'mix-bhajiya', img: 'mix-bhajiya',    name: 'Mix Bhajiya',    p: 140 },
@@ -88,14 +88,16 @@ export const MENU: Category[] = [
     { id: 'tari-pohe', name: 'Tari Pohe', p: 95 },
     { id: 'aloo-paratha', img: 'aloo-paratha',   name: 'Aloo Paratha with Curd (4 Pc)', p: 100 },
     { id: 'thepla', name: 'Thepla (2 Pc)', p: 40 },
+    { id: 'ban-maska', name: 'Ban Maska', p: 35 },
     { id: 'paneer-bhurji', img: 'paneer-bhurji',  name: 'Paneer Bhurji (2 Pav)', p: 170 }
   ]},
   { id: 'vadapav', name: 'Vada Pav', blurb: "Mumbai's street classic.", items: [
-    { id: 'vada-pav', img: 'shop/vada-pav',        name: 'Vada Pav',        p: 25, j: 25 },
+    { id: 'vada-pav', img: 'shop/vada-pav',        name: 'Vada Pav',        p: 25 },
     { id: 'cheese-grill-vp', img: 'cheese-grill-vp', name: 'Cheese Grill Vada Pav', p: 65 },
     { id: 'mayo-vada-pav', img: 'mayo-vada-pav',   name: 'Mayonnaise Vada Pav', p: 35 },
     { id: 'tandoori-vada-pav', img: 'tandoori-vada-pav', name: 'Tandoori Vada Pav', p: 40 },
     { id: 'loaded-cheese-vp', img: 'loaded-cheese-vp', name: 'Loaded Cheese Grill Vada Pav', p: 75 },
+    { id: 'batata-vada-1', name: 'Batata Vada (1 Pc)', p: 20 },
     { id: 'batata-vada-2', img: 'batata-vada-2',   name: 'Batata Vada (2 Pc)', p: 40 }
   ]},
   { id: 'puri', name: 'Chole Puri / Puri Bhaji', blurb: 'Traditional favourites.', items: [
@@ -119,6 +121,7 @@ export const MENU: Category[] = [
   { id: 'beverages', name: 'Beverages', blurb: 'The perfect companions.', items: [
     { id: 'kulhad-tea', img: 'kulhad-tea',    name: 'Kulhad Tea',            p: 25 },
     { id: 'kulhad-coffee', img: 'kulhad-coffee', name: 'Kulhad Coffee', p: 45 },
+    { id: 'ban-maska-chai', name: 'Ban Maska Chai', p: 60 },
     { id: 'chaas', img: 'chaas',         name: 'Chaas',                 p: 30 },
     { id: 'water', img: 'water',         name: 'Mineral Water 1 Ltr',   p: 30 },
     { id: 'cold-drink', img: 'cold-drink',    name: 'Cold Drink',            p: 20 },
@@ -129,7 +132,7 @@ export const MENU: Category[] = [
     { id: 'aamras-500',    name: 'Aamras (500 gm)',       p: null, note: 'Seasonal — ask in store.' }
   ]},
   { id: 'extras', name: 'Extras', blurb: 'Add what you love.', items: [
-    { id: 'x-pav',        name: 'Pav',          p: 5 },
+    { id: 'x-pav',        name: 'Pav',          p: 7 },
     { id: 'x-butter-pav', name: 'Butter Pav',   p: 20 },
     { id: 'x-farsan', img: 'x-farsan',     name: 'Farsan',       p: 15 },
     { id: 'x-papad', img: 'x-papad',      name: 'Papad',        p: 15 },
