@@ -14,7 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { label, REGULAR, SHOP, SPICE } from './menu-data.mjs';
+import { acMenu, label, REGULAR, SHOP, SPICE } from './menu-data.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const requireFrom = createRequire(path.join(process.env.PUPPETEER_DIR || path.resolve(here, '../..'), 'package.json'));
@@ -69,7 +69,7 @@ const info = `<dl class="info">
   <div><dt>Order Online</dt><dd>${SHOP.site}</dd></div>
 </dl>`;
 
-function backPage(name, credits) {
+function backPage(name, credits, ac) {
   return page('dark back', `${rangoli('back-motif')}
   <div class="in">
     <img class="logo back-logo" src="${asset('logo.png')}">
@@ -78,7 +78,7 @@ function backPage(name, credits) {
       <div>
         <span class="new">Now Delivering</span>
         <h2>Get 10% OFF<br><em>on your first order</em></h2>
-        <p><b>Same menu prices as dine-in.</b></p>
+        <p><b>${ac ? 'Delivered at our non-AC menu prices.' : 'Same menu prices as dine-in.'}</b></p>
         <p>Scan to order, or visit ${SHOP.site}<br>Use code <b>MISAL10</b></p>
         <small>Mira Road &amp; Bhayandar. Delivery charge by distance, free from ₹500.</small>
       </div>
@@ -98,16 +98,15 @@ function backPage(name, credits) {
   </div>`);
 }
 
-/* ---------- the regular menu: 8 pages ---------- */
-const R = REGULAR;
-const regular = [
+/* ---------- the menu: 8 pages, built once at normal prices and once at AC prices ---------- */
+const menu = (R, ac) => [
   page('dark cover', `
     <div class="cover-photo"><img src="${asset('hero.jpg')}"></div>
     <div class="cover-shade"></div>
     <div class="in">
       <img class="logo" src="${asset('logo.png')}">
       <p class="pill">${veg} Authentic Maharashtrian Flavour</p>
-      <h1>Menu</h1>
+      <h1>${ac ? 'AC Menu' : 'Menu'}</h1>
       <p class="tagline">Taste of Maharashtra</p>
     </div>
     <div class="cover-band"><div class="cover-info">
@@ -171,7 +170,7 @@ const regular = [
       <figure>${framed('sabudana.jpg', 'tile')}<figcaption>Sabudana Khichdi</figcaption></figure>
       <figure>${framed('poha.jpg', 'tile')}<figcaption>Kande Pohe</figcaption></figure>
     </div>
-    <div class="cols">${rows(R.snacks.slice(0, 8), 'tight')}${rows(R.snacks.slice(8), 'tight')}</div>
+    <div class="cols">${rows(R.snacks.slice(0, Math.ceil(R.snacks.length / 2)), 'tight')}${rows(R.snacks.slice(Math.ceil(R.snacks.length / 2)), 'tight')}</div>
     <div class="puri">
       ${round('puri-bhaji.jpg', 'mid')}
       <div>${sub('छोले पुरी', 'Chole Puri / Puri Bhaji')}${rows(R.puri, 'tight')}</div>
@@ -189,7 +188,7 @@ const regular = [
     <div class="cols">${rows(R.extras.slice(0, 4), 'tight')}${rows(R.extras.slice(4), 'tight')}</div>
   </div>${foot('Sandwich · Beverages · Extras', 7)}`),
 
-  backPage('Misal Hub menu', 'Photos from Wikimedia Commons: Puri Bhaji by Ask27 (CC BY-SA 4.0), Grilled Sandwich by Quickspicerecipes (CC BY-SA 4.0); cropped.'),
+  backPage('Misal Hub menu', 'Photos from Wikimedia Commons: Puri Bhaji by Ask27 (CC BY-SA 4.0), Grilled Sandwich by Quickspicerecipes (CC BY-SA 4.0); cropped.', ac),
 ];
 
 /* ---------- styles ---------- */
@@ -380,7 +379,7 @@ const html = (title, pages) => `<!doctype html><html lang="en"><head><meta chars
 
 const browser = await puppeteer.launch({ executablePath: BROWSER, headless: true, args: ['--allow-file-access-from-files'] });
 try {
-  for (const [file, title, pages] of [['regular', 'Misal Hub Menu', regular]]) {
+  for (const [file, title, pages] of [['regular', 'Misal Hub Menu', menu(REGULAR, false)], ['ac', 'Misal Hub AC Menu', menu(acMenu(), true)]]) {
     const source = path.join(here, `${file}.html`);
     fs.writeFileSync(source, html(title, pages));
     const tab = await browser.newPage();

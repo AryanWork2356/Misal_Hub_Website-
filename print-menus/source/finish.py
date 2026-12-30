@@ -14,7 +14,7 @@ SHOP = OUT / "for-print-shop"
 SHOP.mkdir(exist_ok=True)
 BLEED = 3 * 72 / 25.4
 
-for raw, name, title in [("regular", "Regular", "Misal Hub Menu")]:
+for raw, name, title in [("regular", "Regular", "Misal Hub Menu"), ("ac", "AC", "Misal Hub AC Menu")]:
     for target, trim_only in [(OUT / f"Misal-Hub-{name}-Menu.pdf", True), (SHOP / f"Misal-Hub-{name}-Menu-bleed.pdf", False)]:
         doc = pymupdf.open(HERE / f"{raw}.raw.pdf")
         for page in doc:
